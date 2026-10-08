@@ -45,6 +45,7 @@ Active-play update starting commit: `27b63f1972b84c9ff0488e718ced569f3988c0b7`.
 Active-play core commit: `9c44b178ca445db64432c3ac6f4639e45c426e3b`.
 Validated 2.1.4 UI/package implementation commit: `d8d2474d57da8a0bd7b64548e7a324bb93a64b8f`.
 Noir presentation starting commit: `bd3ee15` (full hash in the validation record).
+Validated 2.2.5 implementation commit: `4cce34f3ceae7738dfb909c6e02a74679f15df7e`.
 The exact ending commit is recorded in the ZIP manifest; the earlier 2.0.6 implementation remains in Git history.
 Branch: `codex/industrial-ascent` in the existing private repository. Later commits add handoff evidence/scripts/documentation; the ZIP's `HANDOFF_MANIFEST.json` records its exact ending commit and file checksums.
 

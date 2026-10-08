@@ -2,6 +2,8 @@
 
 Starting commit: `bd3ee15f9db5276f0a509fe49fb806632789bccd`, clean branch `codex/industrial-ascent`. Package identity/publisher remain `PaperclipsXbox.Validation` / `CN=PaperclipsDevelopment`. This increment changes presentation and input routing, not campaign recipes, balances, save schema or existing factories.
 
+Implementation ending commit: `4cce34f3ceae7738dfb909c6e02a74679f15df7e`. A following documentation-only commit records this identity; the handoff ZIP manifest records its exact source-tree ending commit.
+
 ## Implemented
 
 - Narrower management windows with a 4° perspective tilt, per-background translucency, restrained backing and a 180 ms reveal. B and the title-bar minus tuck management into the left edge; camera interaction also tucks it away. X/Enter/directional wake is consumed, preserving selection without issuing a purchase. A remains dedicated to personal work. Options/confirmations stay visible and retain real pause.
