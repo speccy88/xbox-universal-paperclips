@@ -59,12 +59,16 @@ public:
   D3D11_TEXTURE2D_DESC dd={};dd.Width=w;dd.Height=h;dd.MipLevels=1;dd.ArraySize=1;dd.Format=DXGI_FORMAT_D24_UNORM_S8_UINT;dd.SampleDesc.Count=1;dd.BindFlags=D3D11_BIND_DEPTH_STENCIL;
   ComPtr<ID3D11Texture2D> dt;Check(device->CreateTexture2D(&dd,nullptr,&dt));Check(device->CreateDepthStencilView(dt.Get(),nullptr,&depth));
  }
- void Draw(Instance* items,UINT count,UINT w,UINT h,float x,float z,float zoom) {
+ void Draw(Instance* items,UINT count,UINT w,UINT h,float x,float z,float zoom,float logicalWidth,float logicalHeight) {
   Resize(std::clamp(w,16u,3840u),std::clamp(h,16u,2160u));count=std::min(count,Limit);
+  // SwapChainPanel composes in logical pixels. Its back buffer uses physical pixels
+  // (or a lower quality cap), so supply the inverse scale instead of cropping it.
+  ComPtr<IDXGISwapChain2> composition;Check(swap.As(&composition));
+  DXGI_MATRIX_3X2_F transform={logicalWidth/width,0,0,logicalHeight/height,0,0};Check(composition->SetMatrixTransform(&transform));
   XMVECTOR at=XMVectorSet(x,0,z,0);XMMATRIX view=XMMatrixLookAtLH(XMVectorAdd(at,XMVectorSet(26,30,26,0)),at,XMVectorSet(0,1,0,0));
   XMFLOAT4X4 vp;XMStoreFloat4x4(&vp,view*XMMatrixOrthographicLH(zoom*float(width)/height,zoom,.1f,160));context->UpdateSubresource(camera.Get(),0,nullptr,&vp,0,0);
   D3D11_MAPPED_SUBRESOURCE mapped;Check(context->Map(instances.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped));memcpy(mapped.pData,items,count*sizeof(Instance));context->Unmap(instances.Get(),0);
-  float clear[]={.19f,.20f,.20f,1};context->ClearRenderTargetView(target.Get(),clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
+  float clear[]={.19f,.19f,.19f,1};context->ClearRenderTargetView(target.Get(),clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
   ID3D11RenderTargetView* rt=target.Get();context->OMSetRenderTargets(1,&rt,depth.Get());D3D11_VIEWPORT viewport={0,0,float(width),float(height),0,1};context->RSSetViewports(1,&viewport);context->RSSetState(raster.Get());
   ID3D11Buffer* buffs[]={vertices.Get(),instances.Get()};UINT strides[]={sizeof(Vertex),sizeof(Instance)},offsets[]={0,0};context->IASetVertexBuffers(0,2,buffs,strides,offsets);context->IASetInputLayout(layout.Get());context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   context->VSSetShader(vs.Get(),nullptr,0);ID3D11Buffer* cb=camera.Get();context->VSSetConstantBuffers(0,1,&cb);context->PSSetShader(ps.Get(),nullptr,0);context->DrawInstanced(36,count,0,0);Check(swap->Present(1,0));
@@ -73,7 +77,7 @@ public:
 }
 #define API extern "C" __declspec(dllexport)
 API HRESULT __cdecl CreateRenderer(IUnknown* panel,void** result){try{*result=new Renderer(panel);return S_OK;}catch(HRESULT hr){return hr;}catch(...){return E_FAIL;}}
-API HRESULT __cdecl RenderWorld(void* r,Instance* data,int count,int w,int h,float x,float z,float zoom){try{static_cast<Renderer*>(r)->Draw(data,count,w,h,x,z,zoom);return S_OK;}catch(HRESULT hr){return hr;}catch(...){return E_FAIL;}}
+API HRESULT __cdecl RenderWorld(void* r,Instance* data,int count,int w,int h,float x,float z,float zoom,float logicalWidth,float logicalHeight){try{static_cast<Renderer*>(r)->Draw(data,count,w,h,x,z,zoom,logicalWidth,logicalHeight);return S_OK;}catch(HRESULT hr){return hr;}catch(...){return E_FAIL;}}
 API int __cdecl RendererFeatureLevel(void* r){return int(static_cast<Renderer*>(r)->level);}
 API void __cdecl TrimRenderer(void* r){ComPtr<IDXGIDevice3> dx; if(SUCCEEDED(static_cast<Renderer*>(r)->device.As(&dx)))dx->Trim();}
 API void __cdecl DestroyRenderer(void* r){delete static_cast<Renderer*>(r);}

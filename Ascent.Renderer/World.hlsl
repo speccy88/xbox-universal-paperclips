@@ -9,4 +9,9 @@ Output VS(Input v) {
  float light = .43 + .57*saturate(dot(n,normalize(float3(-.6,1,-.4))));
  Output o; o.position = mul(float4(p,1),VP); o.color = v.gray*light; return o;
 }
-float4 PS(Output p) : SV_TARGET { return float4(p.color,1); }
+float4 PS(Output p) : SV_TARGET {
+ static const float bayer[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
+ uint2 pixel=(uint2)p.position.xy/2;float threshold=(bayer[(pixel.y%4)*4+pixel.x%4]+.5)/16;
+ float gray=floor(saturate(p.color.r)*3+threshold)/3;
+ return float4(gray,gray,gray,1);
+}

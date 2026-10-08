@@ -1,0 +1,54 @@
+"""Measure suspend/resume in an already running, explicitly read-only scene.
+No game save is loaded, created or replaced. Output distinguishes wall time
+from simulation time; it is a device lifecycle test, not physical input QA.
+"""
+import argparse, json, time
+from datetime import datetime
+from pathlib import Path
+from xbox_portal import Portal
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--host', required=True)
+parser.add_argument('--output', default='artifacts/xbox-validation')
+args = parser.parse_args()
+p = Portal(args.host)
+apps = p.installed()
+if len(apps) != 1:
+    raise RuntimeError('Expected one matching game registration')
+app = apps[0]
+def process():
+    return next(x for x in p.get('/api/resourcemanager/processes')['Processes'] if x.get('PackageFullName') == app['PackageFullName'])
+before_process = process()
+before = json.loads(p.file(app, 'ascent-performance.json'))
+if before['scene'] not in ('small', 'medium', 'endgame'):
+    raise RuntimeError('Start a read-only validation scene first')
+start = time.monotonic()
+suspend_status, _ = p.app('suspend', app)
+time.sleep(18)
+suspended = json.loads(p.file(app, 'ascent-performance.json'))
+# XboxAppLauncher's "Launch/Resume" UI uses activation. The generic state=resume
+# endpoint returned 500 / Element not found on this console; do not call it again.
+resume_status, _ = p.app('launch', app)
+resume_wall = time.monotonic()
+time.sleep(22)
+after = json.loads(p.file(app, 'ascent-performance.json'))
+after_process = process()
+wall_seconds = (datetime.fromisoformat(after['utc'].replace('Z', '+00:00')) - datetime.fromisoformat(before['utc'].replace('Z', '+00:00'))).total_seconds()
+simulation_seconds = (after['ticks'] - before['ticks']) * .25
+result = {
+    'version': after['version'], 'scene': after['scene'],
+    'suspend_http_status': suspend_status, 'resume_http_status': resume_status,
+    'resume_method': 'application activation (Xbox Launch/Resume)',
+    'same_process_after_resume': before_process['ProcessId'] == after_process['ProcessId'],
+    'requested_suspension_seconds': round(resume_wall - start, 3),
+    'telemetry_unchanged_during_suspension': suspended == before,
+    'sample_wall_seconds': round(wall_seconds, 3),
+    'sample_simulation_seconds': simulation_seconds,
+    'wall_seconds_not_simulated': round(wall_seconds - simulation_seconds, 3),
+    'before': before, 'after': after
+}
+output = Path(args.output); output.mkdir(parents=True, exist_ok=True)
+(output / 'xbox-lifecycle.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+print(json.dumps(result, indent=2))
+if suspend_status != 200 or resume_status != 200 or suspended != before or wall_seconds - simulation_seconds < 17 or after['ticks'] <= before['ticks'] or before_process['ProcessId'] != after_process['ProcessId']:
+    raise RuntimeError('Lifecycle acceptance failed; inspect recorded measurements')

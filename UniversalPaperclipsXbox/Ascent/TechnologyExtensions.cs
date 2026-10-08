@@ -22,8 +22,8 @@ math|Industrial mathematics|Mathématiques industrielles|Science|1||research
 statistics|Probability and statistics|Probabilités et statistiques|Science|2|math|quality
 controltheory|Feedback control systems|Systèmes asservis|Science|3|math,dc|drive
 it|Information systems|Systèmes d'information|Computing|3|transistors|software
-sram|Static RAM caches|Caches SRAM|Computing|4|ic|compute
-dram|Dynamic RAM systems|Mémoire DRAM|Computing|4|ic|compute
+sram|Static RAM caches|Caches SRAM|Computing|5|ic|compute
+dram|Dynamic RAM systems|Mémoire DRAM|Computing|5|ic|compute
 largeram|Large address spaces|Grands espaces mémoire|Computing|6|dram,cpp|compute
 cpu|General-purpose CPUs|Processeurs généralistes|Computing|4|transistors,assemblycode|compute
 multicore|Multicore CPUs|Processeurs multicœurs|Computing|6|cpu,cpp|compute
@@ -41,7 +41,7 @@ photonics|Integrated photonics|Photonique intégrée|Networks|8|fiber,ic|researc
 magnetic|Magnetic storage|Stockage magnétique|Storage|3|transistors|software
 floppy|Removable floppy media|Disquettes amovibles|Storage|3|magnetic|software
 hdd|Hard disk drives|Disques durs|Storage|4|magnetic|software
-optical|CD-ROM and optical media|CD-ROM et supports optiques|Storage|4|ic|software
+optical|CD-ROM and optical media|CD-ROM et supports optiques|Storage|5|ic|software
 flash|Flash memory|Mémoire flash|Storage|5|ic|software
 usb|USB removable drives|Clés USB amovibles|Storage|5|flash,it|software
 ssd|Solid-state storage|Disques SSD|Storage|6|flash,hdd|software

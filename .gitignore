@@ -6,3 +6,4 @@
 **/*.csproj.user
 *.pfx
 artifacts/
+**/__pycache__/

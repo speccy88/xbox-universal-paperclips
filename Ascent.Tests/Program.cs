@@ -15,6 +15,7 @@ partial class Program
  static void Conservation(CampaignEngine e){Check(Math.Abs(e.State.ExternalMass-CampaignCodec.AccountedMass(e.State))<.000001m);Check(e.State.Cash==e.State.Income-e.State.Expense);CampaignCodec.Validate(e.State);}
  static void Main(string[] args)
  {
+  if(args.Contains("--campaign")){CampaignHarness(args.Length>1?args[1]:"artifacts/campaign-harness");return;}
   Test("Empty renewable start, no established factory",()=>{var e=new CampaignEngine(CampaignState.New());Check(e.State.Cash==0&&e.State.Workers.Count==0&&e.State.Assets.Count==1);Run(e,8);Check(e.Depot.Stock["wire"]==.5m);Conservation(e);});
   Test("Recipe mass cannot create material except extraction",()=>{foreach(var r in Content.Recipes.Where(r=>r.Input.Count>0))Check(Content.Mass(r.Output)<=Content.Mass(r.Input));});
   Test("Manual batches conserve cash and materials",()=>{var e=new CampaignEngine(CampaignState.New());Run(e,8);Check(Cmd(e,CommandKind.Work,key:"handclips",amount:5));Run(e,50);Check(Cmd(e,CommandKind.Sell,key:"clips",amount:250));Check(e.State.Cash==15);Conservation(e);});
@@ -27,12 +28,12 @@ partial class Program
   Test("Seeded failures independent of rendering",()=>{var e=Fixture();e.State.AutomaticShipping=false;var a=Asset(e,"bench");Staff(e,a,"laborer");Stock(e,a,"wire",20);a.Condition=5;Cmd(e,CommandKind.Queue,a.Id,"clips",100);var clone=new CampaignEngine(CampaignCodec.Decode(CampaignCodec.Encode(e.State)));Run(e,3600);Run(clone,3600);Check(CampaignCodec.Encode(e.State)==CampaignCodec.Encode(clone.State));});
   Test("Paused or invalid wall time cannot progress campaign",()=>{var e=Fixture();var clock=new SimulationClock();clock.Advance(100,true,e.Tick);clock.Advance(double.NaN,false,e.Tick);Check(e.State.Ticks==0);clock.Advance(3600,false,e.Tick);Check(e.State.Ticks==1);e.Paused=true;Run(e,60);Check(e.State.Ticks==1);});
   Test("Legacy JSON is rejected without conversion",()=>{bool rejected=false;try{CampaignCodec.Decode("{\"Version\":1,\"Clips\":100}");}catch{rejected=true;}Check(rejected&&CampaignCodec.SaveFile!="save.json"&&CampaignCodec.BackupFile!="save.backup.json");});
-  Test("Research requires proof, personnel and commissioning",()=>{var e=Fixture();e.State.Tech=0;Check(!e.CanResearch);Asset(e,"bench");e.State.Workers.Add(new Worker{Id=90,Role="laborer",Arrival=0});e.State.Produced["clips"]=400;e.State.Orders=2;Check(e.CanResearch&&Cmd(e,CommandKind.Research));Check(e.State.Tech==1);});
+  Test("Research requires proof, personnel and commissioning",()=>{var e=Fixture();e.State.Tech=0;Check(!e.CanResearch);Asset(e,"bench").RunSeconds=10;e.State.Workers.Add(new Worker{Id=90,Role="laborer",Arrival=0});e.State.Produced["clips"]=400;e.State.Orders=2;Check(e.CanResearch&&Cmd(e,CommandKind.Research));Check(e.State.Tech==1);});
   Test("AI lock is central, isolated assets allow real resistance",()=>{var e=Fixture();var a=Asset(e,"bench");e.State.Phase=4;Check(!Cmd(e,CommandKind.Stop,a.Id));Check(Cmd(e,CommandKind.Isolate,a.Id));Check(Cmd(e,CommandKind.Stop,a.Id)&&a.Stopped);e.Paused=true;Check(!Cmd(e,CommandKind.Work,key:"recover"));});
   Test("Demolition cannot discard reserved resources",()=>{var e=Fixture();var a=Asset(e,"bench");Stock(e,a,"wire",1);Check(!Cmd(e,CommandKind.Demolish,a.Id));});
   Test("Market quota prevents unlimited premium sales",()=>{var e=Fixture();Stock(e,e.Depot,"clips",4000);Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:4000));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:3000));Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:1));Conservation(e);});
   foreach(uint seed in new uint[]{11,29,103})Test("Bootstrap policy seed "+seed,()=>Bootstrap(seed));
-  AccountingTests();
+  AccountingTests();SystemsTests();
   Console.WriteLine(passed+" passed; "+failed+" failed");Environment.ExitCode=failed==0?0:1;
  }
  static void Bootstrap(uint seed)

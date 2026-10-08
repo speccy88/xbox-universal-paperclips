@@ -64,12 +64,12 @@ namespace UniversalPaperclipsXbox.Ascent
   void ExpenseMaterial(Asset asset,string id,decimal quantity,string account)
   {
    decimal cost=RemoveCost(id,quantity);State.Books.Post(account,"inventory",cost);
-   Add(asset.Stock,id,-quantity);
+   RemoveStock(asset,id,quantity);
   }
   decimal MaterialToCapital(Asset asset,string id,decimal quantity)
   {
    decimal cost=RemoveCost(id,quantity);State.Books.Post("plant","inventory",cost);
-   Add(asset.Stock,id,-quantity);return cost;
+   RemoveStock(asset,id,quantity);return cost;
   }
   void BeginCost(Asset asset,RecipeDef recipe)
   {
@@ -77,8 +77,8 @@ namespace UniversalPaperclipsXbox.Ascent
   }
   void FinishCost(Asset asset,RecipeDef recipe)
   {
-   decimal remaining=asset.PendingCost,mass=Content.Mass(recipe.Output);int index=0;
-   foreach(var output in recipe.Output){index++;decimal value=index==recipe.Output.Count?remaining:Math.Round(asset.PendingCost*output.Value*Content.Item[output.Key].Mass/mass,8);Add(State.Books.InventoryCost,output.Key,value);remaining-=value;}
+   var outputs=asset.PendingOutputs??recipe.Output;decimal remaining=asset.PendingCost,mass=Content.Mass(outputs);int index=0;
+   foreach(var output in outputs){index++;decimal value=index==outputs.Count?remaining:Math.Round(asset.PendingCost*output.Value*Content.Item[output.Key].Mass/mass,8);Add(State.Books.InventoryCost,output.Key,value);remaining-=value;}
    asset.PendingCost=0;
   }
   void CloseAccounts()
@@ -93,7 +93,7 @@ namespace UniversalPaperclipsXbox.Ascent
   {
    var b=State.Books;var p=latest&&b.Periods.Count>0?b.Periods.Last():null;
    var changes=p?.Changes??b.Balances;Func<string,decimal> v=id=>Get(changes,id);
-   Func<string,string,string> t=(en,f)=>fr?f:en;Func<decimal,string> money=n=>n.ToString("0.00")+" $";
+   Func<string,string,string> t=(en,f)=>fr?f:en;Func<decimal,string> money=n=>n.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo(fr?"fr-CA":"en-US"))+" $";
    var text=new StringBuilder();
    text.AppendLine(t("MANAGEMENT ACCOUNTS — ","COMPTABILITÉ DE GESTION — ")+(p==null?t("since opening","depuis l'ouverture"):TimeSpan.FromSeconds(p.Start/4)+" – "+TimeSpan.FromSeconds(p.End/4)));
    text.AppendLine(t("PROFIT AND LOSS","RÉSULTATS"));

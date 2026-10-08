@@ -26,7 +26,7 @@ namespace UniversalPaperclipsXbox
    TreeCanvas.Width=Math.Max(1000,columns.Values.DefaultIfEmpty(0).Max()*340+325);TreeCanvas.Height=Math.Max(480,counts.Values.DefaultIfEmpty(1).Max()*160+90);
    foreach(var n in nodes)foreach(string parent in n.Parents)if(positions.ContainsKey(parent)){var p=positions[parent];var q=positions[n.Id];TreeCanvas.Children.Add(new Line{X1=p.X+310,Y1=p.Y+65,X2=q.X,Y2=q.Y+65,Stroke=new SolidColorBrush(Colors.LightGray),StrokeThickness=2});}
    AddTreeButton(0,12,8,240,54);AddTreeButton(1,272,8,240,54);
-   foreach(var n in nodes){string status=engine.State.Technologies.Contains(n.Id)?"✓":TechnologyTree.Eligible(engine.State,n)?"○":"□";entries.Add(new MenuEntry(status+" "+n.En+"\n$"+n.Funding+" · era "+n.Era,status+" "+n.Fr+"\n$"+n.Funding+" · ère "+n.Era,"research:"+n.Id){DetailEn=n.Tradeoff+"\nRequires: "+string.Join(", ",n.Parents)+"\n"+n.Work+" scientist-seconds; qualification "+n.Education,DetailFr=n.TradeoffFr+"\nPrérequis : "+string.Join(", ",n.Parents)+"\n"+n.Work+" secondes-scientifique; qualification "+n.Education});var pos=positions[n.Id];AddTreeButton(entries.Count-1,pos.X,pos.Y,310,135);}
+   foreach(var n in nodes){string status=engine.State.Technologies.Contains(n.Id)?"✓":TechnologyTree.Eligible(engine.State,n)?"○":"□";entries.Add(new MenuEntry(status+" "+n.En+"\n$"+n.Funding+" · era "+n.Era,status+" "+n.Fr+"\n$"+n.Funding+" · ère "+n.Era,"research:"+n.Id){DetailEn=TechnologyOperations.Detail(n,false)+"\n"+n.Tradeoff+"\nRequires: "+string.Join(", ",n.Parents.Select(id=>TechnologyTree.ById[id].En))+"\n"+n.Work+" scientist-seconds; qualification "+n.Education,DetailFr=TechnologyOperations.Detail(n,true)+"\n"+n.TradeoffFr+"\nPrérequis : "+string.Join(", ",n.Parents.Select(id=>TechnologyTree.ById[id].Fr))+"\n"+n.Work+" secondes-scientifique; qualification "+n.Education});var pos=positions[n.Id];AddTreeButton(entries.Count-1,pos.X,pos.Y,310,135);}
    selected=Math.Min(selected,entries.Count-1);Focus();
   }
   void AddTreeButton(int index,double x,double y,double width,double height)
@@ -36,7 +36,7 @@ namespace UniversalPaperclipsXbox
     string id=entries[index].Action.Substring(9);
     content.Children.Add(new Image{Source=new SvgImageSource(new Uri("ms-appx:///Assets/Tech/"+id+".svg")),Width=54,Height=54,Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center});
    }
-   var label=new TextBlock{Text=french?entries[index].Fr:entries[index].En,TextWrapping=TextWrapping.Wrap,FontSize=19,VerticalAlignment=VerticalAlignment.Center};Grid.SetColumn(label,1);content.Children.Add(label);
+   var label=new TextBlock{Text=french?entries[index].Fr:entries[index].En,TextWrapping=TextWrapping.Wrap,FontSize=23,FontFamily=new FontFamily("ms-appx:///Assets/VT323-Regular.ttf#VT323"),VerticalAlignment=VerticalAlignment.Center};Grid.SetColumn(label,1);content.Children.Add(label);
    var b=new Button{Content=content,Width=width,Height=height,Padding=new Thickness(8),BorderThickness=new Thickness(2),BorderBrush=new SolidColorBrush(Colors.Black),Foreground=new SolidColorBrush(Colors.Black),Background=new SolidColorBrush(Colors.LightGray),HorizontalContentAlignment=HorizontalAlignment.Stretch};
    Windows.UI.Xaml.Automation.AutomationProperties.SetName(b,french?entries[index].Fr:entries[index].En);
    b.Click+=(s,e)=>{selected=index;Activate();};b.GotFocus+=(s,e)=>{if(!pad.Connected)selected=index;};Canvas.SetLeft(b,x);Canvas.SetTop(b,y);TreeCanvas.Children.Add(b);buttons.Add(b);

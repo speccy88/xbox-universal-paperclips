@@ -3,7 +3,6 @@ using Windows.Gaming.Input;
 
 namespace UniversalPaperclipsXbox.Input
 {
-    public enum GameAction { Make, Activate, Back, Pause, Diagnostics, Previous, Next, Left, Right, PreviousTab, NextTab, Details }
 
     // Owns controller input, suppressing XAML's parallel gamepad key path in MainPage.
     public sealed class GamepadManager : IDisposable
@@ -51,15 +50,11 @@ namespace UniversalPaperclipsXbox.Input
             Zoom=reading.LeftTrigger-reading.RightTrigger;
             var pressed = buttons & ~previous;
             previous = buttons;
-            // Modal-changing actions consume the entire sample, preventing A/X fall-through.
-            if ((pressed & GamepadButtons.Menu) != 0) { Emit(GameAction.Pause); return; }
-            if ((pressed & GamepadButtons.B) != 0) { Emit(GameAction.Back); return; }
-            if ((pressed & GamepadButtons.LeftShoulder) != 0) { Emit(GameAction.PreviousTab); return; }
-            if ((pressed & GamepadButtons.RightShoulder) != 0) { Emit(GameAction.NextTab); return; }
-            if ((pressed & GamepadButtons.Y) != 0) { Emit(GameAction.Details); return; }
-            if ((pressed & GamepadButtons.View) != 0) Emit(GameAction.Diagnostics);
-            if ((pressed & GamepadButtons.A) != 0) { Emit(GameAction.Make); return; }
-            if ((pressed & GamepadButtons.X) != 0) { Emit(GameAction.Activate); return; }
+            var edge=ActionEdges.Select((pressed&GamepadButtons.Menu)!=0,(pressed&GamepadButtons.B)!=0,
+                (pressed&GamepadButtons.LeftShoulder)!=0,(pressed&GamepadButtons.RightShoulder)!=0,
+                (pressed&GamepadButtons.Y)!=0,(pressed&GamepadButtons.View)!=0,
+                (pressed&GamepadButtons.A)!=0,(pressed&GamepadButtons.X)!=0);
+            if(edge.HasValue){Emit(edge.Value);return;}
 
             int direction = ReadDirection(reading);
             lastDirection = direction;

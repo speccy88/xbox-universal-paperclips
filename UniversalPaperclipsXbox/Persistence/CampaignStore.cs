@@ -9,6 +9,7 @@ namespace UniversalPaperclipsXbox.Persistence
  {
   readonly StorageFolder folder=ApplicationData.Current.LocalFolder;readonly SemaphoreSlim gate=new SemaphoreSlim(1,1);
   public string Status="";
+  public bool ReadOnly;
   public async Task<CampaignState> LoadAsync(bool checkpoint=false)
   {
    foreach(string name in checkpoint?new[]{CampaignCodec.CheckpointFile}:new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile}){
@@ -19,6 +20,7 @@ namespace UniversalPaperclipsXbox.Persistence
   public async Task ArchiveAsync(){await gate.WaitAsync();try{foreach(string name in new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile,CampaignCodec.CheckpointFile}){var f=await folder.TryGetItemAsync(name) as StorageFile;if(f!=null)await f.CopyAsync(folder,"archive-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);}}finally{gate.Release();}}
   public async Task<bool> SaveAsync(CampaignState state,bool checkpoint=false)
   {
+   if(ReadOnly){Status="Validation scene: progress is not saved / Scène de validation : progression non sauvegardée";return false;}
    string json;try{json=CampaignCodec.Encode(state);}catch(Exception e){Status=e.Message;return false;}
    await gate.WaitAsync();try{
     string name=checkpoint?CampaignCodec.CheckpointFile:CampaignCodec.SaveFile;

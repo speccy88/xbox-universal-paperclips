@@ -7,7 +7,7 @@ namespace UniversalPaperclipsXbox.Rendering
     {
         [StructLayout(LayoutKind.Sequential)] public struct Box { public float X,Y,Z,SX,SY,SZ,Gray,Yaw; }
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern int CreateRenderer(IntPtr panel, out IntPtr renderer);
-        [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern int RenderWorld(IntPtr renderer, [In] Box[] boxes,int count,int w,int h,float x,float z,float zoom);
+        [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern int RenderWorld(IntPtr renderer, [In] Box[] boxes,int count,int w,int h,float x,float z,float zoom,float logicalWidth,float logicalHeight);
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern int RendererFeatureLevel(IntPtr renderer);
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern void TrimRenderer(IntPtr renderer);
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern void DestroyRenderer(IntPtr renderer);
@@ -39,7 +39,7 @@ namespace UniversalPaperclipsXbox.Rendering
             if(!Ready||panel.ActualWidth<1||panel.ActualHeight<1)return;
             int width=Math.Min(lowQuality?1280:1920,(int)(panel.ActualWidth*panel.CompositionScaleX));
             int height=Math.Max(16,(int)(width*panel.ActualHeight/panel.ActualWidth));
-            int hr=RenderWorld(handle,Boxes,Count,width,height,CameraX,CameraZ,Zoom);
+            int hr=RenderWorld(handle,Boxes,Count,width,height,CameraX,CameraZ,Zoom,(float)panel.ActualWidth,(float)panel.ActualHeight);
             if(hr<0){ Status="Graphics device interrupted: 0x"+hr.ToString("X"); Dispose(); }
         }
         public void Trim(){if(Ready)TrimRenderer(handle);}

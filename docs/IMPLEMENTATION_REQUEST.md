@@ -983,3 +983,12 @@ responsibilities, and eventually all authority, away from humanity.
 ---
 
 /steer you need also to manage sales, marketing, customers, quality, apply leed, six sigma, project management, toyota method, lean… you need leadership, organization structure, matrix, functional managers, operations, hr etc… you need to advance skills in mathematics, statistics, control systems, it, communication system, networking… twisted pair and rs232, then coaxial, then ethernet, then gigabit ethernet, the fiber optics, then photonics… sram, dram, gddr, gpu, cpu, npu, all with their evolution, small memory, then larger… floppy disk, cederom, usb drive, hard disk, ssd, nvme…
+
+---
+
+/steer each technology shoud have its own pictogram that represent what it is in the tree
+
+
+---
+
+/steer at some point, you should have accounting, statements to check to optimize and take decisions from it, and then financial statements, interest investments to upgrade the factory

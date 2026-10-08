@@ -1,0 +1,37 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading.Tasks;
+using Windows.Storage;
+using Windows.System;
+using UniversalPaperclipsXbox.Ascent;
+namespace UniversalPaperclipsXbox
+{
+ public sealed partial class CampaignPage
+ {
+  readonly Queue<double> submitSamples=new Queue<double>(),intervalSamples=new Queue<double>();
+  double lastTelemetry,previousPresentation;bool telemetryWriting;string validationScene="";
+  async Task StartValidationAsync(string scene)
+  {
+   var file=await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/Validation/"+scene+".json"));
+   var state=CampaignCodec.Decode(await FileIO.ReadTextAsync(file));
+   store.ReadOnly=true;validationScene=scene;engine=new CampaignEngine(state);title=false;options=false;tab=0;assetId=0;
+   renderer.Zoom=scene=="small"?24:scene=="medium"?42:70;renderer.CameraX=scene=="small"?8:22;renderer.CameraZ=scene=="small"?2:12;
+   diagnostics=true;submitSamples.Clear();intervalSamples.Clear();simulationClock.Reset();BuildMenu();
+  }
+  async void RecordPresentation(double now,double milliseconds)
+  {
+   if(!active){previousPresentation=0;return;}
+   submitSamples.Enqueue(milliseconds);if(submitSamples.Count>300)submitSamples.Dequeue();
+   if(previousPresentation>0){intervalSamples.Enqueue((now-previousPresentation)*1000);if(intervalSamples.Count>300)intervalSamples.Dequeue();}previousPresentation=now;
+   if(now-lastTelemetry<15||telemetryWriting||engine==null||submitSamples.Count<30)return;
+   lastTelemetry=now;telemetryWriting=true;
+   try{
+    var values=submitSamples.OrderBy(x=>x).ToArray();Func<double,string> n=x=>x.ToString("0.###",CultureInfo.InvariantCulture);
+    string json="{\"utc\":\""+DateTime.UtcNow.ToString("o")+"\",\"scene\":\""+(store.ReadOnly?validationScene:"campaign")+"\",\"version\":\"2.0.6\",\"samples\":"+values.Length+",\"submit_mean_ms\":"+n(values.Average())+",\"submit_p95_ms\":"+n(values[(int)Math.Floor((values.Length-1)*.95)])+",\"presentation_interval_mean_ms\":"+n(intervalSamples.DefaultIfEmpty(0).Average())+",\"instances\":"+renderer.Count+",\"assets\":"+engine.State.Assets.Count+",\"app_memory_bytes\":"+MemoryManager.AppMemoryUsage+",\"app_memory_limit_bytes\":"+MemoryManager.AppMemoryUsageLimit+",\"low_quality\":"+(lowQuality?"true":"false")+",\"ticks\":"+engine.State.Ticks+",\"phase\":"+engine.State.Phase+"}";
+    var file=await ApplicationData.Current.LocalFolder.CreateFileAsync("ascent-performance.json",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
+   }catch(Exception ex){System.Diagnostics.Debug.WriteLine("Telemetry: "+ex.Message);}finally{telemetryWriting=false;}
+  }
+ }
+}

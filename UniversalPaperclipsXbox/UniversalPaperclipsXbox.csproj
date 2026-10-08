@@ -47,6 +47,8 @@
     <Compile Include="Ascent\*.cs" /><Compile Include="Rendering\*.cs" />
     <Content Include="Assets\Tech\*.svg" />
     <Compile Include="CampaignPage.Technology.cs" />
+    <Compile Include="CampaignPage.Validation.cs" />
+    <Content Include="Assets\Validation\*.json" />
     <Compile Include="CampaignPage.xaml.cs"><DependentUpon>CampaignPage.xaml</DependentUpon></Compile>
     <Page Include="CampaignPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
     <Content Include="..\Ascent.Renderer\bin\x64\$(Configuration)\Ascent.Renderer.dll"><Link>Ascent.Renderer.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>

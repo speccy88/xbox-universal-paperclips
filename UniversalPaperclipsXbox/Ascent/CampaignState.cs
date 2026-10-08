@@ -9,6 +9,10 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string RunId=Guid.NewGuid().ToString("N");
   [DataMember] public Ledger Books;
   [DataMember] public decimal Treasury,MaintenanceReserve;
+  [DataMember] public decimal GeneratedKWh,SpilledKWh,StorageLossKWh;
+  [DataMember] public decimal Reputation=60;
+  [DataMember] public List<CustomerOrder> CustomerOrders=new List<CustomerOrder>();
+  [DataMember] public List<string> AcceptedOffers=new List<string>();
   [DataMember] public int Version=2,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
   [DataMember] public long Ticks;
   [DataMember] public uint Random=123456789;
@@ -39,6 +43,10 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public double Construction,Progress,Setup,Condition=100,Speed=1,RunSeconds,DownSeconds,RepairSeconds;
   [DataMember] public decimal Deposit=20000;
   [DataMember] public decimal PendingCost,AcquisitionCost,BookValue;
+  [DataMember] public decimal StoredKWh;
+  [DataMember] public bool InspectQuality,RepeatOrders;
+  [DataMember] public decimal PendingQuality=90;
+  [DataMember] public Dictionary<string,decimal> QualityTotals=new Dictionary<string,decimal>(),PendingOutputs;
   [DataMember] public Dictionary<string,decimal> Stock=new Dictionary<string,decimal>();
  }
  [DataContract] public sealed class Worker
@@ -47,12 +55,14 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string Role,Training="";
   [DataMember] public double Arrival=15,Fatigue;
   [DataMember] public decimal WagesAccrued;
+  [DataMember] public bool Retired;
  }
  [DataContract] public sealed class Shipment
  {
   [DataMember] public int From,To,Carrier=-1;
   [DataMember] public string Item;
   [DataMember] public decimal Amount;
+  [DataMember] public decimal Quality=90;
   [DataMember] public double Remaining;
  }
  [DataContract] public sealed class MaintenanceOrder
@@ -61,7 +71,7 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string Mode,Trade,Part,Status="queued";
   [DataMember] public double Remaining;
  }
- public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch }
  public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
  public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
  public sealed class SimulationClock
