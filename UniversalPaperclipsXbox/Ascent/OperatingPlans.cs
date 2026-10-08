@@ -16,11 +16,11 @@ namespace UniversalPaperclipsXbox.Ascent
  {
   bool applyingPlan;
   public OperatingPlan PlanFor(int id)=>State.Plans.FirstOrDefault(p=>p.AssetId==id);
-  public decimal PayrollPerHour=>State.Workers.Where(w=>!w.Retired).Sum(w=>Content.Role[w.Role].Wage)*(State.Overtime?1.5m:1);
+  public decimal PayrollPerHour=>State.Workers.Where(w=>!w.Retired).Sum(w=>HourlyWage(w))*(State.Overtime?1.5m:1);
   public decimal ProtectedCash=>State.MaintenanceReserve+Math.Max(5,PayrollPerHour/12);
   public decimal InTransit(int id,string item)=>State.Shipments.Where(s=>s.To==id&&s.Item==item).Sum(s=>s.Amount);
   public decimal FinishedStock(string item)=>State.Assets.Sum(a=>Get(a.Stock,item))+State.Shipments.Sum(s=>s.Item==item?s.Amount:0);
-  public int TransportLanes=>1+State.Workers.Count(w=>w.Role=="laborer"&&!w.Retired&&w.Assignment==-1&&w.Arrival==0)+(State.Tech>=3?2:0)+(Installed("operations")?1:0)+(State.Phase>=3?State.Assets.Count(a=>a.Robotic):0);
+  public int TransportLanes=>1+State.Workers.Count(w=>w.Role=="laborer"&&!w.Retired&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Fatigue<95)+(State.Tech>=3?2:0)+(Installed("operations")?1:0)+(State.Phase>=3?State.Assets.Count(a=>a.Robotic):0);
   public decimal TransportLimit=>State.Tech<2?8:State.Tech<5?30:80;
   public decimal KeepForWork(Asset a,string item)
   {

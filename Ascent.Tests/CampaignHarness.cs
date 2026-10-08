@@ -121,7 +121,7 @@ partial class Program
    if(S.Tech>=2){var generator=Build("generator");if(Ready(generator)){Recruit("electrician",generator);Supply(generator,"fuel",8);}if(policy=="integrated")Upstream();}
    double designLoad=S.Assets.Where(a=>a.Recipe!=""&&Content.Recipe.ContainsKey(a.Recipe)).Sum(a=>Content.Recipe[a.Recipe].KW);
    if(S.Tech>=3&&S.Assets.Count(a=>a.Kind=="generator")<Math.Max(S.Tech>=5?2:1,(int)Math.Ceiling(designLoad/32))){var g=Build("generator",true);if(Ready(g)){Recruit("electrician",g);Supply(g,"fuel",8);}}
-   foreach(var g in S.Assets.Where(a=>a.Kind=="generator"&&Ready(a))){Recruit("electrician",g);Supply(g,"fuel",8);}
+   foreach(var g in S.Assets.Where(a=>a.Kind=="generator"&&Ready(a)).ToArray()){Recruit("electrician",g);Supply(g,"fuel",8);}
    if(S.Tech<EraLimit){var goal=Content.Technologies[S.Tech];var installation=Build(goal.Installation);Recruit(goal.Role);string recipe=goal.Product=="wire"?"wire":goal.Product;var r=Content.Recipes.FirstOrDefault(r=>r.Id==recipe&&r.Machine!="plot");if(r!=null){var machine=Build(r.Machine);if((CampaignEngine.Get(S.Produced,goal.Product)<goal.Quantity||S.Tech==2&&E.WireCommissioning<3)&&Ready(machine)){if(machine.Priority!=2)C(CommandKind.Priority,machine.Id);Operate(machine,r.Id);}}if(E.CanResearch)C(CommandKind.Research);}
    if(UsePlans&&policy=="precision"&&S.Tech>=3){var lathe=Build("lathe");if(Ready(lathe)){if(!lathe.InspectQuality)C(CommandKind.InspectQuality,lathe.Id);Operate(lathe,"screws");}}
    if(S.Tech>=8)PrepareAutonomy();

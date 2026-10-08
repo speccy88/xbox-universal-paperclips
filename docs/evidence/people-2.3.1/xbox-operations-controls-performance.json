@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-08T22:18:15.1188998Z",
+  "scene": "operations-controls",
+  "version": "2.3.1",
+  "samples": 300,
+  "submit_mean_ms": 1.504,
+  "submit_p95_ms": 1.9,
+  "presentation_interval_mean_ms": 17.515,
+  "render_width": 1920,
+  "render_height": 1080,
+  "docked": false,
+  "instances": 809,
+  "assets": 16,
+  "app_memory_bytes": 136482816,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 25552,
+  "phase": 0
+}

@@ -12,6 +12,9 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public decimal GeneratedKWh,SpilledKWh,StorageLossKWh;
   [DataMember] public decimal Reputation=60;
   [DataMember] public int PlayRevision=2,DeliveredOrders,MissedOrders;
+  [DataMember] public int PeopleRevision=1,DeliveredShipments;
+  [DataMember] public OperatingRules Rules=new OperatingRules();
+  [DataMember] public List<JourneyEvent> Celebrations=new List<JourneyEvent>();
   [DataMember] public List<OperatingPlan> Plans=new List<OperatingPlan>();
   [DataMember] public Dictionary<string,int> CommissioningBatches=new Dictionary<string,int>();
   [DataMember] public List<CustomerOrder> CustomerOrders=new List<CustomerOrder>();
@@ -61,6 +64,11 @@ namespace UniversalPaperclipsXbox.Ascent
  }
  [DataContract] public sealed class Worker
  {
+  [DataMember] public string Name="";
+  [DataMember] public long RecordedSince,JoinedTick;
+  [DataMember] public bool JoinedKnown;
+  [DataMember] public double WorkedSeconds,Commute,CommuteTotal;
+  [DataMember] public int Batches,Repairs,TrainingCompleted,OriginSite;
   [DataMember] public int Id,Assignment=-1,Education=1;
   [DataMember] public string Role,Training="";
   [DataMember] public double Arrival=15,Fatigue;
@@ -69,6 +77,7 @@ namespace UniversalPaperclipsXbox.Ascent
  }
  [DataContract] public sealed class Shipment
  {
+  [DataMember] public double TravelSeconds;
   [DataMember] public int From,To,Carrier=-1;
   [DataMember] public string Item;
   [DataMember] public decimal Amount;
@@ -77,11 +86,11 @@ namespace UniversalPaperclipsXbox.Ascent
  }
  [DataContract] public sealed class MaintenanceOrder
  {
-  [DataMember] public int Id,AssetId,Worker=-1;
+  [DataMember] public int Id,AssetId,Worker=-1,Priority=1;
   [DataMember] public string Mode,Trade,Part,Status="queued";
   [DataMember] public double Remaining;
  }
- public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch,Plan,PlanBudget }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch,Plan,PlanBudget,StaffPattern,MaintenancePolicy,RepairPriority }
  public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
  public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
  public sealed class SimulationClock

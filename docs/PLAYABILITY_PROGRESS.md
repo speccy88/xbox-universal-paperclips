@@ -40,3 +40,9 @@ Complete staffing/maintenance presets and exception controls, persistent worker 
 ## Defects found and fixed in the first increment
 
 The first-hour harness exposed false powered commissioning from recovered wire; commissioning now counts completed drawing batches. A stock plan initially demanded a two-batch purchase even when its cap covered one; it now buys an affordable useful amount. Input dispatch no longer drains another active line or generator. A regression that exposed diagnosis before the first production lesson was corrected; the initial lesson remains two production controls.
+
+## Second increment — 2.3.1
+
+Implemented named worker histories, actual work-based skill, travel, saved shift coverage, capped preventive maintenance, repair priorities, personal recovery access, labeled investment estimates, distinct machinery and state-driven delivery/worker/audio feedback. Fresh 127 checks and guided first-hour plus full-campaign policies passed; see PEOPLE_VALIDATION.md. New in-app panel checks passed on PC/Xbox. Fixed a harness collection mutation and incorrect first-hour acceptance scope. Original save histories retained and privately backed up.
+
+Next useful step: connect live bottleneck recommendations and authority to these systems, then stage gradual displacement and resistance. Release investigation and sustained validation remain open.

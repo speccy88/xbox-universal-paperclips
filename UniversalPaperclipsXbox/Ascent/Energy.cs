@@ -37,7 +37,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if(def.Fuel!=""&&Get(g.Stock,def.Fuel)<fuel){g.Status="input";continue;}
     if(fuel>0){ExpenseMaterial(g,def.Fuel,fuel,"utilities");State.UsedMass+=fuel*Content.Item[def.Fuel].Mass;}
     double factor=g.Kind=="solararray"?Math.Max(0,Math.Sin(State.Ticks*Step*Math.PI/300)):g.Kind=="windfarm"?.25+.75*(.5+.5*Math.Sin(State.Ticks*Step/91+1)):1;
-    generatedKW+=def.KW*factor;g.Status=factor<.01?"weather":"running";g.RunSeconds+=factor>.01?Step:0;
+    generatedKW+=def.KW*factor;g.Status=factor<.01?"weather":"running";g.RunSeconds+=factor>.01?Step:0;if(factor>.01)CreditWork(g,"electrician");
     g.Condition=Math.Max(0,g.Condition-Step*.004*TechnologyOperations.WearFactor(State));
     if(State.Ticks%240==0&&g.Condition<75&&NextRandom()<(uint)(100-g.Condition)){g.Fault="electrical";g.Failures++;}
    }
@@ -64,8 +64,8 @@ namespace UniversalPaperclipsXbox.Ascent
   void AdvanceResearch()
   {
    if(State.Research=="")return;var project=TechnologyTree.ById[State.Research];
-   var science=State.Workers.FirstOrDefault(w=>w.Role=="scientist"&&w.Assignment==-1&&w.Arrival==0&&w.Education>=project.Education&&w.Fatigue<95);
-   var engineer=State.Workers.FirstOrDefault(w=>w.Role=="engineer"&&w.Assignment==-1&&w.Arrival==0&&w.Fatigue<95);
+   var science=State.Workers.FirstOrDefault(w=>w.Role=="scientist"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Education>=project.Education&&w.Fatigue<95);
+   var engineer=State.Workers.FirstOrDefault(w=>w.Role=="engineer"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Fatigue<95);
    double power=project.Era<2?0:2+project.Era;
    var lab=State.Assets.FirstOrDefault(a=>a.Kind=="lab"&&a.Construction==0&&!a.Stopped&&!a.Isolated&&a.Fault==""&&(power==0||a.Power));
    if(lab==null||science==null||engineer==null||State.Cash<=0||AvailableKW-UsedKW<power)return;

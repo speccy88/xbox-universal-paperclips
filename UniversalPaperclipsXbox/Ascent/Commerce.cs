@@ -55,7 +55,7 @@ namespace UniversalPaperclipsXbox.Ascent
   }
   decimal BatchQuality(Asset a,RecipeDef r)
   {
-   double quality=90+TechnologyOperations.Quality(State)-Math.Max(0,a.Speed-1)*(Installed("controltheory")?8:18)-Math.Max(0,75-a.Condition)*.2;
+   double quality=90+(a.Robotic?0:Skill(AssignedOperator(a,r.Role)))+TechnologyOperations.Quality(State)-Math.Max(0,a.Speed-1)*(Installed("controltheory")?8:18)-Math.Max(0,75-a.Condition)*.2;
    if(a.InspectQuality)quality+=5;return (decimal)Math.Max(30,Math.Min(99,quality));
   }
   public bool OfferAvailable(OfferDef offer)=>offer.Era<=State.Tech&&!State.CustomerOrders.Any(x=>x.Id==offer.Id)&&(offer.CooldownSeconds>0?(!State.OfferNext.ContainsKey(offer.Id)||State.Ticks>=State.OfferNext[offer.Id]):!State.AcceptedOffers.Contains(offer.Id));

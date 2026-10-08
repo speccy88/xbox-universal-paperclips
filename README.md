@@ -4,15 +4,15 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playability-2.3.0/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/people-2.3.1/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playability-2.3.0/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/people-2.3.1/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.3.0, using save-disabled development scenes. English and French supported.*
+*Actual Xbox Series X captures from build 2.3.1, using save-disabled development scenes. English and French supported.*
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h02–5h58 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h03–6h36 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.1 people and policy checkpoint](docs/PEOPLE_VALIDATION.md), [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Less repetition, clearer decisions
 
@@ -21,6 +21,14 @@ Once your helper has worked, open **Production → Save a production plan**. Cho
 **What is holding up work?** explains the current cause and links to relevant controls. **Next invention → Compare production paths** compares volume, precision and industrial supply. Carefully finished hooks earn better contract prices with inspection, which slows production. On-time customer delivery improves future demand; missed deadlines reduce it. **Shop & money → Can we afford the next step?** separates cash, maintenance reserve, wages and customer promises.
 
 For powered commissioning, build and staff a fuel generator and drawing line, supply fuel and wire rod, and complete **three powered wire batches**. Recovered wire alone cannot unlock DC drives. All existing unlocked capabilities stay unlocked when loading an older campaign.
+
+## People, shifts and maintenance
+
+**People → Meet your team** preserves the names and actual contributions of your first workers. Performed work and education improve their skill. Reassignments take travel time. Once workshop organization is learned, save a staffed shift: rested, unassigned people can cover its roles without automatic recruitment. Manual assignment suspends that policy.
+
+After electrification, choose a maintenance policy: failures only, balanced repairs below 35% condition, or preventive repairs below 65%. Review the parts cap and prioritize queued repairs. Qualified people, local parts, cash and downtime still matter. Earlier saves acquire no invented worker history and no enabled policies.
+
+The world now shows recognizable mills, lathes, drawing spools, control cabinets and fabrication frames. Deliveries follow their actual countdowns; workers travel to assignments. New synthesized work, delivery and construction sounds obey mute and volume controls.
 
 ## Your first workshop
 

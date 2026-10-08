@@ -16,6 +16,13 @@ namespace UniversalPaperclipsXbox.Ascent
  }
  public sealed partial class CampaignEngine
  {
+  public string InvestmentPreview(BuildingDef b,bool fr)
+  {
+   decimal available=State.Assets.Where(a=>(a.Kind=="plot"||a.Kind=="warehouse")&&a.Road&&!a.Isolated&&a.Construction==0).Select(a=>Get(a.Stock,b.MaterialId)).DefaultIfEmpty(0).Max();
+   decimal missing=Math.Max(0,b.Material-available),purchase=missing*Content.Item[b.MaterialId].Buy;
+   decimal estimate=b.Cost+purchase;
+   return (fr?"ESTIMATION · construire et acheter le métal manquant : ":"ESTIMATE · build plus missing material purchase: ")+CustomerMenu.Money(estimate,fr)+"\n"+(fr?"Argent restant estimé : ":"Estimated cash afterward: ")+CustomerMenu.Money(State.Cash-estimate,fr)+"\n"+(fr?"Réserve + provision salariale protégée par les plans : ":"Reserve + wage allowance protected by plans: ")+CustomerMenu.Money(ProtectedCash,fr)+"\n"+(fr?"Hypothèses : tarif courant; plus grand stock accessible dans un seul dépôt. Aucun transport, salaire supplémentaire, énergie, entretien ou revenu futur inclus. Matériaux déjà présents : aucun nouvel achat. La confirmation vérifie le vrai stock local; cette estimation ne réserve rien.":"Assumes current catalog prices and the largest accessible single depot stock. Excludes road connections, extra wages, energy, maintenance and future revenue. Existing materials require no new purchase. Confirmation checks real local stock; this estimate reserves nothing.");
+  }
   public string DecisionFinance(bool fr)
   {
    decimal deliveries=State.Shipments.Where(x=>x.From<0).Sum(x=>x.Amount*Content.Item[x.Item].Buy);

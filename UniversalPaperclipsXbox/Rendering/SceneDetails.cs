@@ -8,7 +8,7 @@ namespace UniversalPaperclipsXbox.Rendering
   public static void Installation(WorldRenderer r,CampaignState s,Asset a,double x,double z,double w,double time,bool motion)
   {
    bool running=a.Status=="running"&&!a.Stopped&&a.Fault=="";
-   double t=running&&motion?time:0;
+   double t=motion?a.RunSeconds:0;
    if(a.Kind=="plot"){
     // Personal hand tool, not a free industrial workbench.
     r.Add(x-.5,.16,z-.3,.45,.1,.25,.21,red:.85,green:.9,blue:1);
@@ -48,7 +48,7 @@ namespace UniversalPaperclipsXbox.Rendering
     if(a.Kind=="mill"||a.Kind=="press"||a.Kind=="caster"){
      r.Add(x, .5,z-1.03,2.15,.13,.42,.2);
      for(int k=0;k<8;k++)r.Cylinder(x-.9+k*.25,.6,z-1.03,.12,.4,.58,tilt:Math.PI/2,roughness:.18);
-     if(running)for(int k=0;k<3;k++)r.Add(x-.9+(t*.4+k*.65)%1.8,.7,z-1.03,.26,.08,.28,.55,roughness:.25);
+     if(running||a.Pending!="")for(int k=0;k<3;k++)r.Add(x-.9+(t*.4+k*.65)%1.8,.7,z-1.03,.26,.08,.28,.55,roughness:.25);
     }
    }
    if(a.Kind=="warehouse"){

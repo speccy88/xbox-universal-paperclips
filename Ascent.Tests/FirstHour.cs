@@ -19,7 +19,7 @@ partial class Program
    File.WriteAllText(Path.Combine(folder,spec.Item2+"-hour.json"),CampaignCodec.Encode(s));Console.WriteLine(rows.Last());
    Check(s.Tech>=3&&powered>60&&s.Cash>0);
    if(spec.Item2=="precision")Check(CampaignEngine.Get(s.Produced,"hooks")>=200&&CampaignEngine.Get(s.Produced,"screws")>=400);
-   if(spec.Item2=="integrated")Check(CampaignEngine.Get(s.Produced,"ore")>=20&&CampaignEngine.Get(s.Produced,"stock")>0);
+   if(spec.Item2=="integrated")Check(CampaignEngine.Get(s.Produced,"ore")>=20&&CampaignEngine.Get(s.Produced,"concentrate")>=14);
   }
   File.WriteAllLines(Path.Combine(folder,"first-hour.csv"),rows);
   File.WriteAllText(Path.Combine(folder,"METHOD.md"),"Scripted, accelerated engineering runs, not human playtests. First 9–10 minutes follow visible guided controls without gifts; thereafter a command policy buys, assigns and chooses products, with optional stock plans. Customer contracts are deliberately accepted only with deliverable stock; this does not prove a novice can forecast an order. Idle-line time counts seconds with no running non-founder line, not player boredom or absence of useful actions. Choices outside this policy remain available. No pacing or enjoyment acceptance is implied.");

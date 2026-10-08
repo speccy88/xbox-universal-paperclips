@@ -11,3 +11,5 @@
 This private development handoff does not change the repository's visibility or grant rights to third-party names. No new blanket repository license is imposed.
 
 - The user supplied a Dead Space screenshot as a reference for floating interface depth. No Dead Space imagery, models, audio, fonts or UI artwork are included. The noir renderer, floating windows and new industrial details are project code/procedural geometry.
+
+- Build 2.3.1 adds original synthesized `workshop`, `haul`, `people`, `milestone`, `delivery` and `build` WAV files. Reproduce them with `scripts/Generate-WorkAudio.py`; no samples, paid services or outside audio assets are used. New machinery and road geometry are original project code.
