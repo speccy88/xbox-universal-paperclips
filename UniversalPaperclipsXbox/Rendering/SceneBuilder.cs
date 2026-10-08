@@ -1,0 +1,56 @@
+using System;
+using System.Linq;
+using UniversalPaperclipsXbox.Ascent;
+namespace UniversalPaperclipsXbox.Rendering
+{
+ public static class SceneBuilder
+ {
+  public static void Position(int site,out double x,out double z){x=(site%10)*3.4;z=(site/10)*5.2;}
+  public static void Build(WorldRenderer r,CampaignState s,double time,bool motion)
+  {
+   r.Clear();r.Add(14,-.2,12,44,.35,40,.48);
+   for(int row=0;row<6;row++){r.Add(15,.01,row*5.2-1.8,36,.025,.5,.28);for(int col=0;col<11;col++)r.Add(col*3.4-1.6,.015,row*5.2, .035,.02,3.5,.62);}
+   if(s==null){r.Add(0,.03,0,2.4,.08,2.4,.62);return;}
+   foreach(var a in s.Assets){Position(a.Site,out double x,out double z);double w=Content.Building[a.Kind].Width*2.6;
+    r.Add(x,.015,z,w,.05,2.6,a.Isolated?.25:.65);
+    if(a.Road)r.Add(x,.01,z-1.6,1,.03,1,.32);
+    if(a.Construction>0){double h=1-a.Construction/Content.Building[a.Kind].Seconds;r.Add(x,.1+h*.6,z,w*.85,.2+h,1.8,.67);for(int k=0;k<4;k++)r.Add(x-w/2+(k%2)*w,1,z-.9+(k/2)*1.8,.05,2,.05,.8);continue;}
+    double cycle=motion&&a.Status=="running"?time*3:0;double shade=a.Fault!=""?.28:a.Stopped?.4:.78;
+    if(a.Kind=="plot"){r.Add(x,.05,z,2.3,.1,2.3,.57);}
+    else if(a.Kind=="bench"){r.Add(x,.7,z,2,.13,1,.72);for(int k=0;k<4;k++)r.Add(x-.8+(k%2)*1.6,.35,z-.4+(k/2)*.8,.1,.7,.1,.4);r.Add(x,.9,z,.8,.15,.4,.9);}
+    else if(a.Kind=="housing"||a.Kind=="shelter"||a.Kind=="services"||a.Kind=="training"||a.Kind=="compute"){
+     double height=a.Kind=="shelter"?.8:1.5;r.Add(x,height/2,z,w*.85,height,1.9,shade);r.Add(x,height+.1,z,w,.2,2.15,.36);for(int k=0;k<4;k++)r.Add(x-w*.32+k*w*.2,height*.65,z-1,.25,.35,.04,.2);r.Add(x,height*.35,z-1,.35,height*.7,.05,.3);
+     if(a.Kind=="compute")for(int k=0;k<5;k++)r.Add(x-w*.35+k*.5,height+.3,z,.18,.4,.18,.8);
+    }else if(a.Kind=="mine"){
+     for(int k=0;k<4;k++)r.Add(x,.05-k*.03,z,2.6-k*.5,.07,2.4-k*.4,.35-k*.04);
+     r.Add(x-.8,.7,z,.12,1.5,.12,.7);r.Add(x+.8,.7,z,.12,1.5,.12,.7);r.Add(x,1.4,z,1.9,.15,.3,.75);
+     r.Add(x,1,z,.9,.09,.1,.9,Math.Sin(cycle)*.5);
+    }else if(a.Kind=="smelter"||a.Kind=="steelworks"||a.Kind=="generator"){
+     for(int k=0;k<8;k++){double t=k*Math.PI/4;r.Add(x+Math.Cos(t)*.65,.8,z+Math.Sin(t)*.65,.55,1.6,.4,shade,t);}
+     r.Add(x+.7,1.5,z+.5,.3,3,.3,.3);r.Add(x,.8,z-.8,.5,.5,.15,a.Status=="running"?.95:.2);
+     if(cycle>0)for(int k=0;k<3;k++)r.Add(x+.7,3+(time*.25+k*.5)%1.5,z+.5,.2+k*.07,.12,.2+k*.07,.48);
+    }else if(a.Kind=="warehouse"){
+     r.Add(x,1.2,z+1,w,2.4,.12,.64);r.Add(x-w/2,1.2,z,.12,2.4,2.1,.55);r.Add(x+w/2,1.2,z,.12,2.4,2.1,.55);r.Add(x,2.5,z,w,.15,2.3,.4);
+    }else{
+     // Open-sided industrial hall: visible moving equipment, no opaque roof over the machines.
+     if(Content.Building[a.Kind].Width>1){for(int k=0;k<4;k++)r.Add(x-w*.45+(k%2)*w*.9,1.2,z-1+(k/2)*2,.1,2.4,.1,.45);r.Add(x,2.4,z+.9,w,.2,.2,.6);}
+     r.Add(x,.25,z,1.7,.5,1.1,.4);r.Add(x-.6,.9,z,.25,1.4,.9,shade);r.Add(x+.6,.9,z,.25,1.4,.9,shade);r.Add(x,1.6,z,1.6,.2,.8,shade);
+     if(a.Kind=="mill"||a.Kind=="drawing"||a.Kind=="lathe")for(int k=0;k<3;k++)r.Add(x-.5+k*.5,.75,z,.28,.3,.8,.88,cycle);
+     else r.Add(x,1+Math.Sin(cycle)*.15,z,.7,.3,.6,.85);
+     r.Add(x+1,.65,z+.4,.35,1.3,.3,.72); // Motor/control cabinet at each powered installation.
+    }
+    int stock=Math.Min(12,(int)Math.Ceiling(Content.Mass(a.Stock)/8));for(int k=0;k<stock;k++)r.Add(x-w*.35+(k%3)*.38,.15+(k/6)*.3,z+.5+(k/3%2)*.35,.3,.28,.28,.55+(k%2)*.2);
+    if(a.Robotic){r.Add(x+.7,.9,z-.8,.15,1.5,.15,.75);r.Add(x+.5,1.5,z-.8,.9,.15,.15,.85,Math.Sin(cycle));}
+    if(a.Fault!=""){r.Add(x,2.7,z,.5,.5,.05,.95);r.Add(x,2.7,z-.04,.08,.35,.03,.1);}
+   }
+   foreach(var w in s.Workers.Take(80).Where(w=>w.Arrival==0)){
+    var a=s.Assets.FirstOrDefault(asset=>asset.Id==w.Assignment)??s.Assets[0];Position(a.Site,out double x,out double z);double t=motion&&a.Status=="running"?time:0;Human(r,x+.6+Math.Sin(t*.7+w.Id)*.25,z-1.1,.8,t);
+   }
+   foreach(var sh in s.Shipments.Take(40)){var a=s.Assets.FirstOrDefault(asset=>asset.Id==sh.To);if(a==null)continue;Position(a.Site,out double x,out double z);double p=motion?Math.Min(1,sh.Remaining/20):.5;r.Add(x*p,.35,z-1.8,.65,.45,.35,.8);for(int k=0;k<4;k++)r.Add(x*p-.2+(k%2)*.4,.15,z-2+(k/2)*.4,.15,.22,.13,.2);}
+   foreach(var m in s.Maintenance.Where(m=>m.Status=="working").Take(20)){var a=s.Assets.First(asset=>asset.Id==m.AssetId);Position(a.Site,out double x,out double z);if(m.Worker==-2)Spider(r,x,z,time,motion);else Human(r,x-1,z-.5,.5,motion?time:0);}
+   if(s.Phase>=5)for(int k=0;k<Math.Min(12,s.Assets.Count);k++){var a=s.Assets[k];Position(a.Site,out double x,out double z);Spider(r,x+Math.Sin(time*.2+k),z-1,time,motion);}
+  }
+  static void Human(WorldRenderer r,double x,double z,double shade,double t){r.Add(x,.8,z,.18,.18,.18,shade);r.Add(x,.5,z,.2,.4,.15,shade*.65);for(int k=0;k<2;k++){r.Add(x-.09+k*.18,.18,z+Math.Sin(t*5+k*Math.PI)*.08,.08,.35,.1,.25);r.Add(x-.18+k*.36,.5,z+Math.Sin(t*5+k*Math.PI)*.1,.07,.3,.09,shade);}}
+  static void Spider(WorldRenderer r,double x,double z,double time,bool motion){r.Add(x,.45,z,.45,.2,.4,.8);for(int k=0;k<6;k++){double t=k*Math.PI/3+(motion?Math.Sin(time*5+k)*.12:0);r.Add(x+Math.Cos(t)*.4,.2,z+Math.Sin(t)*.4,.6,.06,.06,.55,t);}}
+ }
+}

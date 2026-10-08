@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.Serialization;
+namespace UniversalPaperclipsXbox.Ascent
+{
+ [DataContract] public sealed class CampaignState
+ {
+  [DataMember] public string Format="industrial-ascent";
+  [DataMember] public int Version=1,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
+  [DataMember] public long Ticks;
+  [DataMember] public uint Random=123456789;
+  [DataMember] public decimal Cash,Income,Expense,ExternalMass,SoldMass,UsedMass,EnergyKWh;
+  [DataMember] public bool CheckpointReady;
+  [DataMember] public List<string> Technologies=new List<string>(),InstalledTechnologies=new List<string>();
+  [DataMember] public string Research="";
+  [DataMember] public double ResearchWork;
+  [DataMember] public decimal ResearchBudget,Debt,Dividends;
+  [DataMember] public double OwnerConfidence=60;
+  [DataMember] public bool Committed,AutomaticShipping=true,Overtime,StrategicPause;
+  [DataMember] public string Personal="recover";
+  [DataMember] public List<Asset> Assets=new List<Asset>();
+  [DataMember] public List<Worker> Workers=new List<Worker>();
+  [DataMember] public List<Shipment> Shipments=new List<Shipment>();
+  [DataMember] public List<MaintenanceOrder> Maintenance=new List<MaintenanceOrder>();
+  [DataMember] public Dictionary<string,decimal> Produced=new Dictionary<string,decimal>(),MarketSold=new Dictionary<string,decimal>();
+  [DataMember] public List<string> Journal=new List<string>();
+  [DataMember] public List<long> ChapterTicks=new List<long>();
+  [DataMember] public long PhaseStart;
+  public static CampaignState New(uint seed=123456789){var s=new CampaignState{Random=seed==0?1:seed};s.Assets.Add(new Asset{Id=0,Kind="plot",Site=0,Recipe="recover",Queue=1,Road=true,Power=true});return s;}
+ }
+ [DataContract] public sealed class Asset
+ {
+  [DataMember] public int Id,Site,Queue,Upgrade,Priority=1,Failures;
+  [DataMember] public string Kind,Recipe="",Pending="",Fault="",Status="idle";
+  [DataMember] public bool Road,Power,Stopped,Isolated,Robotic;
+  [DataMember] public double Construction,Progress,Setup,Condition=100,Speed=1,RunSeconds,DownSeconds,RepairSeconds;
+  [DataMember] public decimal Deposit=20000;
+  [DataMember] public Dictionary<string,decimal> Stock=new Dictionary<string,decimal>();
+ }
+ [DataContract] public sealed class Worker
+ {
+  [DataMember] public int Id,Assignment=-1,Education=1;
+  [DataMember] public string Role,Training="";
+  [DataMember] public double Arrival=15,Fatigue;
+  [DataMember] public decimal WagesAccrued;
+ }
+ [DataContract] public sealed class Shipment
+ {
+  [DataMember] public int From,To,Carrier=-1;
+  [DataMember] public string Item;
+  [DataMember] public decimal Amount;
+  [DataMember] public double Remaining;
+ }
+ [DataContract] public sealed class MaintenanceOrder
+ {
+  [DataMember] public int Id,AssetId,Worker=-1;
+  [DataMember] public string Mode,Trade,Part,Status="queued";
+  [DataMember] public double Remaining;
+ }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend }
+ public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
+ public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
+ public sealed class SimulationClock
+ {
+  double remainder;
+  public void Reset(){remainder=0;}
+  public void Advance(double elapsed,bool paused,Action tick){if(paused||double.IsNaN(elapsed)||double.IsInfinity(elapsed)||elapsed<0){Reset();return;}remainder+=Math.Min(.25,elapsed);while(remainder>=.25){remainder-=.25;tick();}}
+ }
+}
