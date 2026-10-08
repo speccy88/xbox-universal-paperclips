@@ -9,20 +9,20 @@ namespace UniversalPaperclipsXbox
 {
  public sealed partial class CampaignPage
  {
-  bool fullMenus,readable=true;int presentedGuide=-1;
+  bool fullMenus,readable=true,customers;int presentedGuide=-1;
   bool SimpleMenus=>engine!=null&&CampaignGuide.Simple(engine.State,fullMenus);
   FontFamily BodyFont=>new FontFamily(readable?"Segoe UI":"ms-appx:///Assets/VT323-Regular.ttf#VT323");
   string Count(decimal value)=>value.ToString("N0",CultureInfo.GetCultureInfo(french?"fr-CA":"en-US"));
   void RefreshDesktop()
   {
    var s=engine?.State;
-   ClipsLabel.Text=T("PAPERCLIPS MADE","TROMBONES FABRIQUÉS");CashLabel.Text=T("MONEY","ARGENT");
-   ClipsValue.Text=Count(s==null?0:CampaignEngine.Get(s.Produced,"clips"));CashValue.Text=Money(s?.Cash??0);
+   ProductionLabel.Text=T("CLIPS / MIN","TROMBONES / MIN");ClipsLabel.Text=T("STOCK · CLIPS","STOCK · TROMBONES");CashLabel.Text=T("CASH","ARGENT");FlowLabel.Text=T("CASH FLOW / MIN","FLUX / MIN");
+   ProductionValue.Text=Compact(engine?.ClipsLastMinute??0);ClipsValue.Text=Compact(engine?.ReadyClips??0);CashValue.Text=CompactMoney(s?.Cash??0);FlowValue.Text=(engine?.CashLastMinute>0?"+":"")+CompactMoney(engine?.CashLastMinute??0);
    StatsTitle.Text=title?T("START SMALL. BUILD SOMETHING.","COMMENCEZ PETIT. CONSTRUISEZ."):store.ReadOnly?T("PREVIEW — PROGRESS IS NOT SAVED","APERÇU — PROGRESSION NON SAUVEGARDÉE"):T("YOUR FACTORY","VOTRE USINE");
    bool showGoal=!options&&!confirming&&!details&&!tree;GoalWindow.Visibility=showGoal?Visibility.Visible:Visibility.Collapsed;
    GoalCaption.Text=T("NEXT STEP","PROCHAINE ÉTAPE");
    GoalTitle.Text=title?T("One clip. Then another.","Un trombone. Puis un autre."):SimpleMenus?CampaignGuide.Goal(engine,french):T("Your next invention","Votre prochaine invention");
-   GoalBody.Text=title?T("Start with a little wire. Discover one new idea at a time. Your original factory is still here.","Commencez avec un peu de fil. Découvrez une idée à la fois. Votre usine d'origine est toujours là."):SimpleMenus?CampaignGuide.Help(engine,french):T("Next invention shows what to work toward. Y explains a choice. Menu pauses the game.","Prochaine invention indique votre objectif. Y explique un choix. Menu met le jeu en pause.");
+   GoalBody.Text=title?T("Start with a little wire. Discover one new idea at a time. Your original factory is still here.","Commencez avec un peu de fil. Découvrez une idée à la fois. Votre usine d'origine est toujours là."):SimpleMenus&&s.GuideStage==0?OpeningAdvice():SimpleMenus?CampaignGuide.Help(engine,french):T("Next invention shows what to work toward. Y explains a choice. Menu pauses the game.","Prochaine invention indique votre objectif. Y explique un choix. Menu met le jeu en pause.");
    if(SimpleMenus&&s.GuideSeen<s.GuideStage)GoalCaption.Text=T("A NEW POSSIBILITY","UNE NOUVELLE POSSIBILITÉ");
    bool progress=!title&&SimpleMenus&&s.GuideStage==0;GoalProgress.Visibility=progress?Visibility.Visible:Visibility.Collapsed;
    if(progress){decimal made=CampaignEngine.Get(s.Produced,"clips");GoalProgressText.Text=Count(Math.Min(CampaignGuide.FirstClips,made))+" / "+Count(CampaignGuide.FirstClips)+T(" made"," fabriqués");GoalProgressFill.Width=500*(double)Math.Min(1,made/CampaignGuide.FirstClips);}
@@ -30,6 +30,17 @@ namespace UniversalPaperclipsXbox
    MenuBacking.Visibility=tree?Visibility.Collapsed:Visibility.Visible;
    bool arrows=engine!=null&&!title&&!options&&!confirming&&!details&&CampaignGuide.Tabs(s,fullMenus).Length>1;
    PreviousTabButton.Visibility=NextTabButton.Visibility=arrows?Visibility.Visible:Visibility.Collapsed;
+  }
+  string Compact(decimal value)=>Math.Abs(value)<100000?Count(value):(value/(Math.Abs(value)>=1000000?1000000:1000)).ToString("0.#",CultureInfo.GetCultureInfo(french?"fr-CA":"en-US"))+(Math.Abs(value)>=1000000?"M":"k");
+  string CompactMoney(decimal value)=>Math.Abs(value)<1000?Money(value):(french?Compact(value)+" $":"$"+Compact(value));
+  string OpeningAdvice()
+  {
+   var order=engine.State.CustomerOrders.FirstOrDefault(x=>x.Product=="clips");
+   if(order!=null)return CustomerMenu.Advice(engine,french);
+   if(engine.ReadyClips>=50)return T("You have clips to sell. Take cash now, or keep some for a better-paying customer. X opens Sell / customers.","Vous avez des trombones à vendre. Prenez l'argent maintenant ou gardez-en pour un client mieux payant. X ouvre Vendre / clients.");
+   if(engine.State.PlannedPersonal==""&&engine.Depot.Pending=="recover")return T("Plan Make paperclips now. Your current trip will finish first, then production starts. You can already look for a customer.","Prévoyez Fabriquer des trombones. Le voyage en cours se terminera, puis la fabrication commencera. Vous pouvez déjà chercher un client.");
+   if(CampaignEngine.Get(engine.Depot.Stock,"wire")<.1m&&engine.Depot.Pending!="recover"&&engine.State.PlannedPersonal!="recover")return T("Wire is running low. Plan a collecting trip now so you can keep making clips.","Le fil manque. Prévoyez un voyage de récupération pour continuer à fabriquer.");
+   return CampaignGuide.Help(engine,french);
   }
   void ObserveGuide()
   {
@@ -47,16 +58,29 @@ namespace UniversalPaperclipsXbox
   void RefreshSaleLabel()
   {
    if(engine==null)return;
-   for(int i=0;i<entries.Count;i++)if(entries[i].Action=="sellclips"&&i<buttons.Count){decimal count=CampaignMenus.ClipsToSell(engine);string label=count>0?T("Sell ","Vendre ")+Count(count)+T(" clips · "," trombones · ")+Money(CampaignMenus.ClipSaleValue(engine)):T("Sell paperclips · none ready yet","Vendre les trombones · aucun prêt");if(buttons[i].Content is TextBlock text)text.Text=label;}
+   if(customers)RefreshCustomers();
+   for(int i=0;i<entries.Count&&i<buttons.Count;i++)if(buttons[i].Content is TextBlock text){
+    if(entries[i].Action=="customers")text.Text=T("Sell / customers · ","Vendre / clients · ")+Count(engine.ReadyClips)+T(" ready"," prêts");
+    else if(entries[i].Action=="sellclips"||entries[i].Command?.Kind==CommandKind.FulfillOrder)text.Text=CustomerMenu.RowLabel(engine,entries[i],french);
+   }
+  }
+  string EntryKey(MenuEntry entry)=>entry.Action+"/"+entry.Command?.Kind+"/"+entry.Command?.Key;
+  void ShowCustomers(){customers=true;details=true;tree=false;report=false;MenuTitle.Text=T("SALES / B BACK","VENTES / B RETOUR");TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;entries=CustomerMenu.Rows(engine);selected=0;PresentRows();RefreshDesktop();RefreshSaleLabel();HintText.Text=T("X / Enter · Choose   B · Back   Y / F1 · Help   Menu / Esc · Pause","X / Entrée · Choisir   B · Retour   Y / F1 · Aide   Menu / Échap · Pause");}
+  void RefreshCustomers()
+  {
+   var fresh=CustomerMenu.Rows(engine);
+   if(!fresh.Select(EntryKey).SequenceEqual(entries.Select(EntryKey))){string key=selected>=0&&selected<entries.Count?EntryKey(entries[selected]):"";entries=fresh;selected=Math.Max(0,entries.FindIndex(x=>EntryKey(x)==key));PresentRows();}
+   DescriptionText.Text=CustomerMenu.Advice(engine,french);
   }
   string WorkStatus()
   {
    var a=engine.Depot;
-   if(a.Status=="building")return T("You are building. You can make clips again when the work is done.","Vous construisez. Vous pourrez fabriquer des trombones une fois le chantier terminé.");
+   if(a.Status=="building")return T("You are building. Plan your next job or sell finished stock while construction continues.","Vous construisez. Prévoyez la suite ou vendez du stock pendant le chantier.");
    if(a.Status=="input")return T("You need more wire. Choose Collect wire, then make another order.","Il faut plus de fil. Choisissez Récupérer du fil, puis relancez la fabrication.");
-   if(a.Pending!="")return T(a.Pending=="recover"?"Collecting wire":"Making paperclips",a.Pending=="recover"?"Récupération du fil":"Fabrication de trombones")+" · "+a.Queue+T(" small jobs left. You can sell finished clips now."," petites tâches restantes. Vous pouvez vendre les trombones prêts.");
-   return T("Choose a job with X. It continues by itself. A repeats your last job.","Choisissez une tâche avec X. Elle se poursuit seule. A répète la dernière tâche.");
+   if(a.Pending!="")return T(a.Pending=="recover"?"Collecting wire":"Making paperclips",a.Pending=="recover"?"Récupération du fil":"Fabrication de trombones")+" · "+Math.Ceiling(engine.PersonalSecondsLeft)+T(" s to next batch."," s avant le prochain lot.")+"\n"+(engine.State.PlannedPersonal!=""?T("Next: ","Ensuite : ")+TaskName(engine.State.PlannedPersonal):T("X plans the next job. Sell / customers stays available.","X prévoit la suite. Vendre / clients reste disponible."));
+   return T("X starts a job or changes the next plan. Find a customer while you work. A repeats the last plan.","X lance une tâche ou change la suite. Trouvez un client pendant le travail. A répète le dernier plan.");
   }
+  string TaskName(string id)=>id=="recover"?T("collect wire","récupérer du fil"):id=="handclips"?T("make paperclips","fabriquer des trombones"):T("subcontract labor","sous-traitance");
   string ResearchChecklist()
   {
    if(engine.State.Tech>=UniversalPaperclipsXbox.Ascent.Content.Technologies.Length)return T("Every industrial era is open. Choose what to improve next.","Toutes les ères sont accessibles. Choisissez quoi améliorer.");

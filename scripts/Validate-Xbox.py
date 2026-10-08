@@ -9,8 +9,8 @@ from xbox_portal import Portal
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--host',required=True)
-parser.add_argument('--version',default='2.1.1.0')
-parser.add_argument('--scene',choices=['small','medium','endgame','opening','opening-fr','workbench','workbench-fr','medium-fr','workshop','workshop-fr','technology','technology-fr'],required=True)
+parser.add_argument('--version',default='2.1.2.0')
+parser.add_argument('--scene',choices=['small','medium','endgame','opening','opening-fr','workbench','workbench-fr','medium-fr','workshop','workshop-fr','technology','technology-fr','active-work','active-work-fr','customers','customers-fr'],required=True)
 parser.add_argument('--output',default='artifacts/xbox-validation')
 args=parser.parse_args()
 p=Portal(args.host)

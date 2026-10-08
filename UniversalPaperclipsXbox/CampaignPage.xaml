@@ -19,13 +19,15 @@
   <!-- Native 1080p design coordinates keep text large and borders aligned at the console's tested output. -->
   <Viewbox Stretch="Uniform"><Grid Width="1920" Height="1080"><Canvas x:Name="ScreenGrid" Width="1728" Height="972">
    <Border Background="#111111" Padding="14,2"><TextBlock Text="PAPERCLIP.OS / INDUSTRIAL ASCENT" Foreground="White" FontSize="42"/></Border>
-   <Border Canvas.Left="8" Canvas.Top="84" Width="940" Height="210" Background="#111111"/>
-   <Border Canvas.Left="0" Canvas.Top="76" Width="940" Height="210" BorderBrush="#111111" BorderThickness="3" Background="#F4EEEEEE">
+   <Border Canvas.Left="8" Canvas.Top="84" Width="1100" Height="210" Background="#111111"/>
+   <Border Canvas.Left="0" Canvas.Top="76" Width="1100" Height="210" BorderBrush="#111111" BorderThickness="3" Background="#F4EEEEEE">
     <Grid><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="44"/></Grid.RowDefinitions>
      <Border Background="#111111" Padding="12,0"><TextBlock x:Name="StatsTitle" Text="YOUR FACTORY" FontSize="34" Foreground="White"/></Border>
-     <Grid Grid.Row="1" Margin="20,8,20,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <StackPanel><TextBlock x:Name="ClipsLabel" Text="PAPERCLIPS MADE" FontSize="30"/><TextBlock x:Name="ClipsValue" Text="0" FontSize="72" LineHeight="72"/></StackPanel>
-      <StackPanel Grid.Column="1"><TextBlock x:Name="CashLabel" Text="MONEY" FontSize="30"/><TextBlock x:Name="CashValue" Text="$0.00" FontSize="72" LineHeight="72"/></StackPanel>
+     <Grid Grid.Row="1" Margin="20,8,20,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock x:Name="ProductionLabel" Text="CLIPS / MIN" FontSize="30"/><TextBlock x:Name="ProductionValue" Text="0" FontSize="58" LineHeight="64"/></StackPanel>
+      <StackPanel Grid.Column="1"><TextBlock x:Name="ClipsLabel" Text="STOCK · CLIPS" FontSize="30"/><TextBlock x:Name="ClipsValue" Text="0" FontSize="58" LineHeight="64"/></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock x:Name="CashLabel" Text="CASH" FontSize="30"/><TextBlock x:Name="CashValue" Text="$0.00" FontSize="58" LineHeight="64"/></StackPanel>
+      <StackPanel Grid.Column="3"><TextBlock x:Name="FlowLabel" Text="CASH FLOW / MIN" FontSize="30"/><TextBlock x:Name="FlowValue" Text="$0.00" FontSize="58" LineHeight="64"/></StackPanel>
      </Grid>
      <TextBlock x:Name="StatusText" Grid.Row="2" Margin="20,0" Text="" FontSize="28" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
     </Grid>
