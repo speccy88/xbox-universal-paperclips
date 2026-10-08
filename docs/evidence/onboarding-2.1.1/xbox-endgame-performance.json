@@ -1,0 +1,16 @@
+{
+  "utc": "2026-10-08T11:30:44.8768146Z",
+  "scene": "endgame",
+  "version": "2.1.1",
+  "samples": 300,
+  "submit_mean_ms": 1.23,
+  "submit_p95_ms": 1.379,
+  "presentation_interval_mean_ms": 16.852,
+  "instances": 616,
+  "assets": 23,
+  "app_memory_bytes": 79233024,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 85764,
+  "phase": 6
+}

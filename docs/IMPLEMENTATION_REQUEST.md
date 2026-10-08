@@ -992,3 +992,10 @@ responsibilities, and eventually all authority, away from humanity.
 ---
 
 /steer at some point, you should have accounting, statements to check to optimize and take decisions from it, and then financial statements, interest investments to upgrade the factory
+
+
+## Onboarding and readability follow-up — 2026-10-08
+
+User request: “I would like that you improve gameplay. In the real game, not all menus can be seen at once, it starts simple and after a certain number of production done, let’s say about 5 minutes of gameplay, you start seeing a single new feature happen. I think that resolution is too low, and that text is hard to read, it lost the feel if the menus i wanted in the picture, easy to read, bigger text. The game needs to be simple enough that a teen could play, not just an engineer like me.”
+
+The supplied TypeSafe reference shows offset desktop windows, black title bars, strong borders and prominent pixel type. The previously requested grayscale treatment remains in force. Implement this incrementally in the existing game; preserve the deeper campaign, bilingual support, input ownership and existing saves.

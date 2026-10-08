@@ -1,0 +1,16 @@
+{
+  "utc": "2026-10-08T11:30:14.7458546Z",
+  "scene": "technology-fr",
+  "version": "2.1.1",
+  "samples": 300,
+  "submit_mean_ms": 1.221,
+  "submit_p95_ms": 1.316,
+  "presentation_interval_mean_ms": 16.74,
+  "instances": 402,
+  "assets": 16,
+  "app_memory_bytes": 92549120,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 25557,
+  "phase": 0
+}

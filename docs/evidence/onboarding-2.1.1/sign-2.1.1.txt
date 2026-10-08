@@ -1,0 +1,3 @@
+Done Adding Additional Store
+Successfully signed: C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\AppPackages\UniversalPaperclipsXbox_2.1.1.0_x64_Debug_Test\UniversalPaperclipsXbox_2.1.1.0_x64_Debug.msix
+

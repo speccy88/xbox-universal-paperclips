@@ -1,0 +1,16 @@
+{
+  "utc": "2026-10-08T11:29:14.2344312Z",
+  "scene": "workshop",
+  "version": "2.1.1",
+  "samples": 300,
+  "submit_mean_ms": 1.137,
+  "submit_p95_ms": 1.26,
+  "presentation_interval_mean_ms": 16.74,
+  "instances": 119,
+  "assets": 3,
+  "app_memory_bytes": 78692352,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 2208,
+  "phase": 0
+}

@@ -2,21 +2,23 @@
 
 A native Xbox UWP management game: recover scrap, make paperclips, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Three automated policies reach the ending in approximately 5h01–5h57 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the exact [validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Three automated policies reach the ending in approximately 5h01–5h57 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.1.1 onboarding/readability checks](docs/ONBOARDING_VALIDATION.md), the historical [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Your first workshop
 
 Choose **New campaign**. An existing Industrial Ascent campaign is archived first. The original game remains available through **Original paperclip factory**, with its own saves and [original tutorial](docs/LEGACY_TUTORIAL.md).
 
-1. In **Overview**, select **Recover scrap** with X. Five short work orders recover scrap and wire using the founder's time.
-2. Select **Hand-form clips**. Each batch consumes 0.1 kg of wire and makes 50 clips. Sell 50 clips for $3 when demand permits. A/Space repeats your selected personal task; it never buys the focused machine.
-3. Keep 6 kg of scrap and earn $12. In **Construction**, choose **Workbench**, select a valid plot, review the requirements, and confirm. Personal construction temporarily occupies the founder. The building appears on that plot.
-4. Earn the $12 recruitment fee and hire a **laborer** in **Workforce**. Wait for arrival; wages then continue. Use the site's selector to choose the workbench and assign that worker to it.
-5. Queue clips in **Production**. A bench batch consumes 0.42 kg wire and makes 200 clips plus 0.02 kg recoverable scrap. Supply its local store; automatic dispatch can carry stock along connected routes.
-6. In **Research**, inspect the next practical capability. The first gate needs an operating bench, 400 produced clips, an arrived laborer, two sales, and $25. Requirements are cumulative achievements, not waiting timers.
-7. Add a shelter/housing, workshop and warehouse. Make staples and nails. Reserve cash for wire, recruitment and wages rather than spending it all on buildings.
+1. Start in **Make & sell** with just three choices: **Collect wire**, **Make 250 paperclips**, and **Sell paperclips**. X/Enter starts a short work order that completes by itself. A/Space repeats the last personal job; it never buys the highlighted machine.
+2. Make **1,250 paperclips** and complete a sale. The **Build** menu appears with a clear new-feature notice. Waiting alone does not unlock it. There is no price control or engineering dashboard to learn first.
+3. Choose **Workbench**. Keep $12 and 6 kg of recovered metal. The game offers an available nearby plot and asks you to confirm before spending anything. Construction occupies your personal labor briefly.
+4. When the workbench is finished, **People** opens. Hire a helper for $12, wait for arrival, and send them to the bench. Keep money aside for wages ($12 per active hour).
+5. **Production** then opens with **Make 1,000 paperclips** as the first choice. Collect wire while the helper works. Deliveries to the connected bench and finished clips returning to your yard are automatic.
+6. After the helper has worked four bench cycles, **Next invention** introduces the workshop capability. It requires $25 and the demonstrated work, personnel and sales shown in its details.
+7. **Shop & money** opens next. Buy 15 kg of metal stock, earn $90, and build the first workshop. Then discover deliveries, an operator and staples. Later inventions bring electricity, repairs and automation.
 
-The scripted bootstrap test reaches a bench in 88 seconds, first worker in 142 seconds, and workshop in 434 seconds. Those are fast automated decisions, not promised first-time player timings.
+The **Next step** window always explains the immediate goal. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
+
+The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **541 seconds (9:01)** using **34 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
 
 ## Controls
 
@@ -39,16 +41,16 @@ Navigation advances once per gesture: release the D-pad or center the stick befo
 
 | Menu | Features |
 | --- | --- |
-| Overview | Founder tasks, early sales, strategic pause, journey |
+| Make & sell | Personal jobs, available clip sales, new-feature notices |
 | Production | Local recipes, batch queues, inspection, stop/start, speed, robots, PLC repetition |
-| Construction | Buildings, footprints, district sites, material/cash requirements |
-| Workforce | Hiring, assignment, rest, overtime, paid qualifications |
-| Logistics | Local shipments, automatic dispatch, road access, waste disposal |
-| Utilities | Electrical connections, priorities, fuel |
-| Maintenance | Inspection, corrective/preventive work, improvements, work orders |
-| Finance / Orders | Markets, purchasing, contracts, statements, debt, investments, reserves, owners |
-| Research | Industrial capability gates and branching technology tree |
-| AI / Automation | Recommendations, delegation, resistance, final mandate |
+| Build | Buildings, footprints, district sites, material/cash requirements |
+| People | Hiring, assignment, rest, overtime, paid qualifications |
+| Deliveries | Local shipments, automatic dispatch, road access, waste disposal |
+| Power | Electrical connections, priorities, fuel |
+| Repairs | Inspection, corrective/preventive work, improvements, work orders |
+| Shop & money | Markets, purchasing, contracts, statements, debt, investments, reserves, owners |
+| Next invention | Industrial capability gates and branching technology tree |
+| Automation | Recommendations, delegation, resistance, final mandate |
 
 Most menus begin with a **Site** selector. Stock and commands belong to that site. Selection and scrolling are remembered per tab. The status strip summarizes the factory; the detail window explains whether an asset is running, starved, blocked, unstaffed, unpowered, changing over, failed or under maintenance.
 
@@ -78,7 +80,7 @@ Research and commissioning are separate investments. Supported branches have con
 
 ## Accounting, investment and customers
 
-In **Finance / Orders**, open lifetime statements or the latest five-active-minute statement. Scroll with arrows/D-pad. Double-entry postings follow actual transactions:
+After electrification, in **Shop & money**, open lifetime statements or the latest five-active-minute statement. Scroll with arrows/D-pad. Double-entry postings follow actual transactions:
 
 - **Income statement:** sales/service income, materials, wages, energy, maintenance, research, recruitment, training, depreciation and interest.
 - **Balance sheet:** cash, pooled inventory/work in progress, depreciated plant, investments, debt and accrued payables. A machine purchase creates an asset rather than immediately becoming all operating expense.
@@ -102,10 +104,10 @@ Real pause, Options, accessibility, language, statistics, save, checkpoint resto
 
 ## Saves and options
 
-Options include English/French, sound, animations, opaque panels and lower graphics quality. Text stays opaque above translucent backgrounds. The UI uses pixel type, a 1600×900 design surface and TV safe margins. The world uses four-tone grayscale dithering and representative state-driven animation.
+Options include English/French, sound, animations, opaque panels, lower graphics quality, gradual/full management menus and easy-reading/all-pixel explanations. Staggered grayscale windows have crisp black title bars, double borders and approximately 94% opaque backgrounds; text stays fully opaque. The UI now uses a 1920×1080 design surface, 40 px action text, 72 px headline values, 28 px readable explanations and TV safe margins. The world retains four-tone grayscale with finer one-pixel dithering and state-driven animation. Sharp graphics targets 1080p; the lower-quality option caps the world at 720p. This is not a claim of 4K rendering.
 
-Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity.
+Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity. Older campaigns retain their factories, money and inventory and enter the guide at the stage they have earned. Before loading an older guide revision, the application keeps the original file as a permanent `pre-guided-…` archive. Guide progress and acknowledged discoveries are saved separately from the full-menu preference.
 
-Debug builds offer small, medium and ending-world validation scenes. They load packaged headless-run snapshots and disable campaign writes. They are labelled test scenes, not evidence of human playthroughs.
+Debug builds offer small, medium and ending-world validation scenes, plus explicit developer requests for the opening, first discovery, workshop and enlarged technology tree in English/French. They load packaged headless-run snapshots and disable campaign writes. They are labelled test scenes, not evidence of human playthroughs.
 
 See [START_HERE.md](START_HERE.md), [build/deployment instructions](docs/ASCENT_DEVELOPMENT.md) and [asset attribution](docs/ATTRIBUTION.md). **Debug x64 is the tested deployment route. The historical Release .NET Native dependency mismatch remains unresolved.** This independent prototype does not include the original Universal Paperclips source or assets.

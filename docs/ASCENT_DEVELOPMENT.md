@@ -87,3 +87,12 @@ The historical Release package requested .NET Native Framework/Runtime 2.3.60521
 | `Rendering/`, `Ascent.Renderer/` | State-driven scene and native renderer |
 
 Official references used: [D3D/XAML interop](https://learn.microsoft.com/en-us/windows/uwp/gaming/directx-and-xaml-interop), [composition scale](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.controls.swapchainpanel.compositionscalex), [Xbox resource allocation](https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/system-resource-allocation), [Device Portal on Xbox](https://learn.microsoft.com/en-us/previous-versions/windows/uwp/xbox-apps/device-portal-xbox), [Microsoft's core REST reference source](https://github.com/MicrosoftDocs/windows-dev-docs/blob/docs/uwp/debug-test-perf/device-portal-api-core.md). Published budgets are context; the report uses measured runtime limits from the actual console.
+
+
+## Guided opening and readable UI (2.1.1)
+
+Run `dotnet run --project Ascent.Tests -c Release -- --onboarding artifacts/onboarding` to generate the zero-start, first-unlock and completed-workshop states with the guided menu policy. `CampaignGuide` owns discovery predicates and row visibility; it does not replace central gameplay command validation. Optional guide revision 1 fields migrate old campaigns at their earned stage, with permanent originals retained by `CampaignStore`.
+
+`Validate-Xbox.py` now accepts `opening`, `opening-fr`, `workbench`, `workbench-fr`, `workshop`, `workshop-fr`, `medium-fr`, `technology` and `technology-fr` in addition to the earlier scene names. Validation is Debug-only, explicitly allowlisted and save-disabled. Scene language is temporary; return to normal title/relaunch to restore the stored preference. Final normal title should always be restored after scripted scenes.
+
+The UI uses 1920×1080 coordinates and large pixel controls with Segoe UI explanations by default. User options retain full opaque panels, reduced motion/sound, low graphics quality, and now offer all-pixel explanations and full management menus. Input ownership is unchanged. See [ONBOARDING_VALIDATION.md](ONBOARDING_VALIDATION.md) for this update's actual checks and PC validation limitation.

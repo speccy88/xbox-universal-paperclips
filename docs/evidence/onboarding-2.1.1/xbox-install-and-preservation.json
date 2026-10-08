@@ -1,0 +1,14 @@
+{
+  "version": {
+    "Build": 1,
+    "Major": 2,
+    "Minor": 1,
+    "Revision": 0
+  },
+  "existing_saves_byte_identical_to_pre_update": {
+    "save.json": true,
+    "save.backup.json": true,
+    "ascent-v1.json": true,
+    "ascent-v1.backup.json": true
+  }
+}
