@@ -1,5 +1,5 @@
 # Universal Paperclips for Xbox
- 
+
 Build a paperclip factory from a single button. Make clips, sell your inventory, buy automatic machines, and keep enough wire on hand to keep production running.
 
 This native C#/XAML UWP game runs in Xbox Developer Mode, with Windows desktop support for development. Version **1.2** covers the opening factory and market loop. It is an independent prototype inspired by Universal Paperclips, not the complete original game.
