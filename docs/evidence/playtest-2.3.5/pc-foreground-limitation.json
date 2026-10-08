@@ -1,0 +1,95 @@
+{
+  "sample_version": "2.3.3",
+  "sample_utc": "2026-10-08T23:05:09.2111392Z",
+  "observed_utc": "2026-10-08T23:48:33.6258139Z",
+  "sample_scene": "persistence-write",
+  "installed_version": "2.3.5.0",
+  "thread_states": [
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    },
+    {
+      "state": "Wait",
+      "wait_reason": "Suspended"
+    }
+  ],
+  "activation_pid": 5416,
+  "main_window_title": "Universal Paperclips"
+}

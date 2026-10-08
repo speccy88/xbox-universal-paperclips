@@ -4,13 +4,13 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playtest-2.3.4/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playtest-2.3.5/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playtest-2.3.4/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playtest-2.3.5/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.3.4, Release .NET Native with save-disabled validation scenes (1920×1080 SDR). English and French supported.*
+*Actual Xbox Series X captures from build 2.3.5, Release .NET Native with save-disabled validation scenes (1920×1080 SDR). English and French supported.*
 
 **Ready for structured human playtesting; enjoyment and full release acceptance remain unverified.** All six improvement areas are connected in the playable campaign. The final automated checks pass, with different seeded strategies reaching the ending in about 4h56–10h54 of simulated time and surviving another autonomous hour. This does not establish an enjoyable 8–12-hour human campaign. Some advanced technologies remain clearly labeled catalog content. Read the [current engineering evidence](docs/PLAYTEST_VALIDATION.md), [playtest guide](docs/PLAYTEST_GUIDE.md), [content boundary](docs/CONTENT_SCOPE.md) and [handoff](docs/HANDOFF.md). Earlier [2.3.2](docs/AUTHORITY_VALIDATION.md), [2.3.1](docs/PEOPLE_VALIDATION.md), [2.3.0](docs/PLAYABILITY_VALIDATION.md) and [2.2.5](docs/NOIR_PRESENTATION_VALIDATION.md) reports remain historical evidence.
 

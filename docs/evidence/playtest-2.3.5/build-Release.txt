@@ -1,0 +1,30 @@
+MSBuild version 18.10.1-1.26427.6+3cd27c13e for .NET Framework
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Ascent.Renderer.vcxproj -> C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\Ascent.Renderer\bin\x64\Release\Ascent.Renderer.dll
+  Paperclips.Tests -> C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\Paperclips.Tests\bin\Release\net10.0\Paperclips.Tests.dll
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Framework.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Runtime.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Framework.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Runtime.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Framework.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Runtime.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Framework.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  Verified supplied .NET Native identity: Microsoft.NET.Native.Runtime.2.3.appx, metadata 2.3.60521.0 -> archive 2.3.60518.0
+  UniversalPaperclipsXbox -> C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\bin\x64\Release\UniversalPaperclipsXbox.exe
+  Processing application code
+  Computing application closure and generating interop code
+    Loading 89 modules...
+    Generating code...
+    Interop code generated.
+  Generating serialization code
+  Compiling interop code
+  Generating System.Reflection.DispatchProxy proxy code.
+C:\Users\fred_\.nuget\packages\microsoft.net.native.compiler\2.2.15-rel-2605-2102\tools\Microsoft.NetNative.targets(821,5): warning : ILTransform : warning ILT0005: Type 'System.UriBuilder' from assembly 'System.Private.Interop' was not included in compilation, but was referenced in method 'FtpControlStream.TryUpdateResponseUri(string, FtpWebRequest)'. There may have been a missing assembly, or a dependency on a more recent Windows SDK release. [C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\UniversalPaperclipsXbox.csproj]
+C:\Users\fred_\.nuget\packages\microsoft.net.native.compiler\2.2.15-rel-2605-2102\tools\Microsoft.NetNative.targets(821,5): warning : ILTransform : warning ILT0003: Method 'FtpControlStream.TryUpdateResponseUri(string, FtpWebRequest)' will always throw an exception due to the missing method 'UriBuilder..ctor(Uri)' in assembly 'System.Runtime.Extensions'. There may have been a missing assembly, or a dependency on a more recent Windows SDK release. [C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\UniversalPaperclipsXbox.csproj]
+  Cleaning up unreferenced code
+  Generating native code
+  Generating fixups for native code
+  UniversalPaperclipsXbox -> C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\AppPackages\UniversalPaperclipsXbox_2.3.5.0_x64_Test\UniversalPaperclipsXbox_2.3.5.0_x64.msix
+  UniversalPaperclipsXbox -> obj\x64\Release\Symbols\UniversalPaperclipsXbox_2.3.5.0_x64.appxsym

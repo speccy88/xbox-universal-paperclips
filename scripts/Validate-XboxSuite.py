@@ -2,17 +2,17 @@
 import argparse,json,subprocess,sys
 from pathlib import Path
 from xbox_portal import Portal
-p=argparse.ArgumentParser();p.add_argument('--host',required=True);p.add_argument('--output',default='docs/evidence/playtest-2.3.4');p.add_argument('--performance',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--host',required=True);p.add_argument('--output',default='docs/evidence/playtest-2.3.5');p.add_argument('--performance',action='store_true');a=p.parse_args()
 root=Path(__file__).resolve().parent;output=Path(a.output);output.mkdir(parents=True,exist_ok=True)
 def scene(name):
-    subprocess.run([sys.executable,str(root/'Validate-Xbox.py'),'--host',a.host,'--version','2.3.4.0','--scene',name,'--output',str(output)],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable,str(root/'Validate-Xbox.py'),'--host',a.host,'--version','2.3.5.0','--scene',name,'--output',str(output)],check=True,stdout=subprocess.DEVNULL)
     print('Fresh Release scene, capture and save hashes:',name,flush=True)
 def checks(names):
     portal=Portal(a.host);app=portal.installed()[0]
     for name in names:
         data=portal.file(app,'ascent-'+name+'-checks.json');r=json.loads(data)
         (output/('xbox-'+name+'-checks.json')).write_bytes(data)
-        if r['version']!='2.3.4' or any(v is False for v in r.values()):raise RuntimeError('Failed '+name+' checks')
+        if r['version']!='2.3.5' or any(v is False for v in r.values()):raise RuntimeError('Failed '+name+' checks')
         print('Checks passed:',name,flush=True)
 if not a.performance:
     for name in ['persistence-write','persistence-reopen','desktop-controls','operations-controls','ending-controls','active-work','active-work-fr','medium-fr','medium-opaque','medium-docked','advice-fr']:

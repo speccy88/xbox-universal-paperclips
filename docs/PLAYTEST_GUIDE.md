@@ -1,4 +1,4 @@
-# Structured playtest — Industrial Ascent 2.3.4
+# Structured playtest — Industrial Ascent 2.3.5
 
 **Status: procedure prepared; no participants recruited and no human results collected.** Use this to discover confusion, chores and loss of interest. Passing automated checks is not proof that someone enjoys the game. This is an exploratory study, not a statistically representative survey.
 
@@ -37,7 +37,7 @@ Run in both English and French, preferably with readers of each language. Read l
 
 Use the actual controller: one D-pad/stick movement should move one item; return to neutral before the next. LB/RB cycles available tabs and remembers selection/scroll. A does personal work during normal play; X operates the selection. A must not buy a highlighted building. The first X on a docked menu reveals it without spending. B backs out/docks; Y explains. Test right-stick pan and triggers to zoom with no modal conflict. Test keyboard and mouse separately.
 
-Open a confirmation and press combinations of A/X, Back and Menu. Confirm only the intended modal action occurs. Disconnect while holding an input, reconnect neutral, then press again: no purchase or navigation burst. Open Options during construction, a shipment and an ending transition; simulation and narrative must stop. Suspend the app for a minute and resume; no offline progress. Save, exit and relaunch; inspect the same partial job, inventories and worker assignment. Automated counterparts are documented separately and do not count as these physical observations.
+Open a confirmation and press combinations of A/X, Back and Menu. Confirm only the intended modal action occurs. Disconnect while holding an input, reconnect neutral, then press again: no purchase or navigation burst. Open Options during construction, a shipment and an ending transition; simulation and narrative must stop. Save first, then suspend the app for a minute and resume; no offline progress. The remote Portal test currently restarts to title rather than proving warm resume. Record whether physical resume preserves the running screen or requires Continue, and verify the saved partial job in either case. Save, exit and relaunch; inspect the same partial job, inventories and worker assignment. Automated counterparts are documented separately and do not count as these physical observations.
 
 ## Middle game and ending sessions
 

@@ -1,0 +1,6 @@
+scripts/Validate-PC.ps1
+Activation PID: 5416
+Exit code: 1
+Build/scene/renderer mismatch (line 22).
+Fresh process threads were suspended; observed telemetry version remained 2.3.3.
+See pc-foreground-limitation.json and pc-lifecycle-events.txt.

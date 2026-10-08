@@ -1,0 +1,60 @@
+{
+  "requested": {
+    "http_status": 202,
+    "response": "{\"Reason\" : \"Deploy request accepted and being processed\"}"
+  },
+  "result": {
+    "Code": 0,
+    "CodeText": "The operation completed successfully.\r\n",
+    "Reason": "Success",
+    "Success": true
+  },
+  "installed": [
+    {
+      "AppListEntry": 0,
+      "CanUninstall": true,
+      "Name": "Universal Paperclips",
+      "PackageDisplayName": "Universal Paperclips",
+      "PackageFamilyName": "PaperclipsXbox.Validation",
+      "PackageFullName": "PaperclipsXbox.Validation_2.3.4.0_x64__g12f79srcpmaj",
+      "PackageOrigin": 5,
+      "PackageRelativeId": "PaperclipsXbox.Validation_g12f79srcpmaj!App",
+      "Publisher": "CN=PaperclipsDevelopment",
+      "Version": {
+        "Build": 4,
+        "Major": 2,
+        "Minor": 3,
+        "Revision": 0
+      },
+      "RegisteredUsers": [
+        {
+          "UserDisplayName": "XBOX\\UserMgr0",
+          "UserSID": "S-1-5-21-2702878673-795188819-444038987-1002"
+        }
+      ]
+    },
+    {
+      "AppListEntry": 0,
+      "CanUninstall": true,
+      "Name": "Universal Paperclips",
+      "PackageDisplayName": "Universal Paperclips",
+      "PackageFamilyName": "PaperclipsXbox.Validation",
+      "PackageFullName": "PaperclipsXbox.Validation_2.3.5.0_x64__g12f79srcpmaj",
+      "PackageOrigin": 5,
+      "PackageRelativeId": "PaperclipsXbox.Validation_g12f79srcpmaj!App",
+      "Publisher": "CN=PaperclipsDevelopment",
+      "Version": {
+        "Build": 5,
+        "Major": 2,
+        "Minor": 3,
+        "Revision": 0
+      },
+      "RegisteredUsers": [
+        {
+          "UserDisplayName": "XBOX\\DefaultAccount",
+          "UserSID": "S-1-5-21-2702878673-795188819-444038987-503"
+        }
+      ]
+    }
+  ]
+}

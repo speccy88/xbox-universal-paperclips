@@ -284,4 +284,3 @@ Package extraction succeeded.
 Name                      Version InstallLocation
 ----                      ------- ---------------
 PaperclipsXbox.Validation 2.3.4.0 C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-asc…
-

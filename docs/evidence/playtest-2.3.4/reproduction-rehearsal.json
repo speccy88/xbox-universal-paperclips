@@ -1,0 +1,8 @@
+{
+  "baseline": "5b3e7469d35402e366beda3572a8ff9882ac9cd8",
+  "reproduced_commit": "8bebc3cbf71509e59c6babcfe57e2442bde2a1bf",
+  "files_compared": 633,
+  "binary_patch_applies": true,
+  "all_source_bytes_match": true,
+  "scope": "Implementation commit rehearsal; final ZIP independently reverified after final evidence commit."
+}

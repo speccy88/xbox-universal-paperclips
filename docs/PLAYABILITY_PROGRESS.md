@@ -2,6 +2,9 @@
 
 Active request: improve all six connected milestones of Industrial Ascent, then deliver a build for structured human playtesting. Engineering completion and observed enjoyment are separate gates.
 
+**Current checkpoint: 2.3.5, engineering playtest delivery.** All six areas have connected implementations; 137 core checks pass, six complete seeded policies and three first-hour policies are recorded, native Release installs/launches on Xbox, and final packaged page/storage checks pass. Fresh README captures are 2.3.5. Warm resume through Portal still restarts to title; current PC foreground and physical/human acceptance remain unverified. Detailed dated history follows; earlier “next steps” are historical.
+
+
 ## Baseline — 2026-10-08
 
 - Branch: `codex/industrial-ascent`; clean starting tree.
@@ -21,7 +24,7 @@ Active request: improve all six connected milestones of Industrial Ascent, then 
 
 Every game commit includes fresh captures from that updated running build and refreshed README captions. Preserve saves before deployment. Keep decisions and evidence here as work progresses.
 
-## Current priorities and decisions
+## Initial priorities and decisions (historical)
 
 - Finish supported mechanics before adding technologies.
 - Diagnosis must derive from local stock, shipments, staffing, power and maintenance, with routes to relevant controls. No nominal-throughput promises.
@@ -29,11 +32,11 @@ Every game commit includes fresh captures from that updated running build and re
 - Customer reputation currently changes numerically but not future demand; connect it to bounded business without changing already accepted terms.
 - Preserve save version 2 compatibility with a validated optional extension and an archival copy before migration; no policy is silently enabled in an older campaign.
 
-## Evidence still required
+## First-increment evidence (historical)
 
 First increment implemented: causal diagnosis, saved production plans, customer demand, three supported business routes and powered commissioning. Fresh evidence: 118 passing checks, three one-hour policies and three complete legacy campaign policies plus one-hour autonomous continuations. Debug 2.3.0 installed/launched on PC and Xbox; updated in-game captures and PC in-app routing checks recorded in PLAYABILITY_VALIDATION.md. Physical controller, TV observations and newcomer feedback require actual participation. Current console access enables independent deployment and performance work. Historical Release dependency mismatch remains unresolved.
 
-## Next useful step
+## Next useful step at that checkpoint (historical)
 
 Complete staffing/maintenance presets and exception controls, persistent worker histories and rewarding feedback. Extend in-app interaction checks to the new panels, then carry those systems into AI assistance and the ending. Milestones 1–3 have connected improvements but are not fully accepted; milestones 4–6 remain active.
 
@@ -66,3 +69,13 @@ Debug and instrumented Release .NET Native 2.3.4 compile. The exact known depend
 Prepared PLAYTEST_GUIDE.md and a blank notes CSV; contacted nobody. Current scope/implementation request and reports are being reconciled. Human enjoyment, physical input/TV/audio and 8–12-hour pacing remain unobserved. Next useful step after packaging: collect the structured observations and revise from actual confusion/chores.
 
 Final Xbox 2.3.4 UI suite passed and fresh opening/developed README captures inspected. Small (120s) and medium (180s) measurements completed; low/late and lifecycle remain in collection. No game logic edits are pending after the 137 checks and all seeded reruns. Preparing an incremental implementation commit before final evidence/ZIP.
+
+Implementation committed and pushed: 8bebc3cbf71509e59c6babcfe57e2442bde2a1bf. Binary patch reproduced all 633 tracked files byte-for-byte from the request baseline. Final ZIP verification script added. Low-quality console run completed (1280×720 SDR, ~33.5ms presentation interval, 78.4MiB peak); late-world ten-minute session is the only remaining measurement before final lifecycle/report/ZIP closure. No new game code since this commit.
+
+Final focus/lifecycle follow-up — 2.3.5: four sustained 2.3.4 runs completed, including 600.6 seconds late world. Portal suspend/activation changes the actual game PID and returns to title; warm resume has NOT passed. Corrected the checker which formerly selected RuntimeBroker. An undated legacy last-error log names the throwing GettingFocus.Cancel setter. Both UWP pages now use supported TryCancel; this is not established as the cause of the portal lifecycle result. Added 32-entry validation-only lifecycle diagnostics and dated error logs. Rebuilding/relaunching before delivery.
+
+Final 2.3.5 checks: 137 core tests, Debug and .NET Native Release builds, signed package dependency inspection, actual Xbox update/launch, eleven packaged scenes, 19 route checks and eight store/relaunch/renderer checks passed. Final opening/developed/French captures inspected. Four personal saves still match on both hosts. A one-minute final late-world spot check follows the four sustained 2.3.4 measurements. Focus TryCancel uses supported UWP API; warm-resume telemetry now refuses comparisons across different PID/page-session origins. Suspend deferral completes; Portal activation reports Terminated without a new managed exception. Current PC registration succeeds, but suspension prevents fresh foreground evidence. No human/physical test was invented.
+
+Next useful step after ZIP delivery: foreground the Windows app and observe it; physically suspend/resume a saved Xbox campaign; then use the prepared newcomer guide to record comprehension, repeated chores, specialization choices, recovery and voluntary interest. Revisions should respond to those observations, not inflated costs or more catalog entries. Repository remains private on the feature branch; no default merge or paid service.
+
+Final lifecycle repeat confirmed termination/new title, not warm resume; no new managed exception. Xbox left at verified normal 2.3.5 title. All four pre-update console saves still match. Delivery includes signed Release and compiled Debug fallback, source/patch, definitions/assets, scripts/tests, exact evidence and newcomer materials. Final ZIP creation and byte-for-byte patch verification are enforced by Package-Handoff.py and Verify-Handoff.py; the ZIP manifest identifies its ending commit.

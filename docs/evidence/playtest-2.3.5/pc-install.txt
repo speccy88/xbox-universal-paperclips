@@ -1,0 +1,286 @@
+Microsoft (R) MakeAppx Tool
+
+Version 10.0.26100.8249
+
+Copyright (C) Microsoft. All rights reserved.
+
+
+
+The path (/p) parameter is: "\\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\AppPackages\UniversalPaperclipsXbox_2.3.5.0_x64_Test\UniversalPaperclipsXbox_2.3.5.0_x64.msix"
+
+The output directory (/d) parameter is: "\\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637"
+
+Unpacking "\\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\UniversalPaperclipsXbox\AppPackages\UniversalPaperclipsXbox_2.3.5.0_x64_Test\UniversalPaperclipsXbox_2.3.5.0_x64.msix" (package name) to "\\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637" (output directory).
+
+Extracting file AppxManifest.xml to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\AppxManifest.xml
+
+Extracting file AppxBlockMap.xml to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\AppxBlockMap.xml
+
+Extracting file AppxSignature.p7x to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\AppxSignature.p7x
+
+Extracting file AppxMetadata\CodeIntegrity.cat to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\AppxMetadata\CodeIntegrity.cat
+
+Extracting file Ascent.Renderer.dll to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Ascent.Renderer.dll
+
+Extracting file Assets\autonomous.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\autonomous.wav
+
+Extracting file Assets\build.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\build.wav
+
+Extracting file Assets\clip.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\clip.wav
+
+Extracting file Assets\delivery.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\delivery.wav
+
+Extracting file Assets\Desktop.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Desktop.png
+
+Extracting file Assets\Dots.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Dots.png
+
+Extracting file Assets\error.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\error.wav
+
+Extracting file Assets\Halftone.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Halftone.png
+
+Extracting file Assets\haul.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\haul.wav
+
+Extracting file Assets\industry.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\industry.wav
+
+Extracting file Assets\menu.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\menu.wav
+
+Extracting file Assets\milestone.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\milestone.wav
+
+Extracting file Assets\move.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\move.wav
+
+Extracting file Assets\people.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\people.wav
+
+Extracting file Assets\PixelClip.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\PixelClip.png
+
+Extracting file Assets\purchase.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\purchase.wav
+
+Extracting file Assets\SplashScreen.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\SplashScreen.png
+
+Extracting file Assets\Square150x150Logo.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Square150x150Logo.png
+
+Extracting file Assets\Square44x44Logo.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Square44x44Logo.png
+
+Extracting file Assets\StoreLogo.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\StoreLogo.png
+
+Extracting file Assets\Tech\ac.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\ac.svg
+
+Extracting file Assets\Tech\agents.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\agents.svg
+
+Extracting file Assets\Tech\air.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\air.svg
+
+Extracting file Assets\Tech\assemblycode.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\assemblycode.svg
+
+Extracting file Assets\Tech\balance.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\balance.svg
+
+Extracting file Assets\Tech\battery.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\battery.svg
+
+Extracting file Assets\Tech\brushless.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\brushless.svg
+
+Extracting file Assets\Tech\c.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\c.svg
+
+Extracting file Assets\Tech\coal.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\coal.svg
+
+Extracting file Assets\Tech\coax.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\coax.svg
+
+Extracting file Assets\Tech\college.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\college.svg
+
+Extracting file Assets\Tech\communications.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\communications.svg
+
+Extracting file Assets\Tech\controltheory.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\controltheory.svg
+
+Extracting file Assets\Tech\cpp.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\cpp.svg
+
+Extracting file Assets\Tech\cpu.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\cpu.svg
+
+Extracting file Assets\Tech\craft.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\craft.svg
+
+Extracting file Assets\Tech\dc.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\dc.svg
+
+Extracting file Assets\Tech\dram.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\dram.svg
+
+Extracting file Assets\Tech\drills.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\drills.svg
+
+Extracting file Assets\Tech\education.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\education.svg
+
+Extracting file Assets\Tech\ethernet.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\ethernet.svg
+
+Extracting file Assets\Tech\excavators.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\excavators.svg
+
+Extracting file Assets\Tech\fiber.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\fiber.svg
+
+Extracting file Assets\Tech\fission.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\fission.svg
+
+Extracting file Assets\Tech\flash.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\flash.svg
+
+Extracting file Assets\Tech\floppy.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\floppy.svg
+
+Extracting file Assets\Tech\functional.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\functional.svg
+
+Extracting file Assets\Tech\fusion.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\fusion.svg
+
+Extracting file Assets\Tech\gas.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\gas.svg
+
+Extracting file Assets\Tech\gddr.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\gddr.svg
+
+Extracting file Assets\Tech\gigabit.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\gigabit.svg
+
+Extracting file Assets\Tech\gpu.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\gpu.svg
+
+Extracting file Assets\Tech\hdd.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\hdd.svg
+
+Extracting file Assets\Tech\highlevel.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\highlevel.svg
+
+Extracting file Assets\Tech\highvoltage.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\highvoltage.svg
+
+Extracting file Assets\Tech\hr.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\hr.svg
+
+Extracting file Assets\Tech\hydro.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\hydro.svg
+
+Extracting file Assets\Tech\ic.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\ic.svg
+
+Extracting file Assets\Tech\igbt.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\igbt.svg
+
+Extracting file Assets\Tech\induction.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\induction.svg
+
+Extracting file Assets\Tech\interpreted.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\interpreted.svg
+
+Extracting file Assets\Tech\it.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\it.svg
+
+Extracting file Assets\Tech\largelm.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\largelm.svg
+
+Extracting file Assets\Tech\largeram.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\largeram.svg
+
+Extracting file Assets\Tech\leadership.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\leadership.svg
+
+Extracting file Assets\Tech\lean.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\lean.svg
+
+Extracting file Assets\Tech\leed.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\leed.svg
+
+Extracting file Assets\Tech\liquid.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\liquid.svg
+
+Extracting file Assets\Tech\magnetic.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\magnetic.svg
+
+Extracting file Assets\Tech\marketing.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\marketing.svg
+
+Extracting file Assets\Tech\math.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\math.svg
+
+Extracting file Assets\Tech\matrix.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\matrix.svg
+
+Extracting file Assets\Tech\medium.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\medium.svg
+
+Extracting file Assets\Tech\mining.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\mining.svg
+
+Extracting file Assets\Tech\multicore.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\multicore.svg
+
+Extracting file Assets\Tech\npu.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\npu.svg
+
+Extracting file Assets\Tech\nuclearfuel.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\nuclearfuel.svg
+
+Extracting file Assets\Tech\nvme.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\nvme.svg
+
+Extracting file Assets\Tech\oil.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\oil.svg
+
+Extracting file Assets\Tech\operations.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\operations.svg
+
+Extracting file Assets\Tech\optical.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\optical.svg
+
+Extracting file Assets\Tech\pcb.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\pcb.svg
+
+Extracting file Assets\Tech\phd.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\phd.svg
+
+Extracting file Assets\Tech\photonics.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\photonics.svg
+
+Extracting file Assets\Tech\plc.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\plc.svg
+
+Extracting file Assets\Tech\project.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\project.svg
+
+Extracting file Assets\Tech\quality.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\quality.svg
+
+Extracting file Assets\Tech\quantum.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\quantum.svg
+
+Extracting file Assets\Tech\relay.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\relay.svg
+
+Extracting file Assets\Tech\resistive.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\resistive.svg
+
+Extracting file Assets\Tech\robotics.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\robotics.svg
+
+Extracting file Assets\Tech\rs232.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\rs232.svg
+
+Extracting file Assets\Tech\sales.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\sales.svg
+
+Extracting file Assets\Tech\sco2.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\sco2.svg
+
+Extracting file Assets\Tech\scrac.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\scrac.svg
+
+Extracting file Assets\Tech\scrdc.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\scrdc.svg
+
+Extracting file Assets\Tech\sixsigma.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\sixsigma.svg
+
+Extracting file Assets\Tech\smalllm.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\smalllm.svg
+
+Extracting file Assets\Tech\solar.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\solar.svg
+
+Extracting file Assets\Tech\sram.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\sram.svg
+
+Extracting file Assets\Tech\ssd.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\ssd.svg
+
+Extracting file Assets\Tech\statistics.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\statistics.svg
+
+Extracting file Assets\Tech\superconductors.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\superconductors.svg
+
+Extracting file Assets\Tech\supervisory.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\supervisory.svg
+
+Extracting file Assets\Tech\transistors.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\transistors.svg
+
+Extracting file Assets\Tech\tubes.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\tubes.svg
+
+Extracting file Assets\Tech\twistedpair.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\twistedpair.svg
+
+Extracting file Assets\Tech\university.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\university.svg
+
+Extracting file Assets\Tech\usb.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\usb.svg
+
+Extracting file Assets\Tech\wind.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\wind.svg
+
+Extracting file Assets\Tech\wirewrap.svg to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Tech\wirewrap.svg
+
+Extracting file Assets\Validation\active-work.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\active-work.json
+
+Extracting file Assets\Validation\advice.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\advice.json
+
+Extracting file Assets\Validation\endgame.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\endgame.json
+
+Extracting file Assets\Validation\erosion.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\erosion.json
+
+Extracting file Assets\Validation\medium.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\medium.json
+
+Extracting file Assets\Validation\opening.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\opening.json
+
+Extracting file Assets\Validation\small.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\small.json
+
+Extracting file Assets\Validation\workbench.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\workbench.json
+
+Extracting file Assets\Validation\workshop.json to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Validation\workshop.json
+
+Extracting file Assets\VT323-OFL.txt to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\VT323-OFL.txt
+
+Extracting file Assets\VT323-Regular.ttf to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\VT323-Regular.ttf
+
+Extracting file Assets\Wide310x150Logo.png to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\Wide310x150Logo.png
+
+Extracting file Assets\workshop.wav to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\Assets\workshop.wav
+
+Extracting file clrcompression.dll to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\clrcompression.dll
+
+Extracting file resources.pri to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\resources.pri
+
+Extracting file UniversalPaperclipsXbox.dll to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\UniversalPaperclipsXbox.dll
+
+Extracting file UniversalPaperclipsXbox.exe to \\?\C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-ascent-2.3.5.0-20261008-194637\UniversalPaperclipsXbox.exe
+
+Package extraction succeeded.
+
+
+Name                      Version InstallLocation
+----                      ------- ---------------
+PaperclipsXbox.Validation 2.3.5.0 C:\Users\fred_\OneDrive\One Note\ChatGPT\XBOX Universal PaperClip\artifacts\local-asc…

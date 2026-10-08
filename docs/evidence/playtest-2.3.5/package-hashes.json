@@ -1,0 +1,31 @@
+{
+  "version": "2.3.5",
+  "packages": {
+    "Release": {
+      "filename": "UniversalPaperclipsXbox_2.3.5.0_x64.msix",
+      "bytes": 4686069,
+      "sha256": "ac3cf03de01ea5bfd44e4cd35756cfe9d596a958440cdfd9327a0afe13ed3798",
+      "identity": {
+        "Name": "PaperclipsXbox.Validation",
+        "Publisher": "CN=PaperclipsDevelopment",
+        "Version": "2.3.5.0",
+        "ProcessorArchitecture": "x64"
+      },
+      "signature_file_present": true
+    },
+    "Debug": {
+      "filename": "UniversalPaperclipsXbox_2.3.5.0_x64_Debug.msix",
+      "bytes": 3686117,
+      "sha256": "6f3143146038266881081c9bcf869c8e93098e58074c8564c0961f9229bc89b0",
+      "identity": {
+        "Name": "PaperclipsXbox.Validation",
+        "Publisher": "CN=PaperclipsDevelopment",
+        "Version": "2.3.5.0",
+        "ProcessorArchitecture": "x64"
+      },
+      "signature_file_present": true
+    }
+  },
+  "private_keys_exported": false,
+  "identity_changed": false
+}

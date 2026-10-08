@@ -1,10 +1,10 @@
-# Industrial Ascent 2.3.4 — start here
+# Industrial Ascent 2.3.5 — start here
 
 This is the existing native Xbox UWP game, improved through all six playability engineering milestones and delivered for **structured human playtesting**. It is not certified release acceptance or proof of an enjoyable eight-hour campaign.
 
 ## Play on the Xbox
 
-The current tested build is **2.3.4.0 Release x64 .NET Native with validation scenes**, using the unchanged PaperclipsXbox.Validation identity and CN=PaperclipsDevelopment publisher. Start Universal Paperclips from Dev Home. Choose **New campaign** for the empty plot, **Continue campaign** for the separate campaign save, or **Original paperclip factory** for the preserved original game.
+The current tested build is **2.3.5.0 Release x64 .NET Native with validation scenes**, using the unchanged PaperclipsXbox.Validation identity and CN=PaperclipsDevelopment publisher. Start Universal Paperclips from Dev Home. Choose **New campaign** for the empty plot, **Continue campaign** for the separate campaign save, or **Original paperclip factory** for the preserved original game.
 
 A new campaign archives an existing campaign first. Nothing silently converts or deletes the original game. Temporary preview scenes say **progress is not saved**. Leave them via Menu → Return to title before normal play. Creating a real campaign is a separate explicit action. The pre-takeover checkpoint remains accessible from real Options.
 
@@ -25,11 +25,11 @@ The root `package/` contains the signed Release MSIX and its Microsoft x64 depen
 
 For Windows development, enable Developer Mode and use the supplied `scripts/Install-Local.ps1 -Configuration Release` from PowerShell. It extracts a fresh layout with Windows SDK MakeAppx, registers it and uses existing/supplied frameworks. `scripts/Launch-Local.ps1` activates the package identity. The current developer certificate is not a globally trusted distribution certificate; no key is provided and no script changes global trust. Keep the app visible for desktop validation. See the exact current desktop limitation in the validation report.
 
-`package/debug-fallback/` includes the signed, freshly compiled Debug package and dependencies. The Debug route was executed on PC/Xbox in the prior 2.3.2 increment; final 2.3.4 Debug is compilation evidence only. Release is the final console-tested package. Do not install both simultaneously or treat the fallback as retail certification.
+`package/debug-fallback/` includes the signed, freshly compiled Debug package and dependencies. The Debug route was executed on PC/Xbox in the prior 2.3.2 increment; final 2.3.5 Debug is compilation evidence only. Release is the final console-tested package. Do not install both simultaneously or treat the fallback as retail certification.
 
 ## Evidence and next step
 
-Read [PLAYTEST_VALIDATION.md](docs/PLAYTEST_VALIDATION.md) for exact builds, 137 passing core checks, three first-hour strategies, six complete seeded campaigns with autonomous continuation, packaged observations, performance and remaining limits. Automated times are not human pacing. The broad 8–12-hour target remains unproven. Physical controller/reconnect, TV/audio, desktop foreground/resize and newcomer/full-campaign observations remain separate acceptance work.
+Read [PLAYTEST_VALIDATION.md](docs/PLAYTEST_VALIDATION.md) for exact builds, 137 passing core checks, three first-hour strategies, six complete seeded campaigns with autonomous continuation, packaged observations, performance and remaining limits. Automated times are not human pacing. The broad 8–12-hour target remains unproven. Warm resume (the remote test restarted to title), physical controller/reconnect, TV/audio, desktop foreground/resize and newcomer/full-campaign observations remain separate acceptance work.
 
 Use [PLAYTEST_GUIDE.md](docs/PLAYTEST_GUIDE.md) and its blank notes CSV. Nobody has been recruited or contacted; no human feedback is claimed. The next step is several observed newcomer sessions and physical input/display checks, then revisions based on what actually confuses or tires players.
 

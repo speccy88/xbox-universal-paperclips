@@ -1,6 +1,6 @@
-# Industrial Ascent — 2.3.4 handoff
+# Industrial Ascent — 2.3.5 handoff
 
-Continue the existing private `codex/industrial-ascent` branch. Starting commit for this request: **5b3e7469d35402e366beda3572a8ff9882ac9cd8**. Incremental pushed game commits: 1c1f441 (guided decisions/plans/customers), 530df75 (people/policies/world/audio), c5b3dad (AI/resistance/ending). The final source/evidence commit is recorded in the ZIP manifest. No framework migration, identity change, repository publication, default-branch merge or force-push occurred.
+Continue the existing private `codex/industrial-ascent` branch. Starting commit for this request: **5b3e7469d35402e366beda3572a8ff9882ac9cd8**. Incremental pushed game commits: 1c1f441 (guided decisions/plans/customers), 530df75 (people/policies/world/audio), c5b3dad (AI/resistance/ending), 8bebc3c (native Release, regional-kit protection, final engineering checks). The final source/evidence commit is recorded in the ZIP manifest. No framework migration, identity change, repository publication, default-branch merge or force-push occurred.
 
 All six milestone areas now have integrated engineering results and available checks documented in [PLAYTEST_VALIDATION.md](PLAYTEST_VALIDATION.md). This is a playable build for structured human evaluation, not proof of enjoyment or full original-wishlist completion. Earlier handoff claims/limitations are preserved in [HANDOFF_2.2.5_HISTORY.md](HANDOFF_2.2.5_HISTORY.md); do not treat them as current results.
 
@@ -8,13 +8,14 @@ All six milestone areas now have integrated engineering results and available ch
 
 The pure C# engine still owns fixed steps, deterministic randomness, local stocks, shipments, partial batches, maintenance and all manual/AI permissions. New system partials include Diagnosis, OperatingPlans, PeopleAndPolicies and AuthorityAndAdvice. Game/ and legacy MainPage remain independent and playable. Schema-2 optional revisions archive original bytes and preserve existing earned capabilities; they do not invent past histories or silently enable policies.
 
-The renderer remains native D3D11 through SwapChainPanel, with shared cube/cylinder instances, shadow pass, floating-point lighting resolved to SDR, state-driven procedural machinery and pooled bounded visuals. Readable XAML remains above it. Report/ordinary menu/confirmation/pause behavior stays distinct. Input retains a single owner with neutral-between-navigation and modal event isolation.
+The renderer remains native D3D11 through SwapChainPanel, with shared cube/cylinder instances, shadow pass, floating-point lighting resolved to SDR, state-driven procedural machinery and pooled bounded visuals. Readable XAML remains above it. Report/ordinary menu/confirmation/pause behavior stays distinct. Input retains a single owner with neutral-between-navigation and modal event isolation. Both UWP pages use TryCancel for focus cancellation; bounded validation lifecycle diagnostics distinguish termination from warm resume.
 
 Release corrects only the exact observed native dependency metadata mismatch after reading signed archive identities. Unknown mismatches fail. Debug remains buildable. Instrumented Release uses an explicit build switch; preview fixtures never write personal campaign slots. Reproduction and package-install instructions are in ASCENT_DEVELOPMENT.md and START_HERE.md.
 
 ## Remaining defects, simplifications and uncertainty
 
 - Human fun, first-time comprehension, the emotional ending and 8–12-hour pacing are unmeasured. Efficient scripted runs vary substantially and cannot establish these outcomes. Precision working-capital pressure and integrated administration deserve observation before balancing further.
+- Remote suspend stops telemetry but activation has replaced the actual process and returned to title. Warm resume is not accepted; repeat with physical console suspension and a saved campaign. Save-disabled preview cold restart is separate from real-store save/relaunch, which passed.
 - Actual controller/TV/reconnect, listening quality, mouse/keyboard hand use and full desktop foreground/resize acceptance need a person. The current PC Release registration succeeded but an automatically suspended background process prevented fresh desktop observations; older PC results are historical. Do not mark that gate passed.
 - World art is stylized/procedural. Roads use capacity/distance abstractions and representative traffic, not editable pathfinding. City catchments/pollution and independent global regional economies are not implemented. Remote kits obey resource rules but represent three aggregate sites.
 - Forty-eight tree nodes have commissioned effects; other catalog nodes remain marked unsupported for installation. Computing/memory/network/software subtrees are not complete industrial simulations. See CONTENT_SCOPE.md.

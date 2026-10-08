@@ -38,7 +38,7 @@ namespace UniversalPaperclipsXbox
             GettingFocus += (sender, args) =>
             {
                 if (gamepad.Connected && !movingFocus &&
-                    (args.InputDevice == FocusInputDeviceKind.GameController || args.InputDevice == FocusInputDeviceKind.Keyboard)) args.Cancel = true;
+                    (args.InputDevice == FocusInputDeviceKind.GameController || args.InputDevice == FocusInputDeviceKind.Keyboard)) args.TryCancel();
             };
             ApplyLanguage();
         }

@@ -1,4 +1,4 @@
-param([string]$Output='docs/evidence/playtest-2.3.4', [string[]]$Scenes=@('persistence-write','persistence-reopen','desktop-controls','operations-controls','ending-controls'))
+param([string]$Output='docs/evidence/playtest-2.3.5', [string[]]$Scenes=@('persistence-write','persistence-reopen','desktop-controls','operations-controls','ending-controls'))
 $ErrorActionPreference='Stop'
 $app=Get-AppxPackage PaperclipsXbox.Validation
 if(-not $app){throw 'Install the built game first'}
@@ -19,15 +19,15 @@ foreach($scene in $Scenes){
  & (Join-Path $PSScriptRoot 'Launch-Local.ps1') -AppId "$($app.PackageFamilyName)!App"
  Start-Sleep -Seconds 24
  $telemetry=Get-Content (Join-Path $local 'ascent-performance.json') -Raw | ConvertFrom-Json
- if($telemetry.scene -ne $scene -or $telemetry.version -ne '2.3.4' -or -not $telemetry.renderer_ready){throw 'Build/scene/renderer mismatch'}
+ if($telemetry.scene -ne $scene -or $telemetry.version -ne '2.3.5' -or -not $telemetry.renderer_ready){throw 'Build/scene/renderer mismatch'}
  $telemetry | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Output "pc-$scene-performance.json")
  foreach($name in $initial.Keys){if((Get-FileHash (Join-Path $local $name)).Hash -ne $initial[$name]){throw 'Personal save changed'}}
  $checks=switch($scene){'persistence-write'{@('storage','renderer')};'persistence-reopen'{@('relaunch')};'desktop-controls'{@('desktop')};'operations-controls'{@('operations')};'ending-controls'{@('ending')}}
  foreach($check in $checks){
   $source=Join-Path $local "ascent-$check-checks.json";$result=Get-Content $source -Raw | ConvertFrom-Json
-  if($result.version -ne '2.3.4' -or ($result.PSObject.Properties | Where-Object {$_.Value -is [bool] -and -not $_.Value})){throw "Failed $check checks"}
+  if($result.version -ne '2.3.5' -or ($result.PSObject.Properties | Where-Object {$_.Value -is [bool] -and -not $_.Value})){throw "Failed $check checks"}
   Copy-Item -LiteralPath $source -Destination (Join-Path $Output "pc-$check-checks.json")
  }
  Write-Output "$scene / $($telemetry.configuration): fresh launch and read-only save protection passed"
 }
-@{version='2.3.4';existing_personal_files_unchanged=$true;files_checked=$initial.Count;physical_input=$false} | ConvertTo-Json | Set-Content (Join-Path $Output 'pc-save-protection.json')
+@{version='2.3.5';existing_personal_files_unchanged=$true;files_checked=$initial.Count;physical_input=$false} | ConvertTo-Json | Set-Content (Join-Path $Output 'pc-save-protection.json')

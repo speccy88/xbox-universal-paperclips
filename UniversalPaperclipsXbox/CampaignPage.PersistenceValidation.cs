@@ -40,7 +40,7 @@ namespace UniversalPaperclipsXbox
   }
   async Task WriteValidationResult(string name,string[] keys,bool[] values)
   {
-   string json="{\"version\":\"2.3.4\",\"configuration\":\""+BuildConfiguration+"\",\"isolated_test_folder\":true,"+string.Join(",",keys.Select((key,i)=>"\""+key+"\":"+values[i].ToString().ToLowerInvariant()))+"}";
+   string json="{\"version\":\"2.3.5\",\"configuration\":\""+BuildConfiguration+"\",\"isolated_test_folder\":true,"+string.Join(",",keys.Select((key,i)=>"\""+key+"\":"+values[i].ToString().ToLowerInvariant()))+"}";
    var file=await ApplicationData.Current.LocalFolder.CreateFileAsync(name,CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
   }
  }
