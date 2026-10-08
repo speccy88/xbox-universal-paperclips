@@ -14,7 +14,7 @@ namespace UniversalPaperclipsXbox.Rendering
    foreach(var a in s.Assets){Position(a.Site,out double x,out double z);double w=Content.Building[a.Kind].Width*2.6;
     r.Add(x,.015,z,w,.05,2.6,a.Isolated?.25:.65);
     if(a.Road)r.Add(x,.01,z-1.6,1,.03,1,.32);
-    if(a.Construction>0){double h=1-a.Construction/Content.Building[a.Kind].Seconds;r.Add(x,.1+h*.6,z,w*.85,.2+h,1.8,.67);for(int k=0;k<4;k++)r.Add(x-w/2+(k%2)*w,1,z-.9+(k/2)*1.8,.05,2,.05,.8);continue;}
+    if(a.Construction>0){double h=Math.Max(0,1-a.Construction/Content.Building[a.Kind].Seconds);r.Add(x,.1+h*.6,z,w*.85,.2+h,1.8,.67);for(int k=0;k<4;k++)r.Add(x-w/2+(k%2)*w,1,z-.9+(k/2)*1.8,.05,2,.05,.8);continue;}
     double cycle=motion&&a.Status=="running"?time*3:0;double shade=a.Fault!=""?.28:a.Stopped?.4:.78;
     if(a.Kind=="plot"){r.Add(x,.05,z,2.3,.1,2.3,.57);}
     else if(a.Kind=="bench"){r.Add(x,.7,z,2,.13,1,.72);for(int k=0;k<4;k++)r.Add(x-.8+(k%2)*1.6,.35,z-.4+(k/2)*.8,.1,.7,.1,.4);r.Add(x,.9,z,.8,.15,.4,.9);}

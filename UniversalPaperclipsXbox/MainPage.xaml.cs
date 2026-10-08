@@ -36,10 +36,10 @@ namespace UniversalPaperclipsXbox
             InitializeComponent();
             playControls = new[] { MakeButton, WireButton, ClipperButton, LowerButton, RaiseButton, OptionsButton };
 #if DEBUG
-            pauseControls = new[] { ResumeButton, LanguageButton, SoundButton, MotionButton, SaveButton, ResetButton };
+            pauseControls = new[] { ResumeButton, LanguageButton, SoundButton, MotionButton, SaveButton, TitleButton, ResetButton };
 #else
             ResetButton.Visibility = Visibility.Collapsed;
-            pauseControls = new[] { ResumeButton, LanguageButton, SoundButton, MotionButton, SaveButton };
+            pauseControls = new[] { ResumeButton, LanguageButton, SoundButton, MotionButton, SaveButton, TitleButton };
 #endif
             InitializePresentation();
             AddHandler(PreviewKeyDownEvent, new KeyEventHandler(OnKeyDown), true);
@@ -47,12 +47,11 @@ namespace UniversalPaperclipsXbox
             gamepad.Action += OnAction;
             tick.Tick += Tick;
             Window.Current.VisibilityChanged += VisibilityChanged;
-            Window.Current.Activated += (s, e) =>
-            {
-                active = e.WindowActivationState != CoreWindowActivationState.Deactivated;
-                gamepad.Reset();
-            };
+            Window.Current.Activated += LegacyActivated;
+            Unloaded += (s,e) => { tick.Stop(); Window.Current.VisibilityChanged-=VisibilityChanged;Window.Current.Activated-=LegacyActivated;gamepad.Dispose();foreach(var sound in sounds.Values)sound.Dispose(); };
         }
+        private void LegacyActivated(object sender,WindowActivatedEventArgs e){active=e.WindowActivationState!=CoreWindowActivationState.Deactivated;gamepad.Reset();}
+        private async void TitleClick(object sender,RoutedEventArgs e){await SuspendAsync();Window.Current.Content=new CampaignPage();}
         private async void PageLoaded(object sender, RoutedEventArgs e)
         {
             if (ready) return;
@@ -165,6 +164,7 @@ namespace UniversalPaperclipsXbox
             {
                 if (focused == SaveButton) { await SaveAsync(); PauseStatusText.Text = SaveStatus(); }
                 else if (focused == ResetButton) await ResetAsync();
+                else if (focused == TitleButton) TitleClick(null,null);
                 else if (focused == LanguageButton) LanguageClick(null, null);
                 else if (focused == SoundButton) SoundClick(null, null);
                 else if (focused == MotionButton) MotionClick(null, null);

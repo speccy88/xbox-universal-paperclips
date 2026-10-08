@@ -3,13 +3,13 @@ using System.Linq;
 using System.Collections.Generic;
 namespace UniversalPaperclipsXbox.Ascent
 {
- public sealed class CampaignEngine
+ public sealed partial class CampaignEngine
  {
   public const double Step=.25;
   public CampaignState State {get;}
   public bool Paused;
   public double AvailableKW {get;private set;} public double UsedKW {get;private set;}
-  public CampaignEngine(CampaignState state){State=state;}
+  public CampaignEngine(CampaignState state){State=state;InitializeBooks();}
   public Asset Depot=>State.Assets[0];
   public static decimal Get(IDictionary<string,decimal> d,string key)=>d.TryGetValue(key,out var n)?n:0;
   public static void Add(IDictionary<string,decimal> d,string key,decimal n){d[key]=Get(d,key)+n;}
@@ -19,8 +19,8 @@ namespace UniversalPaperclipsXbox.Ascent
   public decimal Free(Asset a)=>Content.Building[a.Kind].Capacity-Content.Mass(a.Stock)-Reserved(a);
   public Asset Find(int id)=>State.Assets.FirstOrDefault(a=>a.Id==id);
   public bool Staffed(Asset a,string role)=>a.Robotic || State.Workers.Any(w=>w.Assignment==a.Id&&w.Role==role&&w.Arrival<=0&&w.Fatigue<95&&!State.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working"));
-  bool Pay(decimal cash){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);if(cash<0||State.Cash<cash)return false;State.Cash-=cash;State.Expense+=cash;return true;}
-  void Earn(decimal cash){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);State.Cash+=cash;State.Income+=cash;}
+  bool Pay(decimal cash,string account="administration",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);if(cash<0||State.Cash<cash)return false;State.Books.Post(account,"cash",cash,activity);State.Cash-=cash;State.Expense+=cash;return true;}
+  void Earn(decimal cash,string account="sales",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);State.Books.Post("cash",account,cash,activity);State.Cash+=cash;State.Income+=cash;}
   bool Take(Asset a,Dictionary<string,decimal> amounts){if(amounts.Any(x=>Get(a.Stock,x.Key)<x.Value))return false;foreach(var x in amounts)Add(a.Stock,x.Key,-x.Value);return true;}
   void Log(string message){State.Journal.Add((State.Ticks/4)+"s · "+message);if(State.Journal.Count>80)State.Journal.RemoveAt(0);}
   public string ResearchNeeds(bool fr)
@@ -43,20 +43,27 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.FundResearch:
      if(!TechnologyTree.ById.TryGetValue(c.Key,out var node)||!TechnologyTree.Eligible(State,node)||State.Research!="")return Result.No("Prerequisites incomplete or a research project already active","Prérequis incomplets ou recherche déjà active");
      if(!Has("lab")||!State.Workers.Any(x=>x.Role=="scientist"&&x.Arrival==0&&x.Education>=node.Education)||!State.Workers.Any(x=>x.Role=="engineer"&&x.Arrival==0))return Result.No("Need lab, qualified scientist and engineer; release both from other jobs","Laboratoire, scientifique qualifié et ingénieur requis; libérez-les des autres tâches");
-     if(!Pay(node.Funding))return Result.No("Research funding unavailable","Financement indisponible");State.Research=node.Id;State.ResearchWork=0;State.ResearchBudget=node.Funding;return Result.Yes();
+     if(!CapitalPay(node.Funding,"research"))return Result.No("Research funding unavailable after maintenance reserve","Financement indisponible après réserve de maintenance");State.Research=node.Id;State.ResearchWork=0;State.ResearchBudget=node.Funding;return Result.Yes();
     case CommandKind.InstallTechnology:
      if(!State.Technologies.Contains(c.Key)||State.InstalledTechnologies.Contains(c.Key))return Result.No("Research first; install once","Recherchez d'abord; une seule installation");
      node=TechnologyTree.ById[c.Key];if(Get(Depot.Stock,"parts")<2||!State.Workers.Any(x=>x.Role=="engineer"&&x.Assignment==-1&&x.Arrival==0))return Result.No("Retrofit needs two parts and an available engineer","Conversion : deux pièces et ingénieur libre requis");
-     if(!Pay(node.Funding/2))return Result.No("Capital budget insufficient","Budget d'investissement insuffisant");Add(Depot.Stock,"parts",-2);State.UsedMass+=1;State.InstalledTechnologies.Add(c.Key);return Result.Yes();
+     if(!CapitalPay(node.Funding/2))return Result.No("Capital budget insufficient","Budget d'investissement insuffisant");MaterialToCapital(Depot,"parts",2);State.UsedMass+=1;State.InstalledTechnologies.Add(c.Key);return Result.Yes();
     case CommandKind.Educate:
      var student=State.Workers.FirstOrDefault(x=>x.Id==c.Target);
      if(student==null||student.Assignment!=-1||student.Arrival>0||student.Education>=3)return Result.No("Select available staff below doctoral level","Choisissez du personnel disponible sans doctorat");
      string school=student.Education==1?"college":"university";
-     if(!Has(school)||!State.Workers.Any(x=>x.Role=="teacher"&&x.Arrival==0)||!Pay(student.Education*100))return Result.No("Need "+school+", teacher and tuition funding","Il faut "+school+", enseignant et financement");student.Training="degree";student.Arrival=180*student.Education;return Result.Yes();
+     if(!Has(school)||!State.Workers.Any(x=>x.Role=="teacher"&&x.Arrival==0)||!Pay(student.Education*100,"training"))return Result.No("Need "+school+", teacher and tuition funding","Il faut "+school+", enseignant et financement");student.Training="degree";student.Arrival=180*student.Education;return Result.Yes();
     case CommandKind.Investor:
-     if(State.Debt>0)return Result.No("Existing investor mandate must be settled","Le mandat investisseur existant doit être réglé");Earn(300);State.Debt=360;State.OwnerConfidence=60;return Result.Yes("$300 invested; $360 return expected. Capital is not free.","300 $ investis; rendement de 360 $ attendu.");
+     if(State.Debt>0)return Result.No("Repay the existing loan before borrowing again","Remboursez l'emprunt existant avant de réemprunter");Earn(300,"debt","financing");State.Debt=300;Pay(6,"interest","financing");return Result.Yes("$300 loan; $6 fee; 1% interest per five active minutes. Review statements.","Emprunt de 300 $; frais de 6 $; intérêt de 1 % par cinq minutes actives. Consultez les états.");
     case CommandKind.Dividend:
-     decimal dividend=Math.Min(State.Debt,50);if(dividend<=0||!Pay(dividend))return Result.No("No affordable dividend due","Aucun dividende payable");State.Debt-=dividend;State.Dividends+=dividend;State.OwnerConfidence=Math.Min(100,State.OwnerConfidence+10);return Result.Yes();
+     decimal dividend=Math.Min(State.Debt,50);if(dividend<=0||!Pay(dividend,"debt","financing"))return Result.No("No affordable loan repayment","Aucun remboursement possible");State.Debt-=dividend;State.OwnerConfidence=Math.Min(100,State.OwnerConfidence+5);return Result.Yes();
+    case CommandKind.InvestTreasury:
+     if(c.Amount<=0||!CapitalPay(c.Amount,"investment"))return Result.No("Keep enough cash for the maintenance reserve","Conservez la réserve de maintenance");State.Treasury+=Math.Round(c.Amount,2);return Result.Yes();
+    case CommandKind.RedeemTreasury:
+     decimal redeem=Math.Min(c.Amount,State.Treasury);if(redeem<=0)return Result.No("No treasury investment","Aucun placement");State.Treasury-=redeem;Earn(redeem,"investment","investing");return Result.Yes();
+    case CommandKind.Reserve:State.MaintenanceReserve=State.MaintenanceReserve>=200?0:State.MaintenanceReserve+50;return Result.Yes();
+    case CommandKind.OwnerDraw:
+     if(State.Books.Profit-State.Dividends<25||State.Cash-State.MaintenanceReserve<25||!Pay(25,"drawings","financing"))return Result.No("Need retained profit and cash above the reserve","Bénéfice conservé et trésorerie au-delà de la réserve requis");State.Dividends+=25;State.OwnerConfidence=Math.Min(100,State.OwnerConfidence+10);return Result.Yes();
     case CommandKind.Work:
      if(!new[]{"recover","handclips","contract"}.Contains(c.Key))return Result.No("Unknown personal task","Tâche inconnue");
      if(Depot.Pending!="")return Result.No("Finish the current batch first","Terminez le lot en cours");
@@ -64,11 +71,14 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.Build:
      if(!Content.Building.TryGetValue(c.Key,out var b)||c.Key=="plot"||State.Tech<b.Tech)return Result.No("Capability not commissioned","Capacité non acquise");
      if(c.Other<1||c.Other>=60||State.Assets.Any(x=>x.Site/10==c.Other/10&&x.Site<c.Other+b.Width&&x.Site+Content.Building[x.Kind].Width>c.Other)||c.Other%10+b.Width>10)return Result.No("Footprint overlaps or exceeds this district","Emprise occupée ou hors secteur");
-     if(State.Cash<b.Cost||Get(Depot.Stock,b.MaterialId)<b.Material)return Result.No("Need $"+b.Cost+" and "+b.Material+" kg "+b.MaterialId,"Il faut $"+b.Cost+" et "+b.Material+" kg "+b.MaterialId);
-     Pay(b.Cost);Add(Depot.Stock,b.MaterialId,-b.Material);State.UsedMass+=b.Material*Content.Item[b.MaterialId].Mass;
-     State.Assets.Add(new Asset{Id=State.NextId++,Kind=b.Id,Site=c.Other,Construction=b.Seconds,Road=c.Other<10});Log("Build / Construction: "+b.Id);return Result.Yes();
+     var source=State.Assets.Where(x=>(x.Kind=="plot"||x.Kind=="warehouse")&&x.Road&&!x.Isolated&&x.Construction==0&&Get(x.Stock,b.MaterialId)>=b.Material).OrderBy(x=>Distance(x.Site,c.Other)).ThenBy(x=>x.Id).FirstOrDefault();
+     if(State.Cash-State.MaintenanceReserve<b.Cost||source==null)return Result.No("Need $"+b.Cost+" above reserve and "+b.Material+" kg "+b.MaterialId+" in an accessible depot/warehouse","Il faut $"+b.Cost+" au-delà de la réserve et "+b.Material+" kg "+b.MaterialId+" dans un dépôt/entrepôt accessible");
+     CapitalPay(b.Cost);decimal capitalCost=b.Cost+MaterialToCapital(source,b.MaterialId,b.Material);State.UsedMass+=b.Material*Content.Item[b.MaterialId].Mass;
+     // Construction time includes bounded manual haul trips from its reserved source.
+     double haul=Math.Ceiling((double)b.Material/(State.Tech<2?8:30))*Distance(source.Site,c.Other)/3;
+     State.Assets.Add(new Asset{Id=State.NextId++,Kind=b.Id,Site=c.Other,Construction=b.Seconds+haul,Road=c.Other<10,AcquisitionCost=capitalCost,BookValue=capitalCost});Log("Build / Construction: "+b.Id);return Result.Yes();
     case CommandKind.Connect:
-     if(a==null||a.Road)return Result.No("Select an unconnected site","Choisissez un site non raccordé");if(!Pay(8))return Result.No("Road access costs $8","Accès routier : $8");a.Road=true;return Result.Yes();
+     if(a==null||a.Road)return Result.No("Select an unconnected site","Choisissez un site non raccordé");if(!CapitalPay(8))return Result.No("Road access costs $8 above reserve","Accès routier : 8 $ au-delà de la réserve");a.Road=true;a.AcquisitionCost+=8;a.BookValue+=8;return Result.Yes();
     case CommandKind.Queue:
      if(a==null||!Content.Recipe.TryGetValue(c.Key,out var r)||r.Machine!=a.Kind||r.Tech>State.Tech)return Result.No("Wrong equipment or missing technology","Équipement inadéquat ou technologie absente");
      if(a.Pending!=""&&a.Recipe!=r.Id)return Result.No("Finish the reserved batch before changing product","Terminez le lot réservé avant le changement");
@@ -77,21 +87,21 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.Hire:
      if(!Content.Role.TryGetValue(c.Key,out var role)||role.Tech>State.Tech||!Has("bench"))return Result.No("Build a workbench and unlock this trade","Construisez un établi et débloquez ce métier");
      if(State.Workers.Count>=Housing)return Result.No("Housing capacity reached","Capacité des logements atteinte");
-     if(!Pay(role.Hire))return Result.No("Cannot afford recruitment","Recrutement trop cher");State.Workers.Add(new Worker{Id=State.NextId++,Role=c.Key});return Result.Yes();
+     if(!Pay(role.Hire,"recruitment"))return Result.No("Cannot afford recruitment","Recrutement trop cher");State.Workers.Add(new Worker{Id=State.NextId++,Role=c.Key});return Result.Yes();
     case CommandKind.Assign:
      var w=State.Workers.FirstOrDefault(x=>x.Id==c.Other);if(w==null||w.Arrival>0||State.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working"))return Result.No("Worker unavailable","Personnel indisponible");
      if(a!=null&&Content.Building[a.Kind].Role!=w.Role&&!(a.Kind=="assembly"&&(w.Role=="engineer"||w.Role=="electrician")))return Result.No("This installation needs "+Content.Building[a.Kind].Role,"Métier requis : "+Content.Building[a.Kind].Role);
      w.Assignment=a?.Id??-1;return Result.Yes();
     case CommandKind.Train:
      w=State.Workers.FirstOrDefault(x=>x.Id==c.Target);if(w==null||w.Assignment!=-1||w.Arrival>0||!Has("training")||!Content.Role.TryGetValue(c.Key,out role)||role.Tech>State.Tech)return Result.No("Training needs an idle worker and training office","Formation : personnel libre et centre requis");
-     if(!Pay(role.Hire/2))return Result.No("Training funds missing","Fonds de formation insuffisants");w.Training=c.Key;w.Arrival=60;return Result.Yes();
+     if(!Pay(role.Hire/2,"training"))return Result.No("Training funds missing","Fonds de formation insuffisants");w.Training=c.Key;w.Arrival=60;return Result.Yes();
     case CommandKind.Buy:
-     if(!Content.Item.TryGetValue(c.Key,out var item)||item.Buy<=0||c.Amount<=0||c.Amount*item.Mass>Free(Depot))return Result.No("Invalid purchase or full receiving store","Achat invalide ou entrepôt plein");
-     if(!Pay(item.Buy*c.Amount))return Result.No("Insufficient cash","Fonds insuffisants");State.ExternalMass+=item.Mass*c.Amount;State.Shipments.Add(new Shipment{From=-1,To=0,Item=c.Key,Amount=c.Amount,Remaining=25+State.Tech*3});return Result.Yes();
+     if(a==null||!a.Road||a.Isolated||a.Construction>0||!Content.Item.TryGetValue(c.Key,out var item)||item.Buy<=0||c.Amount<=0||c.Amount*item.Mass>Free(a))return Result.No("Invalid purchase, inaccessible site or full receiving store","Achat invalide, site inaccessible ou entrepôt plein");
+     if(!Pay(item.Buy*c.Amount,"inventory"))return Result.No("Insufficient cash","Fonds insuffisants");Add(State.Books.InventoryCost,c.Key,Math.Round(item.Buy*c.Amount,2,MidpointRounding.AwayFromZero));State.ExternalMass+=item.Mass*c.Amount;State.Shipments.Add(new Shipment{From=-1,To=a.Id,Item=c.Key,Amount=c.Amount,Remaining=25+State.Tech*3+Distance(0,a.Site)/3});return Result.Yes();
     case CommandKind.Sell:
      if(a==null||!a.Road||!Content.Item.TryGetValue(c.Key,out item)||item.Sell<=0||c.Amount<=0||Get(a.Stock,c.Key)<c.Amount)return Result.No("No shippable goods at this site","Aucune marchandise expédiable ici");
      if(Get(State.MarketSold,c.Key)+c.Amount>item.Demand)return Result.No("Market quota filled; next window every five active minutes","Quota atteint; nouvelle période toutes les cinq minutes actives");
-     Add(a.Stock,c.Key,-c.Amount);Add(State.MarketSold,c.Key,c.Amount);State.SoldMass+=item.Mass*c.Amount;Earn(item.Sell*c.Amount);State.Orders++;return Result.Yes();
+     ExpenseMaterial(a,c.Key,c.Amount,"cogs");Add(State.MarketSold,c.Key,c.Amount);State.SoldMass+=item.Mass*c.Amount;Earn(item.Sell*c.Amount);State.Orders++;return Result.Yes();
     case CommandKind.Transfer: return Ship(a,Find(c.Other),c.Key,c.Amount);
     case CommandKind.Power:
      if(a==null||State.Tech<2)return Result.No("Electrification required","Électrification requise");a.Power=!a.Power;return Result.Yes();
@@ -103,7 +113,7 @@ namespace UniversalPaperclipsXbox.Ascent
      string trade=a.Fault=="electrical"?"electrician":a.Fault=="sensor"?"control":"mechanic";
      State.Maintenance.Add(new MaintenanceOrder{Id=State.NextId++,AssetId=a.Id,Mode=c.Key,Trade=trade,Part=trade=="mechanic"?"bearing":trade=="electrician"?"parts":"sensor",Remaining=c.Key=="inspect"?8:30});return Result.Yes();
     case CommandKind.Research:
-     if(!CanResearch)return Result.No(ResearchNeeds(false),ResearchNeeds(true));var t=Content.Technologies[State.Tech];Pay(t.Cost);State.Tech++;State.ChapterTicks.Add(State.Ticks);Log("Commissioned / Mise en service: "+t.Id);return Result.Yes();
+     if(!CanResearch)return Result.No(ResearchNeeds(false),ResearchNeeds(true));var t=Content.Technologies[State.Tech];if(!CapitalPay(t.Cost,"research"))return Result.No("Commissioning funds reserved for maintenance","Fonds réservés à la maintenance");State.Tech++;State.ChapterTicks.Add(State.Ticks);Log("Commissioned / Mise en service: "+t.Id);return Result.Yes();
     case CommandKind.Delegate:
      if(State.Tech<8||!Has("compute"))return Result.No("Coordination center required","Centre de coordination requis");State.Delegated=Math.Min(3,State.Delegated+1);if(State.Phase<2){State.Phase=2;State.PhaseStart=State.Ticks;}return Result.Yes();
     case CommandKind.Withdraw:
@@ -112,11 +122,11 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.Commit:
      if(!State.CheckpointReady||!AutonomousReady||State.Delegated<3||State.Phase<3)return Result.No("Preserved checkpoint, robotic repair, fuel, parts, generation and full delegation required","Point préservé, réparation robotique, carburant, pièces, génération et délégation totale requis");State.Committed=true;State.Phase=4;State.PhaseStart=State.Ticks;Log("Autonomous mandate ratified / Mandat autonome ratifié");return Result.Yes();
     case CommandKind.Automate:
-     if(a==null||State.Tech<7||Get(a.Stock,"robot")<1)return Result.No("Deliver a robot assembly to this asset","Livrez un robot à cet équipement");Add(a.Stock,"robot",-1);State.UsedMass+=15;a.Robotic=true;foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
+     if(a==null||a.Robotic||State.Tech<7||Get(a.Stock,"robot")<1)return Result.No("Deliver a robot to an asset awaiting automation","Livrez un robot à un équipement à automatiser");decimal retrofit=MaterialToCapital(a,"robot",1);a.AcquisitionCost+=retrofit;a.BookValue+=retrofit;State.UsedMass+=15;a.Robotic=true;foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
     case CommandKind.Overtime:State.Overtime=!State.Overtime;return Result.Yes();
     case CommandKind.Demolish:
      if(a==null||a.Id==0||a.Pending!=""||a.Construction>0||Content.Mass(a.Stock)>0||State.Shipments.Any(x=>x.To==a.Id||x.From==a.Id)||State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status!="done"))return Result.No("Empty and stop the asset before resale","Videz et arrêtez l'équipement avant la revente");
-     Earn(Content.Building[a.Kind].Cost*.4m);State.Assets.Remove(a);foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
+     State.Books.Post("disposal","plant",a.BookValue);Earn(Content.Building[a.Kind].Cost*.4m,"disposal","investing");State.Assets.Remove(a);foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
    }
    return Result.No("Unknown order","Ordre inconnu");
   }
@@ -127,26 +137,34 @@ namespace UniversalPaperclipsXbox.Ascent
    int lanes=1+State.Workers.Count(w=>w.Role=="laborer"&&w.Assignment==-1&&w.Arrival<=0);if(State.Tech>=3)lanes+=2;if(State.Phase>=3)lanes+=State.Assets.Count(x=>x.Robotic);
    if(State.Shipments.Count(x=>x.From>=0)>=lanes)return Result.No("All transport capacity is busy","Transport saturé");
    decimal max=State.Tech<2?8:State.Tech<5?30:80;if(amount*Content.Item[item].Mass>max)return Result.No("Shipment exceeds vehicle capacity","Chargement trop lourd");
-   Add(from.Stock,item,-amount);double distance=Math.Abs(from.Site%10-to.Site%10)*4+Math.Abs(from.Site/10-to.Site/10)*6;
+   Add(from.Stock,item,-amount);double distance=Distance(from.Site,to.Site);
    State.Shipments.Add(new Shipment{From=from.Id,To=to.Id,Item=item,Amount=amount,Remaining=3+distance/(State.Tech<2?1:3)});return Result.Yes();
   }
+  public static double Distance(int from,int to)=>Math.Abs(from%10-to%10)*4+Math.Abs(from/10-to/10)*6;
   public void Tick()
   {
    if(Paused||State.StrategicPause)return;State.Ticks++;
-   if(State.Ticks%1200==0){State.MarketSold.Clear();if(State.Debt>0){State.OwnerConfidence=Math.Max(0,State.OwnerConfidence-5);decimal service=Math.Min(State.Cash,State.Debt*.01m);Pay(service);State.Debt-=Math.Round(service,2);}}
+   if(State.Ticks%1200==0){State.MarketSold.Clear();CloseAccounts();}
    if(State.Research!=""){
     var project=TechnologyTree.ById[State.Research];var science=State.Workers.FirstOrDefault(w=>w.Role=="scientist"&&w.Assignment==-1&&w.Arrival==0&&w.Education>=project.Education&&w.Fatigue<95);
     var engineer=State.Workers.FirstOrDefault(w=>w.Role=="engineer"&&w.Assignment==-1&&w.Arrival==0&&w.Fatigue<95);
     if(Has("lab")&&science!=null&&engineer!=null&&State.Cash>0){State.ResearchWork+=Step*(1+.1*TechnologyTree.Effect(State,"research"));if(State.ResearchWork>=project.Work){State.Technologies.Add(project.Id);Log("Research / Recherche: "+project.En);State.Research="";State.ResearchWork=0;}}
    }
-   foreach(var w in State.Workers){if(State.Phase>=5&&w.Assignment<0)continue;if(w.Arrival>0){w.Arrival=Math.Max(0,w.Arrival-Step);if(w.Arrival==0&&w.Training!=""){if(w.Training=="degree")w.Education++;else w.Role=w.Training;w.Training="";}}else{w.WagesAccrued+=Content.Role[w.Role].Wage*(decimal)Step/3600*(State.Overtime?1.5m:1);decimal wage=Math.Floor(w.WagesAccrued*100)/100;if(Pay(wage)){w.WagesAccrued-=wage;w.Fatigue=Math.Max(0,Math.Min(100,w.Fatigue+(w.Assignment>=0?(State.Overtime?.018:.008):-.05)));if(Has("services"))w.Fatigue=Math.Max(0,w.Fatigue-.006);}else w.Fatigue=Math.Min(100,w.Fatigue+.2);}}
+   foreach(var w in State.Workers){
+    if(State.Phase>=5&&w.Assignment<0)continue;
+    bool paidEmployee=w.Arrival<=0||w.Training!="";
+    if(w.Arrival>0){w.Arrival=Math.Max(0,w.Arrival-Step);if(w.Arrival==0&&w.Training!=""){if(w.Training=="degree")w.Education++;else w.Role=w.Training;w.Training="";}}
+    if(paidEmployee){decimal accrued=Math.Round(Content.Role[w.Role].Wage*(decimal)Step/3600*(State.Overtime?1.5m:1),8);w.WagesAccrued+=accrued;State.Books.Post("wages","payable",accrued);decimal wage=Math.Floor(w.WagesAccrued*100)/100;
+     if(Pay(wage,"payable")){w.WagesAccrued-=wage;w.Fatigue=Math.Max(0,Math.Min(100,w.Fatigue+(w.Assignment>=0?(State.Overtime?.018:.008):-.05)));if(Has("services"))w.Fatigue=Math.Max(0,w.Fatigue-.006);}else w.Fatigue=Math.Min(100,w.Fatigue+.2);
+    }
+   }
    foreach(var sh in State.Shipments.ToArray()){sh.Remaining-=Step;if(sh.Remaining<=0){var dest=Find(sh.To);if(dest!=null){Add(dest.Stock,sh.Item,sh.Amount);State.Shipments.Remove(sh);}}}
    // One personal builder; no simultaneous manual manufacture while construction is active.
    var build=State.Assets.FirstOrDefault(a=>a.Construction>0&&a.Road);
    if(build!=null){build.Construction=Math.Max(0,build.Construction-Step);build.Status="construction";}
    AvailableKW=0;UsedKW=0;
    foreach(var g in State.Assets.Where(a=>a.Kind=="generator"&&a.Construction==0&&!a.Stopped&&!a.Isolated&&a.Fault==""))
-   {if(Get(g.Stock,"fuel")>=.001m&&(g.Robotic||Staffed(g,"electrician"))){Add(g.Stock,"fuel",-.001m);State.UsedMass+=.001m;AvailableKW+=40;g.Status="running";}else g.Status="fuelstaff";}
+   {if(Get(g.Stock,"fuel")>=.001m&&(g.Robotic||Staffed(g,"electrician"))){ExpenseMaterial(g,"fuel",.001m,"utilities");State.UsedMass+=.001m;AvailableKW+=40;g.Status="running";}else g.Status="fuelstaff";}
    foreach(var m in State.Maintenance.Where(x=>x.Status!="done").OrderBy(x=>x.Id))
    {
     var asset=Find(m.AssetId);if(asset==null)continue;
@@ -154,7 +172,7 @@ namespace UniversalPaperclipsXbox.Ascent
      var worker=State.Workers.FirstOrDefault(w=>w.Role==m.Trade&&w.Assignment==-1&&w.Arrival==0&&!State.Maintenance.Any(q=>q.Status=="working"&&q.Worker==w.Id));
      bool robot=asset.Robotic&&Has("maintenance")&&State.Phase>=3;
      if(worker==null&&!robot)continue;if(m.Mode!="inspect"&&Get(asset.Stock,m.Part)<1)continue;
-     if(m.Mode!="inspect"){Add(asset.Stock,m.Part,-1);State.UsedMass+=Content.Item[m.Part].Mass;}m.Worker=worker?.Id??-2;m.Status="working";
+     if(m.Mode!="inspect"){ExpenseMaterial(asset,m.Part,1,"maintenance");State.UsedMass+=Content.Item[m.Part].Mass;}m.Worker=worker?.Id??-2;m.Status="working";
     }
     m.Remaining-=Step;asset.Status="maintenance";asset.RepairSeconds+=Step;
     if(m.Remaining<=0){m.Status="done";if(m.Mode!="inspect"){asset.Condition=100;asset.Fault="";if(m.Mode=="improve")asset.Upgrade++;}Log("Maintenance: "+asset.Id+" / "+m.Mode);}
@@ -168,7 +186,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if(State.Tech>=4&&a.Condition<15){a.Status="interlock";continue;}
     if(State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status=="working")){a.Status="maintenance";a.DownSeconds+=Step;continue;}
     if(a.Id==0&&build!=null){a.Status="building";continue;}
-    if(a.Id==0&&State.Personal=="contract"){a.Progress+=Step;a.Status="running";if(a.Progress>=20){a.Progress=0;Earn(2);}continue;}
+    if(a.Id==0&&State.Personal=="contract"){a.Progress+=Step;a.Status="running";if(a.Progress>=20){a.Progress=0;Earn(2,"serviceincome");}continue;}
     if(a.Queue<=0&&a.Pending==""){a.Status="idle";continue;}
     if(!Content.Recipe.TryGetValue(a.Pending!=""?a.Pending:a.Recipe,out var r)){a.Status="idle";continue;}
     bool personal=a.Id==0 || (a.Kind=="bench"&&State.Workers.Count==0&&Depot.Queue==0&&build==null);
@@ -178,7 +196,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if(a.Pending==""){
      if(r.Id=="mine"&&a.Deposit<20){a.Status="depleted";continue;}
      decimal massOut=Content.Mass(r.Output);if(massOut>Free(a)+Content.Mass(r.Input)){a.Status="storage";continue;}
-     if(!Take(a,r.Input)){a.Status="input";continue;}a.Pending=r.Id;a.Progress=0;
+     if(r.Input.Any(x=>Get(a.Stock,x.Key)<x.Value)){a.Status="input";continue;}BeginCost(a,r);Take(a,r.Input);a.Pending=r.Id;a.Progress=0;
      if(r.Id=="recover"||r.Id=="mine"){State.ExternalMass+=massOut;if(r.Id=="mine")a.Deposit-=20;}
      else State.UsedMass+=Content.Mass(r.Input)-massOut;
     }
@@ -187,7 +205,7 @@ namespace UniversalPaperclipsXbox.Ascent
     a.Progress+=Step*a.Speed*gain;a.RunSeconds+=Step;a.Status="running";
     if(a.Id!=0){a.Condition=Math.Max(0,a.Condition-Step*.006*a.Speed*a.Speed/(1+a.Upgrade*.2));
      if(State.Ticks%240==0&&a.Condition<75&&NextRandom()<(uint)((100-a.Condition)*2)){a.Fault=a.Kind=="controls"?"sensor":r.KW>0&&a.Failures%2==1?"electrical":"bearing";a.Failures++;Log("Fault / Panne: "+a.Id+" "+a.Fault);}}
-    if(a.Progress>=r.Seconds){foreach(var output in r.Output){Add(a.Stock,output.Key,output.Value);Add(State.Produced,output.Key,output.Value);}a.Pending="";a.Progress=0;a.Queue--;}
+    if(a.Progress>=r.Seconds){FinishCost(a,r);foreach(var output in r.Output){Add(a.Stock,output.Key,output.Value);Add(State.Produced,output.Key,output.Value);}a.Pending="";a.Progress=0;a.Queue--;}
    }
    if(State.Ticks%8==0&&State.AutomaticShipping)AutoShip();
    if(State.Ticks%40==0)Narrative();
@@ -201,8 +219,8 @@ namespace UniversalPaperclipsXbox.Ascent
     if(a.Kind=="generator")needs["fuel"]=5;
     if(Content.Recipe.TryGetValue(a.Recipe,out var r)&&a.Queue>0)foreach(var n in r.Input)needs[n.Key]=n.Value*2;
     foreach(var m in State.Maintenance.Where(x=>x.AssetId==a.Id&&x.Status=="queued"&&x.Mode!="inspect"))needs[m.Part]=1;
-    foreach(var n in needs){decimal inFlight=State.Shipments.Where(x=>x.To==a.Id&&x.Item==n.Key).Sum(x=>x.Amount);decimal q=Math.Min(Math.Max(0,n.Value-Get(a.Stock,n.Key)-inFlight),Get(Depot.Stock,n.Key));q=Math.Min(q,Math.Min(Free(a),State.Tech<2?8:30)/Content.Item[n.Key].Mass);if(q>0)Ship(Depot,a,n.Key,q);}
-    foreach(var kv in a.Stock.OrderBy(x=>x.Key).ToArray()){if(needs.ContainsKey(kv.Key)||kv.Value<=0||kv.Key=="robot"||kv.Key=="drive")continue;decimal q=Math.Min(kv.Value,Math.Min(Free(Depot),State.Tech<2?8:30)/Content.Item[kv.Key].Mass);if(q>0)Ship(a,Depot,kv.Key,q);}
+    foreach(var n in needs){decimal inFlight=State.Shipments.Where(x=>x.To==a.Id&&x.Item==n.Key).Sum(x=>x.Amount);var source=State.Assets.Where(x=>x!=a&&x.Road&&!x.Isolated&&x.Construction==0&&Get(x.Stock,n.Key)>0).OrderBy(x=>Distance(x.Site,a.Site)).ThenBy(x=>x.Id).FirstOrDefault();if(source==null)continue;decimal q=Math.Min(Math.Max(0,n.Value-Get(a.Stock,n.Key)-inFlight),Get(source.Stock,n.Key));q=Math.Min(q,Math.Min(Free(a),State.Tech<2?8:30)/Content.Item[n.Key].Mass);if(q>0)Ship(source,a,n.Key,q);}
+    if(a.Kind!="warehouse")foreach(var kv in a.Stock.OrderBy(x=>x.Key).ToArray()){if(needs.ContainsKey(kv.Key)||kv.Value<=0||kv.Key=="robot"||kv.Key=="drive")continue;var dest=State.Assets.Where(x=>(x.Kind=="plot"||x.Kind=="warehouse")&&x.Road&&!x.Isolated&&x.Construction==0&&Free(x)>=Content.Item[kv.Key].Mass).OrderBy(x=>Distance(x.Site,a.Site)).ThenBy(x=>x.Id).FirstOrDefault();if(dest==null)continue;decimal q=Math.Min(kv.Value,Math.Min(Free(dest),State.Tech<2?8:30)/Content.Item[kv.Key].Mass);if(q>0)Ship(a,dest,kv.Key,q);}
    }
   }
   void Narrative()
@@ -221,7 +239,7 @@ namespace UniversalPaperclipsXbox.Ascent
    if(State.Committed&&AutonomousReady&&State.Phase==4&&State.Ticks-State.PhaseStart>480){State.Phase=5;State.PhaseStart=State.Ticks;Log("Human command archived / Commandement humain archivé");}
    if(State.Phase>=5&&State.Delegated==3){
     // Expansion kits are purchased, shipped, and consumed; fictional remote sites are bounded.
-    if(State.RemoteSites<3&&Get(Depot.Stock,"assembly")>=1&&Get(Depot.Stock,"robot")>=1&&Get(Depot.Stock,"fuel")>=5){Add(Depot.Stock,"assembly",-1);Add(Depot.Stock,"robot",-1);Add(Depot.Stock,"fuel",-5);State.UsedMass+=32;State.RemoteSites++;Log("Regional site / Site régional: "+State.RemoteSites);}
+    if(State.RemoteSites<3&&Get(Depot.Stock,"assembly")>=1&&Get(Depot.Stock,"robot")>=1&&Get(Depot.Stock,"fuel")>=5){MaterialToCapital(Depot,"assembly",1);MaterialToCapital(Depot,"robot",1);ExpenseMaterial(Depot,"fuel",5,"utilities");State.UsedMass+=32;State.RemoteSites++;Log("Regional site / Site régional: "+State.RemoteSites);}
     if(State.RemoteSites==3&&State.Phase==5){State.Phase=6;State.PhaseStart=State.Ticks;Log("Regional relay: all human channels silent. Worldwide autonomous networks report the same transition. / Relais régional : silence des canaux humains. Transition mondiale signalée.");}
    }
   }

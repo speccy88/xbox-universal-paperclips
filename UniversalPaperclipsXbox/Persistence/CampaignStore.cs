@@ -16,14 +16,18 @@ namespace UniversalPaperclipsXbox.Persistence
     try{var s=CampaignCodec.Decode(await FileIO.ReadTextAsync(file));Status=name==CampaignCodec.BackupFile?"Backup recovered / Copie récupérée":"Restored / Restauré";return s;}catch(Exception ex){Status="Save retained / Sauvegarde conservée: "+ex.Message;}
    }return null;
   }
-  public async Task ArchiveAsync(){await gate.WaitAsync();try{foreach(string name in new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile}){var f=await folder.TryGetItemAsync(name) as StorageFile;if(f!=null)await f.CopyAsync(folder,"archive-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);}}finally{gate.Release();}}
+  public async Task ArchiveAsync(){await gate.WaitAsync();try{foreach(string name in new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile,CampaignCodec.CheckpointFile}){var f=await folder.TryGetItemAsync(name) as StorageFile;if(f!=null)await f.CopyAsync(folder,"archive-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);}}finally{gate.Release();}}
   public async Task<bool> SaveAsync(CampaignState state,bool checkpoint=false)
   {
    string json;try{json=CampaignCodec.Encode(state);}catch(Exception e){Status=e.Message;return false;}
    await gate.WaitAsync();try{
     string name=checkpoint?CampaignCodec.CheckpointFile:CampaignCodec.SaveFile;
     var previous=await folder.TryGetItemAsync(name) as StorageFile;
-    if(checkpoint&&previous!=null){Status="Checkpoint already preserved / Point déjà préservé";return true;}
+    if(checkpoint&&previous!=null){
+     CampaignState existing=null;try{existing=CampaignCodec.Decode(await FileIO.ReadTextAsync(previous));}catch(System.Runtime.Serialization.SerializationException){}
+     if(CampaignCodec.SameCampaign(existing,state)){Status="Checkpoint already preserved / Point déjà préservé";return true;}
+     await previous.CopyAsync(folder,"archive-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);
+    }
     var temp=await folder.CreateFileAsync(name+".pending",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(temp,json);
     if(previous!=null&&!checkpoint){try{CampaignCodec.Decode(await FileIO.ReadTextAsync(previous));await previous.CopyAsync(folder,CampaignCodec.BackupFile,NameCollisionOption.ReplaceExisting);}catch(System.Runtime.Serialization.SerializationException){}}
     await temp.RenameAsync(name,NameCollisionOption.ReplaceExisting);Status="Saved / Sauvegardé "+DateTime.Now.ToString("HH:mm:ss");return true;

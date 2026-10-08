@@ -6,7 +6,10 @@ namespace UniversalPaperclipsXbox.Ascent
  [DataContract] public sealed class CampaignState
  {
   [DataMember] public string Format="industrial-ascent";
-  [DataMember] public int Version=1,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
+  [DataMember] public string RunId=Guid.NewGuid().ToString("N");
+  [DataMember] public Ledger Books;
+  [DataMember] public decimal Treasury,MaintenanceReserve;
+  [DataMember] public int Version=2,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
   [DataMember] public long Ticks;
   [DataMember] public uint Random=123456789;
   [DataMember] public decimal Cash,Income,Expense,ExternalMass,SoldMass,UsedMass,EnergyKWh;
@@ -35,6 +38,7 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public bool Road,Power,Stopped,Isolated,Robotic;
   [DataMember] public double Construction,Progress,Setup,Condition=100,Speed=1,RunSeconds,DownSeconds,RepairSeconds;
   [DataMember] public decimal Deposit=20000;
+  [DataMember] public decimal PendingCost,AcquisitionCost,BookValue;
   [DataMember] public Dictionary<string,decimal> Stock=new Dictionary<string,decimal>();
  }
  [DataContract] public sealed class Worker
@@ -57,7 +61,7 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string Mode,Trade,Part,Status="queued";
   [DataMember] public double Remaining;
  }
- public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw }
  public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
  public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
  public sealed class SimulationClock

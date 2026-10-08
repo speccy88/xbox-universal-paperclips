@@ -7,13 +7,13 @@ namespace UniversalPaperclipsXbox.Ascent
  {
   public string Id,En,Fr,Branch,Effect,Tradeoff,TradeoffFr;public string[] Parents;public int Era,Education;public decimal Funding;public double Work;
  }
- public static class TechnologyTree
+ public static partial class TechnologyTree
  {
   // Research work is person-seconds in an operating lab, not a mandatory real-world clock.
   static TechnologyNode N(string id,string en,string fr,string branch,int era,string parents,string effect,string trade,string tradeFr,int education=1)=>new TechnologyNode{Id=id,En=en,Fr=fr,Branch=branch,Era=era,Parents=parents==""?new string[0]:parents.Split(','),Effect=effect,Tradeoff=trade,TradeoffFr=tradeFr,Education=education,Funding=80+era*era*65,Work=120+era*100};
-  public static readonly TechnologyNode[] Nodes={
+  public static readonly TechnologyNode[] Nodes=new[]{
    N("craft","Toolmaking & skilled work","Outillage et métiers","Production",1,"","labor","Training costs time and wages; improves manual lines.","Formation et salaires; améliore les lignes manuelles."),
-   N("lean","Balanced assembly stations","Équilibrage des postes","Production",1,"craft","throughput","More throughput increases material and logistics demand.","Le débit accru augmente les besoins logistiques."),
+   N("balance","Balanced assembly stations","Équilibrage des postes","Production",1,"craft","throughput","More throughput increases material and logistics demand.","Le débit accru augmente les besoins logistiques."),
    N("quality","Metrology & waste recovery","Métrologie et récupération","Production",2,"craft","quality","Slower inspection reduces scrap and rework.","Inspection plus lente, moins de rebut."),
    N("mining","Mining survey & cart systems","Prospection et chariots","Extraction",2,"","mine","Larger extraction competes with maintenance and transport.","Extraction accrue : plus de transport et maintenance."),
    N("drills","Powered drills and loaders","Foreuses et chargeuses","Extraction",3,"mining,dc","mine","Powered extraction adds electrical load and wear.","Extraction motorisée : charge et usure accrues."),
@@ -61,7 +61,7 @@ namespace UniversalPaperclipsXbox.Ascent
    N("college","Technical colleges","Collèges techniques","Education",2,"education","education","Skilled workforce needs sustained institutional funding.","Le personnel qualifié nécessite un financement continu."),
    N("university","Engineering universities","Universités d'ingénierie","Education",4,"college","education","Research talent is costly to train and retain.","Formation et rétention des chercheurs coûteuses.",2),
    N("phd","Doctoral research programs","Programmes de doctorat","Education",6,"university","education","Long training competes with paid industrial work.","Formation longue en concurrence avec le travail industriel.",2)
-  };
+  }.Concat(AdditionalNodes()).ToArray();
   public static readonly Dictionary<string,TechnologyNode> ById=Nodes.ToDictionary(n=>n.Id);
   public static bool Eligible(CampaignState s,TechnologyNode n)=>s.Tech>=n.Era&&n.Parents.All(p=>s.Technologies.Contains(p))&&!s.Technologies.Contains(n.Id);
   public static int Effect(CampaignState s,string effect)=>s.InstalledTechnologies.Count(id=>ById[id].Effect==effect);

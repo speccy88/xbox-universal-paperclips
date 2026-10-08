@@ -121,6 +121,7 @@
       <Button x:Name="SoundButton" Content="SOUND : ON" Click="SoundClick" HorizontalAlignment="Stretch" />
       <Button x:Name="MotionButton" Content="ANIMATIONS : ON" Click="MotionClick" HorizontalAlignment="Stretch" />
       <Button x:Name="SaveButton" Content="SAVE NOW" Click="SaveClick" HorizontalAlignment="Stretch" />
+      <Button x:Name="TitleButton" Content="RETURN TO TITLE" Click="TitleClick" HorizontalAlignment="Stretch" />
       <Button x:Name="ResetButton" Content="RESET SAVE  ·  DEVELOPMENT ONLY" Click="ResetClick" HorizontalAlignment="Stretch" FontSize="23" />
       <TextBlock x:Name="PauseStatusText" Text="A / X / Enter Select    B / Escape Back" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="24" />
      </StackPanel>

@@ -61,6 +61,7 @@ namespace UniversalPaperclipsXbox
             PauseDescription.Text = T("Take a breath. Your factory will wait.", "Prenez une pause. Votre usine vous attend.");
             ResumeButton.Content = T("RESUME", "REPRENDRE");
             SaveButton.Content = T("SAVE NOW", "SAUVEGARDER");
+            TitleButton.Content = T("RETURN TO TITLE", "RETOUR AU TITRE");
             LanguageButton.Content = "LANGUAGE / LANGUE : " + (french ? "FRANÇAIS" : "ENGLISH");
             SoundButton.Content = T("SOUND : ", "SON : ") + (soundOn ? T("ON", "ACTIVÉ") : T("OFF", "DÉSACTIVÉ"));
             MotionButton.Content = T("ANIMATIONS : ", "ANIMATIONS : ") + (motionOn ? T("ON", "ACTIVÉES") : T("OFF", "DÉSACTIVÉES"));
