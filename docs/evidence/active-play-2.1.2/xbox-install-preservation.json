@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-08T12:16:38.334028+00:00",
+  "version": "2.1.2.0",
+  "install_result": {
+    "Code": 0,
+    "CodeText": "The operation completed successfully.\r\n",
+    "Reason": "Success",
+    "Success": true
+  },
+  "save_files_unchanged_since_pre_update_backup": {
+    "save.json": true,
+    "save.backup.json": true,
+    "ascent-v1.json": true,
+    "ascent-v1.backup.json": true
+  },
+  "normal_title_capture": "xbox-title.png",
+  "private_backups_excluded_from_deliverables": true
+}

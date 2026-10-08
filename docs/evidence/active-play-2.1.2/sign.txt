@@ -1,0 +1,2 @@
+Done Adding Additional Store
+Successfully signed: UniversalPaperclipsXbox/AppPackages/UniversalPaperclipsXbox_2.1.2.0_x64_Debug_Test/UniversalPaperclipsXbox_2.1.2.0_x64_Debug.msix

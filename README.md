@@ -2,13 +2,13 @@
 
 A native Xbox UWP management game: recover scrap, make paperclips, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Three automated policies reach the ending in approximately 5h01–5h57 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.1.1 onboarding/readability checks](docs/ONBOARDING_VALIDATION.md), the historical [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Historical automated policies reached the ending in approximately 5h01–5h57 of simulated active time; those full runs were not repeated for 2.1.4. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.1.4 active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Your first workshop
 
 Choose **New campaign**. An existing Industrial Ascent campaign is archived first. The original game remains available through **Original paperclip factory**, with its own saves and [original tutorial](docs/LEGACY_TUTORIAL.md).
 
-1. Start in **Make & sell** with just three choices: **Collect wire**, **Make 250 paperclips**, and **Sell paperclips**. X/Enter starts a short work order that completes by itself. A/Space repeats the last personal job; it never buys the highlighted machine.
+1. Start in **Make & sell** with just three choices: **Collect wire**, **Make paperclips**, and **Sell / customers**. X/Enter starts a work order. Choose your next job while working: the current small batch finishes before switching, with no lost materials or progress. A/Space repeats the last personal plan; it never buys the highlighted machine. There is no need to mash buttons.
 2. Make **1,250 paperclips** and complete a sale. The **Build** menu appears with a clear new-feature notice. Waiting alone does not unlock it. There is no price control or engineering dashboard to learn first.
 3. Choose **Workbench**. Keep $12 and 6 kg of recovered metal. The game offers an available nearby plot and asks you to confirm before spending anything. Construction occupies your personal labor briefly.
 4. When the workbench is finished, **People** opens. Hire a helper for $12, wait for arrival, and send them to the bench. Keep money aside for wages ($12 per active hour).
@@ -19,6 +19,27 @@ Choose **New campaign**. An existing Industrial Ascent campaign is archived firs
 The **Next step** window always explains the immediate goal. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
 
 The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **541 seconds (9:01)** using **34 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
+
+## Keep work moving
+
+Each recovery trip takes **8 seconds** and finds 0.5 kg wire plus 1.5 kg reusable metal. Each hand-production batch takes **10 seconds**, using 0.1 kg wire for 50 clips. You can leave a five-batch order running, or plan a different task after the current batch. One founder still performs one task at a time, including construction. Planning replaces unstarted work; it does not cancel a half-made batch or duplicate labor.
+
+While a job runs, open **Sell / customers**. Take immediate cash from finished stock, or book a better-paying order. The nearby shop pays **$6.48 for 100 clips within 60 active seconds**, with another offer at most once per minute. The distributor pays **$34.50 for 500 clips within five active minutes**, once per market window. Review the deadline before accepting; there is no upfront payment. Missed deadlines cost 5% of the order price (limited to available cash) and reputation. In the opening, handle one clip customer at a time. These are finite customers, not an unlimited premium-price outlet.
+
+The quick-sale option keeps enough stock for accepted clip orders and sells only the surplus. Choose **Deliver** when the order is ready to receive payment. More detailed site sales later let you override that stock preference deliberately. Reading sales choices does not pause production; acceptance confirmations and Options do.
+
+The next-step window points out ready deliveries, available sales and wire shortages. In three seeded automated opening runs, choosing when to recover, produce, book customers and sell unlocked Build in **4:50**, with **34 decisions** and a **17.75-second longest gap between decisions**. This measures one scripted policy, not human enjoyment or a guarantee that every part of the campaign is free of waiting.
+
+## Four numbers to watch
+
+| Figure | What it means |
+| --- | --- |
+| Clips / min | Clips actually completed across your machines during the last 60 active seconds, including personal work. Not predicted maximum speed. |
+| Stock · clips | Finished clips in your yard, ready to ship. Goods in transit, stock at other sites and unfinished batches are excluded. Promised clips remain physically in stock until delivery. |
+| Cash | Money available now. |
+| Cash flow / min | Actual money received minus money spent in the last 60 active seconds. Purchases and loans count; this is **not profit**. A machine purchase can make it negative even when sales are healthy. |
+
+The wire supply remains just below these figures. Y/F1 help explains the units and breaks recent cash flow into operating, investing and financing activity. Rates start with actual results already achieved; they are not extrapolated from a few startup seconds. Paused and closed time does not age the window. Recent activity and the next job plan are saved. An older save begins a fresh measured window instead of inventing its past minute.
 
 ## Controls
 
@@ -41,7 +62,7 @@ Navigation advances once per gesture: release the D-pad or center the stick befo
 
 | Menu | Features |
 | --- | --- |
-| Make & sell | Personal jobs, available clip sales, new-feature notices |
+| Make & sell | Current/next personal jobs, live activity metrics, quick sales, small customer orders, new-feature notices |
 | Production | Local recipes, batch queues, inspection, stop/start, speed, robots, PLC repetition |
 | Build | Buildings, footprints, district sites, material/cash requirements |
 | People | Hiring, assignment, rest, overtime, paid qualifications |
@@ -90,7 +111,7 @@ After electrification, in **Shop & money**, open lifetime statements or the late
 - **Treasury:** invest/redeem cash; investments pay 0.25% every five active minutes. These are compressed fictional rates, and invested cash cannot simultaneously buy materials.
 - **Owners:** distributions require retained profit and cash above the reserve. Confidence responds to finance and distributions; a complete board/shareholder model is not implemented.
 
-Markets have finite, varying demand. Customer contracts require a specified quality and delivery within five active minutes, with a limited cancellation charge. Marketing raises demand at an ongoing cost. Low-quality goods receive a discount. Compare margins, wages, maintenance and cash generation before expanding.
+Markets have finite, varying demand. Customer contracts require a specified quality and timely delivery: five active minutes for regular contracts, one minute for the nearby shop. The limited cancellation charge is shown before acceptance. Marketing raises demand at an ongoing cost. Low-quality goods receive a discount. Compare margins, wages, maintenance and cash generation before expanding.
 
 Inventory uses pooled actual material cost, not per-lot FIFO. Founder labor has no wage charge. Older prototype saves receive opening balances rather than invented historical transactions. This is a game accounting model, not real-world financial guidance.
 
@@ -104,9 +125,9 @@ Real pause, Options, accessibility, language, statistics, save, checkpoint resto
 
 ## Saves and options
 
-Options include English/French, sound, animations, opaque panels, lower graphics quality, gradual/full management menus and easy-reading/all-pixel explanations. Staggered grayscale windows have crisp black title bars, double borders and approximately 94% opaque backgrounds; text stays fully opaque. The UI now uses a 1920×1080 design surface, 40 px action text, 72 px headline values, 28 px readable explanations and TV safe margins. The world retains four-tone grayscale with finer one-pixel dithering and state-driven animation. Sharp graphics targets 1080p; the lower-quality option caps the world at 720p. This is not a claim of 4K rendering.
+Options include English/French, sound, animations, opaque panels, lower graphics quality, gradual/full management menus and easy-reading/all-pixel explanations. Staggered grayscale windows have crisp black title bars, double borders and approximately 94% opaque backgrounds; text stays fully opaque. The UI uses a 1920×1080 design surface, 40 px action text, 58 px values across four dashboard columns, 28 px readable explanations and TV safe margins. The world retains four-tone grayscale with finer one-pixel dithering and state-driven animation. Sharp graphics targets 1080p; the lower-quality option caps the world at 720p. This is not a claim of 4K rendering.
 
-Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity. Older campaigns retain their factories, money and inventory and enter the guide at the stage they have earned. Before loading an older guide revision, the application keeps the original file as a permanent `pre-guided-…` archive. Guide progress and acknowledged discoveries are saved separately from the full-menu preference.
+Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**, with optional guide/activity revision 1 fields; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity. Older campaigns retain their factories, money, inventory and partial work, entering the guide at the stage they have earned. Before returning a save with older guide/activity fields, the application preserves its exact original bytes in a permanent `pre-activity-…` archive. Previously created `pre-guided-…` archives remain. Guide progress and acknowledged discoveries are saved separately from the full-menu preference.
 
 Debug builds offer small, medium and ending-world validation scenes, plus explicit developer requests for the opening, first discovery, workshop and enlarged technology tree in English/French. They load packaged headless-run snapshots and disable campaign writes. They are labelled test scenes, not evidence of human playthroughs.
 

@@ -999,3 +999,9 @@ responsibilities, and eventually all authority, away from humanity.
 User request: “I would like that you improve gameplay. In the real game, not all menus can be seen at once, it starts simple and after a certain number of production done, let’s say about 5 minutes of gameplay, you start seeing a single new feature happen. I think that resolution is too low, and that text is hard to read, it lost the feel if the menus i wanted in the picture, easy to read, bigger text. The game needs to be simple enough that a teen could play, not just an engineer like me.”
 
 The supplied TypeSafe reference shows offset desktop windows, black title bars, strong borders and prominent pixel type. The previously requested grayscale treatment remains in force. Implement this incrementally in the existing game; preserve the deeper campaign, bilingual support, input ownership and existing saves.
+
+## Active decisions and clear metrics follow-up — 2026-10-08
+
+User request: “You also need to have always something to do, not wait after things to finish to do something, you need to be kept busy, but make smart choices to get things going. You need to have clear metrics that you can see, at first not too many, the things you need like production, stock and cash (and cashflow)”
+
+Preserve gradual feature discovery, simple language and readable grayscale floating windows. Implement useful planning and selling choices during ongoing work; avoid additional compulsory clicking, free resources or duplicated personal labor. Expose a small dashboard using actual simulation output and transactions, with clear units and scope.

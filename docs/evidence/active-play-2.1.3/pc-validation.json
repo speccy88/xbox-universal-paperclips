@@ -1,0 +1,16 @@
+{
+  "utc": "2026-10-08T12:22:01.2782317Z",
+  "version": "2.1.3.0",
+  "responding": true,
+  "process_id": 2084,
+  "fresh_render_telemetry": "pc-performance.json",
+  "prior_capture_error": "foreground window did not report a process id",
+  "capture_retried_after_final_label_fix": false,
+  "visual_and_input_acceptance": false,
+  "save_files_unchanged_since_start": {
+    "ascent-v1.backup.json": true,
+    "ascent-v1.json": true,
+    "save.backup.json": true,
+    "save.json": true
+  }
+}
