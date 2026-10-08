@@ -2,6 +2,16 @@
 
 A native Xbox UWP management game: recover scrap, make paperclips, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
 
+**Start with scrap. Make your first sale.**
+
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/active-play-2.1.4/xbox-active-work.png)
+
+**Build an industry. Keep it running. Decide how much control to give away.**
+
+![A growing industrial factory on Xbox, with an animated isometric world and French management menus](docs/evidence/active-play-2.1.2/xbox-medium-fr.png)
+
+*Actual Xbox Series X captures from development preview scenes (2.1.4 opening and 2.1.2 factory). English and French supported.*
+
 **This is a connected development campaign, not the completed 8–12-hour release.** Historical automated policies reached the ending in approximately 5h01–5h57 of simulated active time; those full runs were not repeated for 2.1.4. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.1.4 active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Your first workshop
