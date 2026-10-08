@@ -1,0 +1,26 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniversalPaperclipsXbox", "UniversalPaperclipsXbox\UniversalPaperclipsXbox.csproj", "{1B975A48-755B-4774-96AC-F9258712E4AF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Paperclips.Tests", "Paperclips.Tests\Paperclips.Tests.csproj", "{49AECE66-5BE6-4E34-8BB2-AD220DCE158A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Debug|x64.ActiveCfg = Debug|x64
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Debug|x64.Build.0 = Debug|x64
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Debug|x64.Deploy.0 = Debug|x64
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Release|x64.ActiveCfg = Release|x64
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Release|x64.Build.0 = Release|x64
+		{1B975A48-755B-4774-96AC-F9258712E4AF}.Release|x64.Deploy.0 = Release|x64
+		{49AECE66-5BE6-4E34-8BB2-AD220DCE158A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{49AECE66-5BE6-4E34-8BB2-AD220DCE158A}.Debug|x64.Build.0 = Debug|Any CPU
+		{49AECE66-5BE6-4E34-8BB2-AD220DCE158A}.Release|x64.ActiveCfg = Release|Any CPU
+		{49AECE66-5BE6-4E34-8BB2-AD220DCE158A}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
