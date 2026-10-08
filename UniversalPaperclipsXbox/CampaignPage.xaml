@@ -41,7 +41,7 @@
       <Button x:Name="NextTabButton" Grid.Column="2" Content="›" IsTabStop="False" Foreground="White" Background="#111111" FontSize="40" Width="48" Click="NextMenu"/>
      </Grid></Border>
      <TextBlock x:Name="DescriptionText" Grid.Row="1" Margin="20,12" FontFamily="Segoe UI" FontSize="28" TextWrapping="Wrap"/>
-     <ScrollViewer x:Name="MenuScroll" Grid.Row="2" MaxHeight="350" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ActionsPanel" Margin="20,0,20,16"/></ScrollViewer>
+     <ScrollViewer x:Name="MenuScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" Grid.Row="2" MaxHeight="350" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ActionsPanel" Margin="20,0,20,16"/></ScrollViewer>
     </Grid>
    </Border>
    <Border x:Name="GoalWindow" Canvas.Left="1162" Canvas.Top="42" Width="558" Background="#F0EEEEEE" BorderBrush="#111111" BorderThickness="3" Padding="3">
