@@ -12,10 +12,19 @@ namespace UniversalPaperclipsXbox.Persistence
   public bool ReadOnly;
   public async Task<CampaignState> LoadAsync(bool checkpoint=false)
   {
+   await gate.WaitAsync();try{
    foreach(string name in checkpoint?new[]{CampaignCodec.CheckpointFile}:new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile}){
     var file=await folder.TryGetItemAsync(name) as StorageFile;if(file==null)continue;
-    try{var s=CampaignCodec.Decode(await FileIO.ReadTextAsync(file));Status=name==CampaignCodec.BackupFile?"Backup recovered / Copie récupérée":"Restored / Restauré";return s;}catch(Exception ex){Status="Save retained / Sauvegarde conservée: "+ex.Message;}
+    try{
+     string json=await FileIO.ReadTextAsync(file);var s=CampaignCodec.Decode(json);
+     if(!ReadOnly&&!json.Contains("\"GuideRevision\":1")){
+      // Keep the exact pre-guide bytes permanently; the normal rotating backup is separate.
+      await file.CopyAsync(folder,"pre-guided-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);
+     }
+     Status=name==CampaignCodec.BackupFile?"Backup recovered / Copie récupérée":"Restored / Restauré";return s;
+    }catch(Exception ex){Status="Save retained / Sauvegarde conservée: "+ex.Message;}
    }return null;
+   }finally{gate.Release();}
   }
   public async Task ArchiveAsync(){await gate.WaitAsync();try{foreach(string name in new[]{CampaignCodec.SaveFile,CampaignCodec.BackupFile,CampaignCodec.CheckpointFile}){var f=await folder.TryGetItemAsync(name) as StorageFile;if(f!=null)await f.CopyAsync(folder,"archive-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);}}finally{gate.Release();}}
   public async Task<bool> SaveAsync(CampaignState state,bool checkpoint=false)

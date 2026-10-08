@@ -68,7 +68,7 @@ public:
   XMVECTOR at=XMVectorSet(x,0,z,0);XMMATRIX view=XMMatrixLookAtLH(XMVectorAdd(at,XMVectorSet(26,30,26,0)),at,XMVectorSet(0,1,0,0));
   XMFLOAT4X4 vp;XMStoreFloat4x4(&vp,view*XMMatrixOrthographicLH(zoom*float(width)/height,zoom,.1f,160));context->UpdateSubresource(camera.Get(),0,nullptr,&vp,0,0);
   D3D11_MAPPED_SUBRESOURCE mapped;Check(context->Map(instances.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped));memcpy(mapped.pData,items,count*sizeof(Instance));context->Unmap(instances.Get(),0);
-  float clear[]={.19f,.19f,.19f,1};context->ClearRenderTargetView(target.Get(),clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
+  float clear[]={2.f/3,2.f/3,2.f/3,1};context->ClearRenderTargetView(target.Get(),clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH|D3D11_CLEAR_STENCIL,1,0);
   ID3D11RenderTargetView* rt=target.Get();context->OMSetRenderTargets(1,&rt,depth.Get());D3D11_VIEWPORT viewport={0,0,float(width),float(height),0,1};context->RSSetViewports(1,&viewport);context->RSSetState(raster.Get());
   ID3D11Buffer* buffs[]={vertices.Get(),instances.Get()};UINT strides[]={sizeof(Vertex),sizeof(Instance)},offsets[]={0,0};context->IASetVertexBuffers(0,2,buffs,strides,offsets);context->IASetInputLayout(layout.Get());context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   context->VSSetShader(vs.Get(),nullptr,0);ID3D11Buffer* cb=camera.Get();context->VSSetConstantBuffers(0,1,&cb);context->PSSetShader(ps.Get(),nullptr,0);context->DrawInstanced(36,count,0,0);Check(swap->Present(1,0));

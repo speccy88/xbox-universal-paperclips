@@ -3,6 +3,7 @@ Includes only tracked source, a baseline patch, explicitly selected Debug runtim
 files, and an optional Xbox workflow snapshot. Never crawls private app data.
 """
 import argparse, hashlib, io, json, subprocess, zipfile
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -36,6 +37,8 @@ add('reproduce/from-baseline.patch', git('diff', '--binary', '--full-index', bas
 add('reproduce/commits.txt', git('log', '--reverse', '--format=%H %s', baseline+'..'+head))
 package = Path(args.package).resolve()
 if package.suffix.lower() != '.msix': raise ValueError('Expected a built MSIX')
+with zipfile.ZipFile(package) as built:
+    package_version = ET.fromstring(built.read('AppxManifest.xml')).find('{http://schemas.microsoft.com/appx/manifest/foundation/windows10}Identity').attrib['Version']
 add('package/' + package.name, package.read_bytes())
 dependencies = sorted(Path(args.dependencies).resolve().glob('*.appx'))
 if not dependencies: raise ValueError('Expected explicit x64 dependency APPX files')
@@ -49,7 +52,7 @@ manifest = {
     'format': 'industrial-ascent-handoff-v1',
     'created_utc': datetime.now(timezone.utc).isoformat(),
     'starting_commit': baseline, 'ending_commit': head, 'branch': branch,
-    'package_version': '2.0.6.0', 'configuration': 'Debug x64 UWP',
+    'package_version': package_version, 'configuration': 'Debug x64 UWP',
     'acceptance': 'Playable development checkpoint; full requested campaign acceptance incomplete',
     'checksums_scope': 'Every ZIP file except this manifest; SHA-256 of uncompressed bytes',
     'files': {name: {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for name, data in sorted(entries.items())}

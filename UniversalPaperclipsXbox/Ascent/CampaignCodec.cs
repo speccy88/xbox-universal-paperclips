@@ -11,12 +11,17 @@ namespace UniversalPaperclipsXbox.Ascent
   public const string SaveFile="ascent-v1.json",BackupFile="ascent-v1.backup.json",CheckpointFile="ascent-pre-takeover.json";
   public static string Encode(CampaignState s){Validate(s);using(var m=new MemoryStream()){new DataContractJsonSerializer(typeof(CampaignState)).WriteObject(m,s);return Encoding.UTF8.GetString(m.ToArray());}}
   public static CampaignState Decode(string json){using(var m=new MemoryStream(Encoding.UTF8.GetBytes(json))){var s=(CampaignState)new DataContractJsonSerializer(typeof(CampaignState)).ReadObject(m);Upgrade(s);if(s?.Assets!=null)foreach(var a in s.Assets)if(a.Pending!=""&&a.PendingOutputs==null&&Content.Recipe.ContainsKey(a.Pending))a.PendingOutputs=new System.Collections.Generic.Dictionary<string,decimal>(Content.Recipe[a.Pending].Output);Validate(s);return s;}}
-  static void Upgrade(CampaignState s){if(s?.Format!="industrial-ascent"||s.Version!=1)return;s.Version=2;foreach(var a in s.Assets??new System.Collections.Generic.List<Asset>())if(a.Pending!=""&&a.PendingOutputs==null&&Content.Recipe.ContainsKey(a.Pending))a.PendingOutputs=new System.Collections.Generic.Dictionary<string,decimal>(Content.Recipe[a.Pending].Output);if(string.IsNullOrEmpty(s.RunId))s.RunId="prototype-"+s.Random+"-"+s.Ticks;}
+  static void Upgrade(CampaignState s){
+   if(s?.Format!="industrial-ascent")return;
+   if(s.Version==1){s.Version=2;foreach(var a in s.Assets??new System.Collections.Generic.List<Asset>())if(a.Pending!=""&&a.PendingOutputs==null&&Content.Recipe.ContainsKey(a.Pending))a.PendingOutputs=new System.Collections.Generic.Dictionary<string,decimal>(Content.Recipe[a.Pending].Output);if(string.IsNullOrEmpty(s.RunId))s.RunId="prototype-"+s.Random+"-"+s.Ticks;}
+   if(s.Version==2&&s.GuideRevision==0){s.GuideRevision=1;s.Guided=true;s.GuideStage=CampaignGuide.ExistingStage(s);s.GuideSeen=s.GuideStage;}
+  }
   static void Need(bool ok){if(!ok)throw new SerializationException("Invalid or unsupported Industrial Ascent save. Original retained.");}
   public static void Validate(CampaignState s)
   {
    Need(s!=null&&s.Format=="industrial-ascent"&&s.Version==2&&!string.IsNullOrEmpty(s.RunId)&&s.Tech>=0&&s.Tech<=8&&s.Phase>=0&&s.Phase<=6&&s.Ticks>=0&&s.Random!=0);
    Need(s.Cash>=0&&s.Income>=0&&s.Expense>=0&&s.Cash==s.Income-s.Expense);
+   Need(s.GuideRevision==1&&s.GuideStage>=0&&s.GuideStage<=9&&s.GuideSeen>=0&&s.GuideSeen<=s.GuideStage);
    Need(s.Assets!=null&&s.Assets.Count>0&&s.Assets.Count<=60&&s.Assets[0].Id==0&&s.Assets[0].Kind=="plot"&&s.Assets.Select(a=>a.Id).Distinct().Count()==s.Assets.Count);
    Need(s.Workers!=null&&s.Shipments!=null&&s.Maintenance!=null&&s.Journal!=null&&s.Produced!=null&&s.MarketSold!=null&&s.ChapterTicks!=null&&s.Technologies!=null&&s.InstalledTechnologies!=null&&s.Technologies.All(TechnologyTree.ById.ContainsKey)&&s.InstalledTechnologies.All(s.Technologies.Contains));
    Need((s.Research==""||TechnologyTree.ById.ContainsKey(s.Research))&&s.ResearchWork>=0&&!double.IsInfinity(s.ResearchWork)&&!double.IsNaN(s.ResearchWork));

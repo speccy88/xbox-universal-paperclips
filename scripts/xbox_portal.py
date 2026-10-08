@@ -40,7 +40,7 @@ class Portal:
         query={'knownfolderid':'LocalAppData','packagefullname':package['PackageFullName'],'path':'\\LocalState','filename':name}
         return self.request('/api/filesystem/apps/file?'+urllib.parse.urlencode(query))[1]
     def request_scene(self, package, scene):
-        if scene not in ['small','medium','endgame']:raise ValueError('Unknown validation scene')
+        if scene not in ['small','medium','endgame','opening','opening-fr','workbench','workbench-fr','medium-fr','workshop','workshop-fr','technology','technology-fr']:raise ValueError('Unknown validation scene')
         boundary='ascent-'+uuid.uuid4().hex
         name='ascent-validation-request.txt'
         data=(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{name}"\r\nContent-Type: text/plain\r\n\r\n{scene}\r\n--{boundary}--\r\n').encode()

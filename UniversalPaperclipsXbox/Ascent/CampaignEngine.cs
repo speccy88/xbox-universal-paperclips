@@ -223,6 +223,7 @@ namespace UniversalPaperclipsXbox.Ascent
    AdvanceCustomers();FinishPower();
    if(State.Ticks%8==0&&State.AutomaticShipping)AutoShip();
    if(State.Ticks%40==0)Narrative();
+   CampaignGuide.Update(State);
   }
   uint NextRandom(){uint x=State.Random;x^=x<<13;x^=x>>17;x^=x<<5;State.Random=x;return x%10000;}
   void AutoShip()

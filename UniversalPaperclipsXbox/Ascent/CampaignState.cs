@@ -15,6 +15,9 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public List<string> AcceptedOffers=new List<string>();
   [DataMember] public int Version=2,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
   [DataMember] public long Ticks;
+  [DataMember] public bool Guided;
+  [DataMember] public int GuideRevision;
+  [DataMember] public int GuideStage,GuideSeen;
   [DataMember] public uint Random=123456789;
   [DataMember] public decimal Cash,Income,Expense,ExternalMass,SoldMass,UsedMass,EnergyKWh;
   [DataMember] public bool CheckpointReady;
@@ -33,7 +36,7 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public List<string> Journal=new List<string>();
   [DataMember] public List<long> ChapterTicks=new List<long>();
   [DataMember] public long PhaseStart;
-  public static CampaignState New(uint seed=123456789){var s=new CampaignState{Random=seed==0?1:seed};s.Assets.Add(new Asset{Id=0,Kind="plot",Site=0,Recipe="recover",Queue=1,Road=true,Power=true});return s;}
+  public static CampaignState New(uint seed=123456789){var s=new CampaignState{Random=seed==0?1:seed,Guided=true,GuideRevision=1};s.Assets.Add(new Asset{Id=0,Kind="plot",Site=0,Recipe="recover",Queue=1,Road=true,Power=true});return s;}
  }
  [DataContract] public sealed class Asset
  {

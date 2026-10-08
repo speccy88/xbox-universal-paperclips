@@ -16,6 +16,7 @@ partial class Program
  static void Main(string[] args)
  {
   if(args.Contains("--campaign")){CampaignHarness(args.Length>1?args[1]:"artifacts/campaign-harness");return;}
+  if(args.Contains("--onboarding")){GuidedWorkshop(args.Length>1?args[1]:"artifacts/onboarding");return;}
   Test("Empty renewable start, no established factory",()=>{var e=new CampaignEngine(CampaignState.New());Check(e.State.Cash==0&&e.State.Workers.Count==0&&e.State.Assets.Count==1);Run(e,8);Check(e.Depot.Stock["wire"]==.5m);Conservation(e);});
   Test("Recipe mass cannot create material except extraction",()=>{foreach(var r in Content.Recipes.Where(r=>r.Input.Count>0))Check(Content.Mass(r.Output)<=Content.Mass(r.Input));});
   Test("Manual batches conserve cash and materials",()=>{var e=new CampaignEngine(CampaignState.New());Run(e,8);Check(Cmd(e,CommandKind.Work,key:"handclips",amount:5));Run(e,50);Check(Cmd(e,CommandKind.Sell,key:"clips",amount:250));Check(e.State.Cash==15);Conservation(e);});
@@ -33,7 +34,7 @@ partial class Program
   Test("Demolition cannot discard reserved resources",()=>{var e=Fixture();var a=Asset(e,"bench");Stock(e,a,"wire",1);Check(!Cmd(e,CommandKind.Demolish,a.Id));});
   Test("Market quota prevents unlimited premium sales",()=>{var e=Fixture();Stock(e,e.Depot,"clips",4000);Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:4000));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:3000));Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:1));Conservation(e);});
   foreach(uint seed in new uint[]{11,29,103})Test("Bootstrap policy seed "+seed,()=>Bootstrap(seed));
-  AccountingTests();SystemsTests();
+  AccountingTests();SystemsTests();GuidanceTests();
   Console.WriteLine(passed+" passed; "+failed+" failed");Environment.ExitCode=failed==0?0:1;
  }
  static void Bootstrap(uint seed)

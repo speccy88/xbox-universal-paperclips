@@ -11,7 +11,7 @@ Output VS(Input v) {
 }
 float4 PS(Output p) : SV_TARGET {
  static const float bayer[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
- uint2 pixel=(uint2)p.position.xy/2;float threshold=(bayer[(pixel.y%4)*4+pixel.x%4]+.5)/16;
+ uint2 pixel=(uint2)p.position.xy;float threshold=(bayer[(pixel.y%4)*4+pixel.x%4]+.5)/16;
  float gray=floor(saturate(p.color.r)*3+threshold)/3;
  return float4(gray,gray,gray,1);
 }

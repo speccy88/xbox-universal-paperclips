@@ -48,6 +48,7 @@
     <Content Include="Assets\Tech\*.svg" />
     <Compile Include="CampaignPage.Technology.cs" />
     <Compile Include="CampaignPage.Validation.cs" />
+    <Compile Include="CampaignPage.Presentation.cs" />
     <Content Include="Assets\Validation\*.json" />
     <Compile Include="CampaignPage.xaml.cs"><DependentUpon>CampaignPage.xaml</DependentUpon></Compile>
     <Page Include="CampaignPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
