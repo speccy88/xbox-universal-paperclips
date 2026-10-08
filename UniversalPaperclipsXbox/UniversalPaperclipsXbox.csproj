@@ -44,6 +44,11 @@
     <Compile Include="MainPage.Presentation.cs" />
     <Compile Include="Game\*.cs" /><Compile Include="Input\*.cs" /><Compile Include="Persistence\*.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Ascent\*.cs" /><Compile Include="Rendering\*.cs" />
+    <Compile Include="CampaignPage.xaml.cs"><DependentUpon>CampaignPage.xaml</DependentUpon></Compile>
+    <Page Include="CampaignPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
+    <Content Include="..\Ascent.Renderer\bin\x64\$(Configuration)\Ascent.Renderer.dll"><Link>Ascent.Renderer.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <ProjectReference Include="..\Ascent.Renderer\Ascent.Renderer.vcxproj"><Project>{B6298950-2353-4642-A950-7CEE0906E001}</Project><Name>Ascent.Renderer</Name><ReferenceOutputAssembly>false</ReferenceOutputAssembly></ProjectReference>
     <AppxManifest Include="Package.appxmanifest"><SubType>Designer</SubType></AppxManifest>
     <Content Include="Properties\Default.rd.xml" /><Content Include="Assets\*.png" /><Content Include="Assets\*.wav" /><Content Include="Assets\*.ttf" /><Content Include="Assets\*OFL.txt" />
     <ApplicationDefinition Include="App.xaml"><Generator>MSBuild:Compile</Generator></ApplicationDefinition>
