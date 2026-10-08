@@ -9,11 +9,18 @@ partial class Program
  static void CampaignHarness(string folder)
  {
   Directory.CreateDirectory(folder);var report=new List<string>{"seed,policy,active_seconds,era,phase,assets,cash,accepted_commands,cash_crisis_seconds,chapter_seconds,stopped_reasons"};
+  var losses=new List<string>{"seed,policy,status,configured_asset_seconds"};
   foreach(var spec in new[]{(11u,"import"),(29u,"integrated"),(103u,"conservative")}){
    var policy=new FactoryPolicy(spec.Item1,spec.Item2);var watch=Stopwatch.StartNew();int crisis=0;bool small=false,medium=false;
+   var durations=new Dictionary<string,decimal>();
    for(int i=0;i<12*3600*4;i++){
     if(i%4==0){policy.Decide();if(policy.E.State.Cash<1)crisis++;}
     policy.E.Tick();
+    // Sum time for constructed assets with configured recipes, not service buildings
+    // or founder activity. Multiple lines can lose time simultaneously. These are
+    // asset-seconds and must never be presented as player waiting time or OEE.
+    foreach(var a in policy.E.State.Assets.Where(a=>a.Id!=0&&a.Construction==0&&a.Recipe!=""))
+     CampaignEngine.Add(durations,a.Status,.25m);
     if(spec.Item2=="integrated"&&!small&&policy.E.State.Tech==1){File.WriteAllText(Path.Combine(folder,"scene-small.json"),CampaignCodec.Encode(policy.E.State));small=true;}
     if(spec.Item2=="integrated"&&!medium&&policy.E.State.Tech==5){File.WriteAllText(Path.Combine(folder,"scene-medium.json"),CampaignCodec.Encode(policy.E.State));medium=true;}
     if(i%2400==0)Conservation(policy.E);
@@ -23,11 +30,14 @@ partial class Program
    var s=policy.E.State;Conservation(policy.E);File.WriteAllText(Path.Combine(folder,spec.Item2+"-campaign.json"),CampaignCodec.Encode(s));
    string times=string.Join("/",s.ChapterTicks.Select(t=>(t/4).ToString()));string stopped=string.Join("/",s.Assets.GroupBy(a=>a.Status).Select(g=>g.Key+":"+g.Count()));
    report.Add(string.Join(",",spec.Item1,spec.Item2,s.Ticks/4,s.Tech,s.Phase,s.Assets.Count,s.Cash,policy.Actions,crisis,times,stopped));
+   foreach(var duration in durations.OrderBy(x=>x.Key))losses.Add(spec.Item1+","+spec.Item2+","+duration.Key+","+duration.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
    Console.WriteLine("CAMPAIGN seed="+spec.Item1+" policy="+spec.Item2+" time="+TimeSpan.FromSeconds(s.Ticks/4)+" era="+s.Tech+" phase="+s.Phase+" cash="+s.Cash+" chapters="+times+" wall="+watch.Elapsed);
    Console.WriteLine("  "+stopped+"; next="+policy.E.ResearchNeeds(false));
-   if(s.Phase==6){decimal clips=CampaignEngine.Get(s.Produced,"clips");for(int n=0;n<3600*4;n++)policy.E.Tick();Conservation(policy.E);Console.WriteLine("  one hour after ending: clips="+(CampaignEngine.Get(s.Produced,"clips")-clips)+" cash="+s.Cash+" live robotic repair="+policy.E.AutonomousReady);}
+   Check(s.Phase==6); // Reaching the twelve-hour limit is a failed/deadlocked policy.
+   if(s.Phase==6){decimal clips=CampaignEngine.Get(s.Produced,"clips");for(int n=0;n<3600*4;n++)policy.E.Tick();Conservation(policy.E);Check(s.Workers.All(w=>w.Retired));Check(CampaignEngine.Get(s.Produced,"clips")>clips);Check(policy.E.AutonomousReady);Console.WriteLine("  one hour after ending: clips="+(CampaignEngine.Get(s.Produced,"clips")-clips)+" cash="+s.Cash+" live robotic repair="+policy.E.AutonomousReady);}
   }
   File.WriteAllLines(Path.Combine(folder,"campaign-runs.csv"),report);
+  File.WriteAllLines(Path.Combine(folder,"campaign-losses.csv"),losses);
  }
  sealed class FactoryPolicy
  {

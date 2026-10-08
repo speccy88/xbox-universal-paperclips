@@ -3,7 +3,7 @@ No game save is loaded, created or replaced. Output distinguishes wall time
 from simulation time; it is a device lifecycle test, not physical input QA.
 """
 import argparse, json, time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from xbox_portal import Portal
 
@@ -22,6 +22,9 @@ before_process = process()
 before = json.loads(p.file(app, 'ascent-performance.json'))
 if before['scene'] not in ('small', 'medium', 'endgame'):
     raise RuntimeError('Start a read-only validation scene first')
+sample_age = (datetime.now(timezone.utc) - datetime.fromisoformat(before['utc'].replace('Z', '+00:00'))).total_seconds()
+if not before_process['IsRunning'] or sample_age > 20:
+    raise RuntimeError('Scene telemetry is stale or game is not running; prepare a fresh validation scene')
 start = time.monotonic()
 suspend_status, _ = p.app('suspend', app)
 time.sleep(18)
@@ -40,6 +43,7 @@ result = {
     'suspend_http_status': suspend_status, 'resume_http_status': resume_status,
     'resume_method': 'application activation (Xbox Launch/Resume)',
     'same_process_after_resume': before_process['ProcessId'] == after_process['ProcessId'],
+    'baseline_sample_age_seconds': round(sample_age, 3),
     'requested_suspension_seconds': round(resume_wall - start, 3),
     'telemetry_unchanged_during_suspension': suspended == before,
     'sample_wall_seconds': round(wall_seconds, 3),
