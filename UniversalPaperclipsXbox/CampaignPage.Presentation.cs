@@ -23,6 +23,7 @@ namespace UniversalPaperclipsXbox
    GoalCaption.Text=T("NEXT STEP","PROCHAINE ÉTAPE");
    GoalTitle.Text=title?T("One clip. Then another.","Un trombone. Puis un autre."):SimpleMenus?CampaignGuide.Goal(engine,french):T("Your next invention","Votre prochaine invention");
    GoalBody.Text=title?T("Start with a little wire. Discover one new idea at a time. Your original factory is still here.","Commencez avec un peu de fil. Découvrez une idée à la fois. Votre usine d'origine est toujours là."):SimpleMenus&&s.GuideStage==0?OpeningAdvice():SimpleMenus?CampaignGuide.Help(engine,french):T("Next invention shows what to work toward. Y explains a choice. Menu pauses the game.","Prochaine invention indique votre objectif. Y explique un choix. Menu met le jeu en pause.");
+   if(!title&&s?.Phase>=6)GoalBody.Text=T("Industry continues without your decisions. Menu opens your journey, the preserved checkpoint, Options and exit.","L'industrie poursuit son travail sans vos décisions. Menu ouvre le parcours, le point préservé, les options et la sortie.");
    if(SimpleMenus&&s.GuideSeen<s.GuideStage)GoalCaption.Text=T("A NEW POSSIBILITY","UNE NOUVELLE POSSIBILITÉ");
    bool progress=!title&&SimpleMenus&&s.GuideStage==0;GoalProgress.Visibility=progress?Visibility.Visible:Visibility.Collapsed;
    if(progress){decimal made=CampaignEngine.Get(s.Produced,"clips");GoalProgressText.Text=Count(Math.Min(CampaignGuide.FirstClips,made))+" / "+Count(CampaignGuide.FirstClips)+T(" made"," fabriqués");GoalProgressFill.Width=500*(double)Math.Min(1,made/CampaignGuide.FirstClips);}
@@ -74,6 +75,7 @@ namespace UniversalPaperclipsXbox
   }
   string WorkStatus()
   {
+   if(engine.State.Phase>=6)return T("Factory controls are now observer displays. Y explains a control; Menu always opens real pause and Options.","Les commandes de l'usine sont devenues des affichages. Y les explique; Menu ouvre toujours la vraie pause et les options.");
    var a=engine.Depot;
    if(a.Status=="building")return T("You are building. Plan your next job or sell finished stock while construction continues.","Vous construisez. Prévoyez la suite ou vendez du stock pendant le chantier.");
    if(a.Status=="input")return T("You need more wire. Choose Collect wire, then make another order.","Il faut plus de fil. Choisissez Récupérer du fil, puis relancez la fabrication.");
