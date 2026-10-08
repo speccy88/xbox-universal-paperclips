@@ -12,11 +12,12 @@ namespace UniversalPaperclipsXbox.Ascent
  }
  public sealed class OfferDef
  {
-  public string Id,En,Fr,Product;public int Era;public decimal Quantity,Premium,Quality;
+  public string Id,En,Fr,Product;public int Era,Seconds=300,CooldownSeconds;public decimal Quantity,Premium,Quality;
  }
  public static class CommerceCatalog
  {
   public static readonly OfferDef[] Offers={
+   new OfferDef{Id="localshop",En="Nearby shop",Fr="Boutique du quartier",Product="clips",Era=0,Quantity=100,Premium=1.08m,Quality=80,Seconds=60,CooldownSeconds=60},
    new OfferDef{Id="stationery",En="Stationery distributor",Fr="Distributeur de papeterie",Product="clips",Era=0,Quantity=500,Premium=1.15m,Quality=80},
    new OfferDef{Id="builder",En="Construction customer",Fr="Client du bâtiment",Product="nails",Era=1,Quantity=500,Premium=1.2m,Quality=85},
    new OfferDef{Id="precision",En="Precision fastener order",Fr="Commande de vis de précision",Product="screws",Era=3,Quantity=400,Premium=1.4m,Quality=94},
@@ -55,14 +56,17 @@ namespace UniversalPaperclipsXbox.Ascent
    double quality=90+TechnologyOperations.Quality(State)-Math.Max(0,a.Speed-1)*(Installed("controltheory")?8:18)-Math.Max(0,75-a.Condition)*.2;
    if(a.InspectQuality)quality+=5;return (decimal)Math.Max(30,Math.Min(99,quality));
   }
+  public bool OfferAvailable(OfferDef offer)=>offer.Era<=State.Tech&&!State.CustomerOrders.Any(x=>x.Id==offer.Id)&&(offer.CooldownSeconds>0?(!State.OfferNext.ContainsKey(offer.Id)||State.Ticks>=State.OfferNext[offer.Id]):!State.AcceptedOffers.Contains(offer.Id));
   Result CommerceCommand(Command c,Asset a)
   {
    switch(c.Kind){
     case CommandKind.InspectQuality:if(a==null)return Result.No("Select a production asset","Choisissez un équipement");a.InspectQuality=!a.InspectQuality;return Result.Yes("Inspection +5 quality, 15% slower processing","Inspection : qualité +5, fabrication ralentie de 15 %");
     case CommandKind.AcceptOrder:
      var offer=CommerceCatalog.Offers.FirstOrDefault(o=>o.Id==c.Key&&o.Era<=State.Tech);
-     if(offer==null||State.CustomerOrders.Count>=3||State.CustomerOrders.Any(o=>o.Id==c.Key)||State.AcceptedOffers.Contains(c.Key))return Result.No("Offer unavailable or three customer orders already active","Offre indisponible ou trois commandes déjà actives");
-     State.AcceptedOffers.Add(c.Key);State.CustomerOrders.Add(new CustomerOrder{Id=offer.Id,Product=offer.Product,Quantity=offer.Quantity,Premium=offer.Premium,MinimumQuality=offer.Quality,Deadline=State.Ticks+1200});return Result.Yes("Order accepted. Deliver within five active minutes, or pay a 5% cancellation charge.","Commande acceptée. Livraison sous cinq minutes actives, sinon frais d'annulation de 5 %.");
+     if(offer==null||State.CustomerOrders.Count>=3||!OfferAvailable(offer))return Result.No("Offer unavailable or three customer orders already active","Offre indisponible ou trois commandes déjà actives");
+     if(State.Tech<2&&State.CustomerOrders.Any(x=>x.Product=="clips")&&offer.Product=="clips")return Result.No("Finish your current paperclip customer order first","Terminez d'abord la commande de trombones en cours");
+     if(offer.CooldownSeconds>0)State.OfferNext[offer.Id]=State.Ticks+offer.CooldownSeconds*4;else State.AcceptedOffers.Add(c.Key);
+     State.CustomerOrders.Add(new CustomerOrder{Id=offer.Id,Product=offer.Product,Quantity=offer.Quantity,Premium=offer.Premium,MinimumQuality=offer.Quality,Deadline=State.Ticks+offer.Seconds*4});return Result.Yes("Customer booked. Deliver within "+offer.Seconds+" active seconds; missing it costs 5% of the order price.","Client réservé. Livrez sous "+offer.Seconds+" secondes actives; un retard coûte 5 % du prix.");
     case CommandKind.FulfillOrder:
      var order=State.CustomerOrders.FirstOrDefault(o=>o.Id==c.Key);
      if(order==null||a==null||!a.Road||a.Isolated||Get(a.Stock,order.Product)<order.Quantity||Quality(a,order.Product)<order.MinimumQuality)return Result.No("Local stock, route or required quality missing","Stock local, route ou qualité requise insuffisants");

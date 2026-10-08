@@ -28,6 +28,10 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public double OwnerConfidence=60;
   [DataMember] public bool Committed,AutomaticShipping=true,Overtime,StrategicPause;
   [DataMember] public string Personal="recover";
+  [DataMember] public int ActivityRevision=1,PlannedBatches;
+  [DataMember] public string PlannedPersonal="";
+  [DataMember] public List<ActivitySample> Activity=new List<ActivitySample>();
+  [DataMember] public Dictionary<string,long> OfferNext=new Dictionary<string,long>();
   [DataMember] public List<Asset> Assets=new List<Asset>();
   [DataMember] public List<Worker> Workers=new List<Worker>();
   [DataMember] public List<Shipment> Shipments=new List<Shipment>();

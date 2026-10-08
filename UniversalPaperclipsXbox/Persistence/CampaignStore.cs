@@ -17,9 +17,9 @@ namespace UniversalPaperclipsXbox.Persistence
     var file=await folder.TryGetItemAsync(name) as StorageFile;if(file==null)continue;
     try{
      string json=await FileIO.ReadTextAsync(file);var s=CampaignCodec.Decode(json);
-     if(!ReadOnly&&!json.Contains("\"GuideRevision\":1")){
-      // Keep the exact pre-guide bytes permanently; the normal rotating backup is separate.
-      await file.CopyAsync(folder,"pre-guided-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);
+     if(!ReadOnly&&(!json.Contains("\"GuideRevision\":1")||!json.Contains("\"ActivityRevision\":1"))){
+      // Keep exact pre-upgrade bytes permanently, separately from the rotating backup.
+      await file.CopyAsync(folder,"pre-activity-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);
      }
      Status=name==CampaignCodec.BackupFile?"Backup recovered / Copie récupérée":"Restored / Restauré";return s;
     }catch(Exception ex){Status="Save retained / Sauvegarde conservée: "+ex.Message;}

@@ -7,7 +7,7 @@ partial class Program
 {
  static void GuidanceTests()
  {
-  Test("New campaign presents three actions and one menu",()=>{var e=new CampaignEngine(CampaignState.New());Check(CampaignGuide.Tabs(e.State).SequenceEqual(new[]{0}));var rows=CampaignMenus.Rows(e,0,0);Check(rows.Count==3&&rows.Count(r=>r.Command?.Kind==CommandKind.Work)==2&&rows.Any(r=>r.Action=="sellclips"));Check(CampaignMenus.Rows(e,7,0).Count==0);});
+  Test("New campaign presents three actions and one menu",()=>{var e=new CampaignEngine(CampaignState.New());Check(CampaignGuide.Tabs(e.State).SequenceEqual(new[]{0}));var rows=CampaignMenus.Rows(e,0,0);Check(rows.Count==3&&rows.Count(r=>r.Command?.Kind==CommandKind.Work)==2&&rows.Any(r=>r.Action=="customers"));Check(CampaignMenus.Rows(e,7,0).Count==0);});
   Test("Waiting and sales alone cannot unlock a feature",()=>{var e=new CampaignEngine(CampaignState.New());e.State.Orders=50;Run(e,1800);Check(e.State.GuideStage==0&&CampaignGuide.Tabs(e.State).Length==1);e.State.Produced["clips"]=1249;CampaignGuide.Update(e.State);Check(e.State.GuideStage==0);e.State.Produced["clips"]=1250;CampaignGuide.Update(e.State);Check(e.State.GuideStage==1&&CampaignGuide.Tabs(e.State).SequenceEqual(new[]{0,2}));});
   Test("Discover one earned feature before the next, including after load",()=>{var e=new CampaignEngine(CampaignState.New());e.State.Orders=1;e.State.Produced["clips"]=1250;var bench=Asset(e,"bench");Staff(e,bench,"laborer");CampaignGuide.Update(e.State);Check(e.State.GuideStage==1);CampaignGuide.Update(e.State);Check(e.State.GuideStage==1);var saved=CampaignCodec.Decode(CampaignCodec.Encode(e.State));CampaignGuide.Visit(saved,0);CampaignGuide.Update(saved);Check(saved.GuideStage==1);CampaignGuide.Visit(saved,2);CampaignGuide.Update(saved);Check(saved.GuideStage==2&&saved.GuideSeen==1);CampaignGuide.Update(saved);Check(saved.GuideStage==2);});
   Test("Existing saves adopt earned menus without changing the factory",()=>{
@@ -37,7 +37,7 @@ partial class Program
     CampaignGuide.Visit(s,CampaignGuide.NewTab(s));
    }
    decimal sale=CampaignMenus.ClipsToSell(e);
-   if(sale>=250){Check(CampaignMenus.Rows(e,0,0).Any(r=>r.Action=="sellclips"));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:sale));actions++;}
+   if(sale>=250){Check(CampaignMenus.Rows(e,0,0).Any(r=>r.Action=="customers"));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:sale));actions++;}
    if(bench==null&&s.GuideStage>=1&&s.Cash>=12&&CampaignEngine.Get(e.Depot.Stock,"scrap")>=6){Check(CampaignMenus.Rows(e,2,0).Any(r=>r.Action=="build:bench"));Check(Cmd(e,CommandKind.Build,key:"bench",other:1));actions++;}
    if(bench!=null&&s.Workers.Count==0&&offered(3,bench.Id,CommandKind.Hire,"laborer")&&s.Cash>=12){Check(Cmd(e,CommandKind.Hire,key:"laborer"));actions++;}
    var helper=s.Workers.FirstOrDefault(w=>w.Arrival==0);

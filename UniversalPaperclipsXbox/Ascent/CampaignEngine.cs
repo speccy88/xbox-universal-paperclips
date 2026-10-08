@@ -19,8 +19,8 @@ namespace UniversalPaperclipsXbox.Ascent
   public decimal Free(Asset a)=>Content.Building[a.Kind].Capacity-Content.Mass(a.Stock)-Reserved(a);
   public Asset Find(int id)=>State.Assets.FirstOrDefault(a=>a.Id==id);
   public bool Staffed(Asset a,string role)=>a.Robotic || State.Workers.Any(w=>!w.Retired&&w.Assignment==a.Id&&w.Role==role&&w.Arrival<=0&&w.Fatigue<95&&!State.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working"));
-  bool Pay(decimal cash,string account="administration",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);if(cash<0||State.Cash<cash)return false;State.Books.Post(account,"cash",cash,activity);State.Cash-=cash;State.Expense+=cash;return true;}
-  void Earn(decimal cash,string account="sales",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);State.Books.Post("cash",account,cash,activity);State.Cash+=cash;State.Income+=cash;}
+  bool Pay(decimal cash,string account="administration",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);if(cash<0||State.Cash<cash)return false;State.Books.Post(account,"cash",cash,activity);State.Cash-=cash;State.Expense+=cash;RecordCash(0,cash,activity);return true;}
+  void Earn(decimal cash,string account="sales",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);State.Books.Post("cash",account,cash,activity);State.Cash+=cash;State.Income+=cash;RecordCash(cash,0,activity);}
   bool Take(Asset a,Dictionary<string,decimal> amounts){if(amounts.Any(x=>Get(a.Stock,x.Key)<x.Value))return false;foreach(var x in amounts)RemoveStock(a,x.Key,x.Value);return true;}
   void Log(string message){State.Journal.Add((State.Ticks/4)+"s · "+message);if(State.Journal.Count>80)State.Journal.RemoveAt(0);}
   public string ResearchNeeds(bool fr)
@@ -70,9 +70,7 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.OwnerDraw:
      if(State.Books.Profit-State.Dividends<25||State.Cash-State.MaintenanceReserve<25||!Pay(25,"drawings","financing"))return Result.No("Need retained profit and cash above the reserve","Bénéfice conservé et trésorerie au-delà de la réserve requis");State.Dividends+=25;State.OwnerConfidence=Math.Min(100,State.OwnerConfidence+10);return Result.Yes();
     case CommandKind.Work:
-     if(!new[]{"recover","handclips","contract"}.Contains(c.Key))return Result.No("Unknown personal task","Tâche inconnue");
-     if(Depot.Pending!="")return Result.No("Finish the current batch first","Terminez le lot en cours");
-     State.Personal=c.Key;Depot.Recipe=c.Key=="contract"?"":c.Key;Depot.Queue=Math.Min(20,Math.Max(1,(int)c.Amount));return Result.Yes();
+     return PlanPersonal(c);
     case CommandKind.Build:
      if(!Content.Building.TryGetValue(c.Key,out var b)||c.Key=="plot"||State.Tech<b.Tech)return Result.No("Capability not commissioned","Capacité non acquise");
      if(EnergyCatalog.Requirement(b.Id)!=""&&!Installed(EnergyCatalog.Requirement(b.Id)))return Result.No("Commission the required energy technology first","Mettez d’abord en service la technologie énergétique requise");
@@ -154,7 +152,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public static double Distance(int from,int to)=>Math.Abs(from%10-to%10)*4+Math.Abs(from/10-to/10)*6;
   public void Tick()
   {
-   if(Paused||State.StrategicPause)return;State.Ticks++;
+   if(Paused||State.StrategicPause)return;State.Ticks++;State.Activity.RemoveAll(x=>x.Tick<=State.Ticks-240);
    if(State.Ticks%1200==0){State.MarketSold.Clear();State.AcceptedOffers.Clear();if(Installed("marketing"))Pay(Math.Min(4,State.Cash),"administration");CloseAccounts();}
    foreach(var w in State.Workers){
     if(w.Retired)continue;
@@ -197,7 +195,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if((State.Tech>=4||Installed("relay"))&&a.Condition<15){a.Status="interlock";continue;}
     if(State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status=="working")){a.Status="maintenance";a.DownSeconds+=Step;continue;}
     if(a.Id==0&&build!=null){a.Status="building";continue;}
-    if(a.Id==0&&State.Personal=="contract"){a.Progress+=Step;a.Status="running";if(a.Progress>=20){a.Progress=0;Earn(2,"serviceincome");}continue;}
+    if(a.Id==0&&State.Personal=="contract"){a.Progress+=Step;a.Status="running";if(a.Progress>=20){a.Progress=0;Earn(2,"serviceincome");StartPlannedPersonal();}continue;}
     if(a.Queue<=0&&a.Pending==""&&a.RepeatOrders&&Installed("plc")&&Content.Recipe.ContainsKey(a.Recipe))a.Queue=1;
     if(a.Queue<=0&&a.Pending==""){a.Status="idle";continue;}
     if(!Content.Recipe.TryGetValue(a.Pending!=""?a.Pending:a.Recipe,out var r)){a.Status="idle";continue;}
@@ -218,7 +216,7 @@ namespace UniversalPaperclipsXbox.Ascent
     a.Progress+=Step*a.Speed*gain*(a.InspectQuality?.85:1);a.RunSeconds+=Step;a.Status="running";
     if(a.Id!=0){a.Condition=Math.Max(0,a.Condition-Step*.006*a.Speed*a.Speed*TechnologyOperations.WearFactor(State)/(1+a.Upgrade*.2));
      if(State.Ticks%240==0&&a.Condition<75&&NextRandom()<(uint)((100-a.Condition)*2)){a.Fault=a.Kind=="controls"?"sensor":r.KW>0&&a.Failures%2==1?"electrical":"bearing";a.Failures++;Log("Fault / Panne: "+a.Id+" "+a.Fault);}}
-    if(a.Progress>=r.Seconds){FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;}
+    if(a.Progress>=r.Seconds){FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
    }
    AdvanceCustomers();FinishPower();
    if(State.Ticks%8==0&&State.AutomaticShipping)AutoShip();

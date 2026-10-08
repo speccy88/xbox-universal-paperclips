@@ -69,7 +69,7 @@ namespace UniversalPaperclipsXbox.Ascent
    var s=e.State;
    if(s.Guided&&s.GuideSeen<s.GuideStage)return (fr?"Une nouvelle possibilité, gagnée grâce à votre travail. Ouvrez « ":"Your work has opened a new possibility. Open “")+Name(NewTab(s),fr)+(fr?" » avec LB / RB. Rien ne presse.":"” with LB / RB. Take your time.");
    if(s.Guided)switch(s.GuideStage){
-    case 0:return fr?"Récupérez du fil, fabriquez des trombones et vendez-les. L'établi se débloque grâce à votre production.":"Collect wire, make paperclips, then sell them. Making things unlocks your workbench.";
+    case 0:return fr?"Récupérez du fil et fabriquez. Pendant le travail, prévoyez la suite ou choisissez un client. Chaque vente finance votre futur établi.":"Collect wire and make clips. While working, plan the next job or choose a customer. Every sale helps fund your workbench.";
     case 1:return fr?"Construire → Établi. Il coûte 12 $ et 6 kg de métal récupéré. Continuez à récupérer et à vendre si besoin.":"Build → Workbench. It costs $12 and 6 kg of recovered metal. Keep collecting and selling if you need more.";
     case 2:return fr?"Équipe → Embaucher. À son arrivée, affectez l'aide à l'établi. Ses salaires sont payés pendant le travail.":"People → Hire a helper. When they arrive, send them to the workbench. Keep money aside for their wages.";
     case 3:return fr?"Production → Fabriquer 1 000 trombones. Récupérez du fil pendant que l'aide travaille; les livraisons sont automatiques.":"Production → Make 1,000 paperclips. Collect more wire while your helper works; deliveries happen automatically.";
@@ -86,7 +86,7 @@ namespace UniversalPaperclipsXbox.Ascent
    var visible=rows.Where(row=>{
     var c=row.Command;
     if(s.GuideStage<=4&&row.Action=="asset")return false;
-    if(tab==0)return c==null?row.Action=="sellclips"||row.Action.StartsWith("visit:")||(s.StrategicPause&&row.Action=="pausefactory"):c.Kind==CommandKind.Work&&c.Key!="contract";
+    if(tab==0)return c==null?row.Action=="customers"||row.Action.StartsWith("visit:")||(s.StrategicPause&&row.Action=="pausefactory"):c.Kind==CommandKind.Work&&c.Key!="contract";
     if(tab==1&&c!=null){if(s.GuideStage<=4&&c.Kind==CommandKind.Queue)return c.Key=="clips";return c.Kind==CommandKind.Queue||c.Kind==CommandKind.Stop||s.Tech>=3;}
     if(tab==2&&row.Action.StartsWith("build:")){
      string kind=row.Action.Substring(6);if(s.GuideStage==1)return kind=="bench";

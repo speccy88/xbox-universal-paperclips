@@ -15,6 +15,7 @@ namespace UniversalPaperclipsXbox.Ascent
    if(s?.Format!="industrial-ascent")return;
    if(s.Version==1){s.Version=2;foreach(var a in s.Assets??new System.Collections.Generic.List<Asset>())if(a.Pending!=""&&a.PendingOutputs==null&&Content.Recipe.ContainsKey(a.Pending))a.PendingOutputs=new System.Collections.Generic.Dictionary<string,decimal>(Content.Recipe[a.Pending].Output);if(string.IsNullOrEmpty(s.RunId))s.RunId="prototype-"+s.Random+"-"+s.Ticks;}
    if(s.Version==2&&s.GuideRevision==0){s.GuideRevision=1;s.Guided=true;s.GuideStage=CampaignGuide.ExistingStage(s);s.GuideSeen=s.GuideStage;}
+   if(s.Version==2&&s.ActivityRevision==0){s.ActivityRevision=1;s.Activity=new System.Collections.Generic.List<ActivitySample>();s.OfferNext=new System.Collections.Generic.Dictionary<string,long>();s.PlannedPersonal="";s.PlannedBatches=0;}
   }
   static void Need(bool ok){if(!ok)throw new SerializationException("Invalid or unsupported Industrial Ascent save. Original retained.");}
   public static void Validate(CampaignState s)
@@ -22,6 +23,11 @@ namespace UniversalPaperclipsXbox.Ascent
    Need(s!=null&&s.Format=="industrial-ascent"&&s.Version==2&&!string.IsNullOrEmpty(s.RunId)&&s.Tech>=0&&s.Tech<=8&&s.Phase>=0&&s.Phase<=6&&s.Ticks>=0&&s.Random!=0);
    Need(s.Cash>=0&&s.Income>=0&&s.Expense>=0&&s.Cash==s.Income-s.Expense);
    Need(s.GuideRevision==1&&s.GuideStage>=0&&s.GuideStage<=9&&s.GuideSeen>=0&&s.GuideSeen<=s.GuideStage);
+   Need(s.ActivityRevision==1&&s.Activity!=null&&s.Activity.Count<=241&&s.OfferNext!=null);
+   Need(s.Activity.All(x=>x.Tick>=0&&x.Tick<=s.Ticks&&x.Tick>s.Ticks-240&&x.Clips>=0&&x.Received>=0&&x.Spent>=0&&x.Operating+x.Investing+x.Financing==x.Received-x.Spent));
+   Need(s.Activity.Select(x=>x.Tick).SequenceEqual(s.Activity.Select(x=>x.Tick).Distinct().OrderBy(x=>x)));
+   Need(s.PlannedPersonal==""?s.PlannedBatches==0:new[]{"recover","handclips","contract"}.Contains(s.PlannedPersonal)&&s.PlannedBatches>=1&&s.PlannedBatches<=20);
+   Need(s.OfferNext.All(x=>CommerceCatalog.Offers.Any(o=>o.Id==x.Key)&&x.Value>=0));
    Need(s.Assets!=null&&s.Assets.Count>0&&s.Assets.Count<=60&&s.Assets[0].Id==0&&s.Assets[0].Kind=="plot"&&s.Assets.Select(a=>a.Id).Distinct().Count()==s.Assets.Count);
    Need(s.Workers!=null&&s.Shipments!=null&&s.Maintenance!=null&&s.Journal!=null&&s.Produced!=null&&s.MarketSold!=null&&s.ChapterTicks!=null&&s.Technologies!=null&&s.InstalledTechnologies!=null&&s.Technologies.All(TechnologyTree.ById.ContainsKey)&&s.InstalledTechnologies.All(s.Technologies.Contains));
    Need((s.Research==""||TechnologyTree.ById.ContainsKey(s.Research))&&s.ResearchWork>=0&&!double.IsInfinity(s.ResearchWork)&&!double.IsNaN(s.ResearchWork));
