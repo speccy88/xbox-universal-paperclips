@@ -46,3 +46,11 @@ The first-hour harness exposed false powered commissioning from recovered wire; 
 Implemented named worker histories, actual work-based skill, travel, saved shift coverage, capped preventive maintenance, repair priorities, personal recovery access, labeled investment estimates, distinct machinery and state-driven delivery/worker/audio feedback. Fresh 127 checks and guided first-hour plus full-campaign policies passed; see PEOPLE_VALIDATION.md. New in-app panel checks passed on PC/Xbox. Fixed a harness collection mutation and incorrect first-hour acceptance scope. Original save histories retained and privately backed up.
 
 Next useful step: connect live bottleneck recommendations and authority to these systems, then stage gradual displacement and resistance. Release investigation and sustained validation remain open.
+
+## Third increment in progress — 2.3.2
+
+Added validated/costed AI proposals, exception routing, bounded delegated-decision history, central AI-domain permissions, worker displacement linked to successful robotic work/transactions, and recall of a human crew at an isolated manual site. Old landmarks can become dormant instead of acquiring free robots. Audio presence follows actual remaining workers; androids/maintenance robots and journey/credits use the same world. Real controls remain outside fictional authority. Optional 1x/4x/16x observer playback after phase 5 retains every fixed simulation step and resource rule.
+
+Regression runs exposed an unacceptable hours-long observer tail from optional retrofit spending. Regional expansion now precedes optional retrofits; optional robotics retain $100 or the protected reserve after purchase. Latest three normal-speed policies reach phase 6 at 5:02:50 / 6:20:50 / 5:10:50 and pass an additional autonomous hour. This is evidence about simulation behavior, not human pacing. New tests and packaged validation are underway.
+
+Release investigation: local 6.2.15 NuGet targets declare .NET Native Runtime/Framework 2.3.60521.0; the APPX identities bundled in those exact packages are 2.3.60518.0. No cache or manifest has been changed and no Release success claimed. Next: reproducible metadata correction validated against these exact supplied artifacts, then actual install/launch; keep Debug intact.

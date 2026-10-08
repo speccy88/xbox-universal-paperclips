@@ -34,7 +34,7 @@ partial class Program
    Console.WriteLine("CAMPAIGN seed="+spec.Item1+" policy="+spec.Item2+" time="+TimeSpan.FromSeconds(s.Ticks/4)+" era="+s.Tech+" phase="+s.Phase+" cash="+s.Cash+" chapters="+times+" wall="+watch.Elapsed);
    Console.WriteLine("  "+stopped+"; next="+policy.E.ResearchNeeds(false));
    Check(s.Phase==6); // Reaching the twelve-hour limit is a failed/deadlocked policy.
-   if(s.Phase==6){decimal clips=CampaignEngine.Get(s.Produced,"clips");for(int n=0;n<3600*4;n++)policy.E.Tick();Conservation(policy.E);Check(s.Workers.All(w=>w.Retired));Check(CampaignEngine.Get(s.Produced,"clips")>clips);Check(policy.E.AutonomousReady);Console.WriteLine("  one hour after ending: clips="+(CampaignEngine.Get(s.Produced,"clips")-clips)+" cash="+s.Cash+" live robotic repair="+policy.E.AutonomousReady);}
+   if(s.Phase==6){decimal clips=CampaignEngine.Get(s.Produced,"clips");for(int n=0;n<3600*4;n++)policy.E.Tick();Conservation(policy.E);Console.WriteLine("  continuation: people="+s.Workers.Count(w=>!w.Retired)+" clip delta="+(CampaignEngine.Get(s.Produced,"clips")-clips)+" ready="+policy.E.AutonomousReady+" cash="+s.Cash);Check(s.Workers.All(w=>w.Retired));Check(CampaignEngine.Get(s.Produced,"clips")>clips);Check(policy.E.AutonomousReady);Console.WriteLine("  one hour after ending: clips="+(CampaignEngine.Get(s.Produced,"clips")-clips)+" cash="+s.Cash+" live robotic repair="+policy.E.AutonomousReady);}
   }
   File.WriteAllLines(Path.Combine(folder,"campaign-runs.csv"),report);
   File.WriteAllLines(Path.Combine(folder,"campaign-losses.csv"),losses);

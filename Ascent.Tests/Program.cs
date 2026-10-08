@@ -37,7 +37,7 @@ partial class Program
   Test("Demolition cannot discard reserved resources",()=>{var e=Fixture();var a=Asset(e,"bench");Stock(e,a,"wire",1);Check(!Cmd(e,CommandKind.Demolish,a.Id));});
   Test("Market quota prevents unlimited premium sales",()=>{var e=Fixture();Stock(e,e.Depot,"clips",4000);Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:4000));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:3000));Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:1));Conservation(e);});
   foreach(uint seed in new uint[]{11,29,103})Test("Bootstrap policy seed "+seed,()=>Bootstrap(seed));
-  AccountingTests();SystemsTests();GuidanceTests();ActivityTests();OperationsTests();PeopleTests();
+  AccountingTests();SystemsTests();GuidanceTests();ActivityTests();OperationsTests();PeopleTests();AuthorityTests();
   Console.WriteLine(passed+" passed; "+failed+" failed");Environment.ExitCode=failed==0?0:1;
  }
  static void Bootstrap(uint seed)

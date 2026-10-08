@@ -64,8 +64,8 @@ namespace UniversalPaperclipsXbox.Ascent
   void AdvanceResearch()
   {
    if(State.Research=="")return;var project=TechnologyTree.ById[State.Research];
-   var science=State.Workers.FirstOrDefault(w=>w.Role=="scientist"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Education>=project.Education&&w.Fatigue<95);
-   var engineer=State.Workers.FirstOrDefault(w=>w.Role=="engineer"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Fatigue<95);
+   var science=State.Workers.FirstOrDefault(w=>!w.Retired&&w.Role=="scientist"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Education>=project.Education&&w.Fatigue<95);
+   var engineer=State.Workers.FirstOrDefault(w=>!w.Retired&&w.Role=="engineer"&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&w.Fatigue<95);
    double power=project.Era<2?0:2+project.Era;
    var lab=State.Assets.FirstOrDefault(a=>a.Kind=="lab"&&a.Construction==0&&!a.Stopped&&!a.Isolated&&a.Fault==""&&(power==0||a.Power));
    if(lab==null||science==null||engineer==null||State.Cash<=0||AvailableKW-UsedKW<power)return;

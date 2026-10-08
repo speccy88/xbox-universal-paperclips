@@ -4,15 +4,15 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/people-2.3.1/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/authority-2.3.2/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/people-2.3.1/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/authority-2.3.2/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.3.1, using save-disabled development scenes. English and French supported.*
+*Actual Xbox Series X captures from build 2.3.2, using save-disabled development scenes. English and French supported.*
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h03–6h36 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.1 people and policy checkpoint](docs/PEOPLE_VALIDATION.md), [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h03–6h21 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.2 authority checkpoint](docs/AUTHORITY_VALIDATION.md), [2.3.1 people and policy checkpoint](docs/PEOPLE_VALIDATION.md), [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Less repetition, clearer decisions
 
@@ -29,6 +29,14 @@ For powered commissioning, build and staff a fuel generator and drawing line, su
 After electrification, choose a maintenance policy: failures only, balanced repairs below 35% condition, or preventive repairs below 65%. Review the parts cap and prioritize queued repairs. Qualified people, local parts, cash and downtime still matter. Earlier saves acquire no invented worker history and no enabled policies.
 
 The world now shows recognizable mills, lathes, drawing spools, control cabinets and fabrication frames. Deliveries follow their actual countdowns; workers travel to assignments. New synthesized work, delivery and construction sounds obey mute and volume controls.
+
+## Assistance and the cost of delegation
+
+**Make & sell → What needs attention?** collects current stop causes. Once AI coordination is commissioned, **Automation → Review recommendations** offers applicable actions with causes and immediate costs. X accepts one, Y explains it, B declines. Review exactly which domains are delegated and their recent decisions.
+
+Ratification preserves a separate checkpoint. Human posts then disappear as autonomous work succeeds. Before final authority loss, isolate a manual site and restore a crew: wages resume, stored inputs can still be worked, and shared power/deliveries are lost. Older sites remain recognizable even when mothballed. The regional ending uses paid materials and real logistics.
+
+Real pause and exit always remain. During autonomous expansion, Options offers **Observer playback: 1x / 4x / 16x**; this accelerates the same simulation, with rates labeled per factory minute. Journey/statistics and the pre-takeover checkpoint remain accessible.
 
 ## Your first workshop
 

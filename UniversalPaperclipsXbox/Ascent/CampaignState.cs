@@ -13,6 +13,8 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public decimal Reputation=60;
   [DataMember] public int PlayRevision=2,DeliveredOrders,MissedOrders;
   [DataMember] public int PeopleRevision=1,DeliveredShipments;
+  [DataMember] public int AuthorityRevision=1,RobotBatches,CommitBatches,LastDisplacementBatch,DelegatedTransactions;
+  [DataMember] public List<DecisionRecord> Decisions=new List<DecisionRecord>();
   [DataMember] public OperatingRules Rules=new OperatingRules();
   [DataMember] public List<JourneyEvent> Celebrations=new List<JourneyEvent>();
   [DataMember] public List<OperatingPlan> Plans=new List<OperatingPlan>();
@@ -52,7 +54,7 @@ namespace UniversalPaperclipsXbox.Ascent
  {
   [DataMember] public int Id,Site,Queue,Upgrade,Priority=1,Failures;
   [DataMember] public string Kind,Recipe="",Pending="",Fault="",Status="idle";
-  [DataMember] public bool Road,Power,Stopped,Isolated,Robotic;
+  [DataMember] public bool Road,Power,Stopped,Isolated,Robotic,RobotParked,Dormant;
   [DataMember] public double Construction,Progress,Setup,Condition=100,Speed=1,RunSeconds,DownSeconds,RepairSeconds;
   [DataMember] public decimal Deposit=20000;
   [DataMember] public decimal PendingCost,AcquisitionCost,BookValue;
@@ -74,6 +76,8 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public double Arrival=15,Fatigue;
   [DataMember] public decimal WagesAccrued;
   [DataMember] public bool Retired;
+  [DataMember] public int LastAssignment=-1;
+  [DataMember] public long RetiredAt;
  }
  [DataContract] public sealed class Shipment
  {
@@ -90,13 +94,13 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string Mode,Trade,Part,Status="queued";
   [DataMember] public double Remaining;
  }
- public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch,Plan,PlanBudget,StaffPattern,MaintenancePolicy,RepairPriority }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch,Plan,PlanBudget,StaffPattern,MaintenancePolicy,RepairPriority,RecallCrew }
  public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
  public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
  public sealed class SimulationClock
  {
   double remainder;
   public void Reset(){remainder=0;}
-  public void Advance(double elapsed,bool paused,Action tick){if(paused||double.IsNaN(elapsed)||double.IsInfinity(elapsed)||elapsed<0){Reset();return;}remainder+=Math.Min(.25,elapsed);while(remainder>=.25){remainder-=.25;tick();}}
+  public void Advance(double elapsed,bool paused,Action tick,int playback=1){if(paused||double.IsNaN(elapsed)||double.IsInfinity(elapsed)||elapsed<0){Reset();return;}remainder+=Math.Min(.25,elapsed)*(playback==4||playback==16?playback:1);while(remainder>=.25){remainder-=.25;tick();}}
  }
 }

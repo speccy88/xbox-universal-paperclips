@@ -14,7 +14,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public bool AutonomousReady=>RoboticService("compute")&&RoboticService("maintenance")&&State.Assets.Count(a=>EnergyCatalog.ByKind.ContainsKey(a.Kind)&&a.Robotic&&a.Status=="running")>=2&&State.Assets.Any(a=>a.Id!=0&&a.Robotic&&a.Recipe!=""&&!a.Isolated&&a.Road)&&Get(Depot.Stock,"fuel")>=10&&Get(Depot.Stock,"parts")>=6&&Get(Depot.Stock,"bearing")>=3;
   void AutonomousPolicies()
   {
-   foreach(var a in State.Assets.Where(x=>!x.Isolated&&x.Id!=0).OrderBy(x=>EnergyCatalog.ByKind.ContainsKey(x.Kind)?0:x.Kind=="maintenance"||x.Kind=="compute"?1:2).ThenBy(x=>x.Id).ToArray()){
+   foreach(var a in State.Assets.Where(x=>!x.Isolated&&!x.Dormant&&x.Id!=0).OrderBy(x=>EnergyCatalog.ByKind.ContainsKey(x.Kind)?0:x.Kind=="maintenance"||x.Kind=="compute"?1:2).ThenBy(x=>x.Id).ToArray()){
     if(a.Fault!=""||a.Condition<45)Execute(new Command{Kind=CommandKind.Repair,Target=a.Id,Key=a.Fault!=""?"corrective":"preventive",AI=true});
     if(State.Delegated>=2&&Content.Recipe.TryGetValue(a.Recipe,out var scheduled)){var product=scheduled.Output.First();decimal onHand=State.Assets.Sum(x=>Get(x.Stock,product.Key));decimal limit=Content.Item[product.Key].Unit=="pc"&&Content.Item[product.Key].Sell>0?Math.Max(product.Value*2,MarketDemand(Content.Item[product.Key])/2):product.Value*4;bool halt=onHand>=limit;if(a.Stopped!=halt)Execute(new Command{Kind=CommandKind.Stop,Target=a.Id,AI=true});}
     if(a.Robotic&&!a.Power)Execute(new Command{Kind=CommandKind.Power,Target=a.Id,AI=true});
@@ -23,8 +23,8 @@ namespace UniversalPaperclipsXbox.Ascent
     if(EnergyCatalog.ByKind.TryGetValue(a.Kind,out var generator)&&generator.Fuel!="")Restock(a,generator.Fuel,generator.Fuel=="nuclearfuel"?.01m:10);
     if(!a.Stopped&&(State.Phase<5||a.Robotic)&&Content.Recipe.TryGetValue(a.Recipe,out var r)&&Staffed(a,r.Role))foreach(var input in r.Input)Restock(a,input.Key,input.Value*4);
     foreach(var m in State.Maintenance.Where(m=>m.AssetId==a.Id&&m.Status=="queued"&&m.Mode!="inspect"))Restock(a,m.Part,1);
-    if(State.Phase>=5&&!a.Robotic&&a.Kind!="plot"&&a.Kind!="warehouse"&&a.Kind!="housing"&&a.Kind!="shelter"){
-     Restock(a,"robot",1);if(Get(a.Stock,"robot")>=1)Execute(new Command{Kind=CommandKind.Automate,Target=a.Id,AI=true});
+    if(State.Phase>=5&&State.RemoteSites>=3&&!a.Robotic&&a.Kind!="plot"&&a.Kind!="warehouse"&&a.Kind!="housing"&&a.Kind!="shelter"){
+     if(State.Cash>=Content.Item["robot"].Buy+Math.Max(100,ProtectedCash))Restock(a,"robot",1);if(Get(a.Stock,"robot")>=1)Execute(new Command{Kind=CommandKind.Automate,Target=a.Id,AI=true});
     }
    }
    if(State.Delegated<3)return;
@@ -34,7 +34,7 @@ namespace UniversalPaperclipsXbox.Ascent
     decimal global=State.Assets.Sum(x=>Get(x.Stock,item.Id));decimal qty=Math.Min(Get(a.Stock,item.Id),Math.Min(Math.Max(0,global-reserve),Math.Max(0,MarketDemand(item)-Get(State.MarketSold,item.Id))));if(item.Unit=="pc")qty=Math.Floor(qty);if(qty>0)Execute(new Command{Kind=CommandKind.Sell,Target=a.Id,Key=item.Id,Amount=Math.Min(10000,qty),AI=true});}
    BalanceDispatchStore();Restock(Depot,"fuel",12);Restock(Depot,"parts",6);Restock(Depot,"bearing",3);
    if(State.Phase>=5&&State.RemoteSites<3){Restock(Depot,"assembly",1);Restock(Depot,"robot",1);}
-   if(State.Phase>=5)foreach(var w in State.Workers){w.Assignment=-1;w.Retired=true;}
+   // Human displacement is recorded gradually by AdvanceDisplacement, never by a blanket wipe.
   }
   void BalanceDispatchStore()
   {

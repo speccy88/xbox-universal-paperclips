@@ -18,7 +18,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public decimal Reserved(Asset a)=>State.Shipments.Where(x=>x.To==a.Id).Sum(x=>x.Amount*Content.Item[x.Item].Mass)+(a.Pending==""?0:Content.Mass(a.PendingOutputs??Content.Recipe[a.Pending].Output));
   public decimal Free(Asset a)=>Content.Building[a.Kind].Capacity-Content.Mass(a.Stock)-Reserved(a);
   public Asset Find(int id)=>State.Assets.FirstOrDefault(a=>a.Id==id);
-  public bool Staffed(Asset a,string role)=>a.Robotic || AssignedOperator(a,role)!=null;
+  public bool Staffed(Asset a,string role)=>RobotOperating(a) || AssignedOperator(a,role)!=null;
   bool Pay(decimal cash,string account="administration",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);if(cash<0||State.Cash<cash)return false;State.Books.Post(account,"cash",cash,activity);State.Cash-=cash;State.Expense+=cash;RecordCash(0,cash,activity);return true;}
   void Earn(decimal cash,string account="sales",string activity="operating"){cash=Math.Round(cash,2,MidpointRounding.AwayFromZero);State.Books.Post("cash",account,cash,activity);State.Cash+=cash;State.Income+=cash;RecordCash(cash,0,activity);if(account=="sales"&&State.Orders==0)RecordMilestone("sale","Your first sale. This work has a customer.","Votre première vente. Ce travail a trouvé un client.");}
   bool Take(Asset a,Dictionary<string,decimal> amounts){if(amounts.Any(x=>Get(a.Stock,x.Key)<x.Value))return false;foreach(var x in amounts)RemoveStock(a,x.Key,x.Value);return true;}
@@ -35,9 +35,16 @@ namespace UniversalPaperclipsXbox.Ascent
 
   public Result Execute(Command c)
   {
+   decimal cash=State.Cash;var result=ExecuteCore(c);
+   if(result.Ok&&c.AI){if(c.Kind==CommandKind.Buy||c.Kind==CommandKind.Sell||c.Kind==CommandKind.Transfer||c.Kind==CommandKind.Repair||c.Kind==CommandKind.Automate)State.DelegatedTransactions++;State.Decisions.Add(new DecisionRecord{Tick=State.Ticks,Asset=c.Target,Action=c.Kind.ToString(),Key=c.Key??"",CashChange=State.Cash-cash});if(State.Decisions.Count>48)State.Decisions.RemoveAt(0);}
+   return result;
+  }
+  Result ExecuteCore(Command c)
+  {
    if(c==null)return Result.No("Missing command","Commande absente");
    if(Paused||State.StrategicPause)return Result.No("Resume the factory first","Reprenez l'usine d'abord");
    var a=Find(c.Target);
+   if(c.AI&&!AIAllowed(c,a))return Result.No("This domain has not been delegated or the site is isolated","Ce domaine n’est pas délégué ou le site est isolé");
    if(State.Phase>=6&&!c.AI)return Result.No("Observer mode: autonomous operations hold authority. Options, statistics and the checkpoint remain available.","Mode observateur : autorité autonome. Options, statistiques et point de contrôle restent accessibles.");
    if(!c.AI&&State.Phase>=4&&c.Kind!=CommandKind.Withdraw&&c.Kind!=CommandKind.Isolate&&c.Kind!=CommandKind.Work&&!(a?.Isolated??false))return Result.No("Managed by autonomous operations. Isolate a district to intervene.","Gestion autonome. Isolez un secteur pour intervenir.");
    if(c.Amount<0||c.Amount>10000)return Result.No("Invalid quantity","Quantité invalide");
@@ -127,15 +134,16 @@ namespace UniversalPaperclipsXbox.Ascent
      State.Maintenance.Add(new MaintenanceOrder{Id=State.NextId++,AssetId=a.Id,Mode=c.Key,Trade=trade,Part=trade=="mechanic"?"bearing":trade=="electrician"?"parts":"sensor",Remaining=c.Key=="inspect"?8:30});return Result.Yes();
     case CommandKind.Research:
      if(!CanResearch)return Result.No(ResearchNeeds(false),ResearchNeeds(true));var t=Content.Technologies[State.Tech];if(!CapitalPay(t.Cost,"research"))return Result.No("Commissioning funds reserved for maintenance","Fonds réservés à la maintenance");State.Tech++;State.ChapterTicks.Add(State.Ticks);Log("Commissioned / Mise en service: "+t.Id);return Result.Yes();
+    case CommandKind.RecallCrew:return RecallCrew(a);
     case CommandKind.Delegate:
      if(State.Tech<8||!Has("compute"))return Result.No("Coordination center required","Centre de coordination requis");State.Delegated=Math.Min(3,State.Delegated+1);if(State.Phase<2){State.Phase=2;State.PhaseStart=State.Ticks;}return Result.Yes();
     case CommandKind.Withdraw:
      if(State.Phase>=5)return Result.No("Autonomous mandate is irreversible; load the preserved checkpoint from Options","Mandat irréversible; chargez le point de contrôle dans Options");State.Delegated=Math.Max(0,State.Delegated-1);State.Resisted++;State.PhaseStart=State.Ticks;return Result.Yes("Delegation reduced. Local schedules return to manual.","Délégation réduite. Les horaires redeviennent manuels.");
     case CommandKind.Isolate:if(a==null||a.Id==0)return Result.No("Select a district asset","Choisissez un équipement");a.Isolated=!a.Isolated;State.Resisted++;return Result.Yes();
     case CommandKind.Commit:
-     if(!State.CheckpointReady||!AutonomousReady||State.Delegated<3||State.Phase<3)return Result.No("Preserved checkpoint, robotic repair, fuel, parts, generation and full delegation required","Point préservé, réparation robotique, carburant, pièces, génération et délégation totale requis");State.Committed=true;State.Phase=4;State.PhaseStart=State.Ticks;Log("Autonomous mandate ratified / Mandat autonome ratifié");return Result.Yes();
+     if(!State.CheckpointReady||!AutonomousReady||State.Delegated<3||State.Phase<3)return Result.No("Preserved checkpoint, robotic repair, fuel, parts, generation and full delegation required","Point préservé, réparation robotique, carburant, pièces, génération et délégation totale requis");State.Committed=true;State.CommitBatches=State.RobotBatches+State.DelegatedTransactions;State.LastDisplacementBatch=State.RobotBatches+State.DelegatedTransactions;State.Phase=4;State.PhaseStart=State.Ticks;Log("Autonomous mandate ratified / Mandat autonome ratifié");return Result.Yes();
     case CommandKind.Automate:
-     if(a==null||a.Robotic||State.Tech<7||Get(a.Stock,"robot")<1)return Result.No("Deliver a robot to an asset awaiting automation","Livrez un robot à un équipement à automatiser");decimal retrofit=MaterialToCapital(a,"robot",1);a.AcquisitionCost+=retrofit;a.BookValue+=retrofit;State.UsedMass+=15;a.Robotic=true;foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
+     if(a==null||a.Robotic||State.Tech<7||Get(a.Stock,"robot")<1)return Result.No("Deliver a robot to an asset awaiting automation","Livrez un robot à un équipement à automatiser");decimal retrofit=MaterialToCapital(a,"robot",1);a.AcquisitionCost+=retrofit;a.BookValue+=retrofit;State.UsedMass+=15;a.Robotic=true;foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id)){worker.LastAssignment=worker.Assignment;worker.Assignment=-1;}return Result.Yes();
     case CommandKind.Overtime:State.Overtime=!State.Overtime;return Result.Yes();
     case CommandKind.Demolish:
      if(a==null||a.Id==0||a.Pending!=""||a.Construction>0||Content.Mass(a.Stock)>0||State.Shipments.Any(x=>x.To==a.Id||x.From==a.Id)||State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status!="done"))return Result.No("Empty and stop the asset before resale","Videz et arrêtez l'équipement avant la revente");
@@ -179,7 +187,7 @@ namespace UniversalPaperclipsXbox.Ascent
     var asset=Find(m.AssetId);if(asset==null)continue;
     if(m.Status=="queued"){
      var worker=State.Workers.FirstOrDefault(w=>!w.Retired&&w.Role==m.Trade&&w.Assignment==-1&&w.Arrival==0&&w.Commute==0&&!usedMaintenanceStaff.Contains(w.Id)&&!State.Maintenance.Any(q=>q.Status=="working"&&q.Worker==w.Id));
-     bool robot=asset.Robotic&&RoboticService("maintenance")&&State.Phase>=3;if(State.Phase>=5&&robot)worker=null;
+     bool robot=RobotOperating(asset)&&RoboticService("maintenance")&&State.Phase>=3;if(State.Phase>=5&&robot)worker=null;
      // A repair robot cannot shut down its last live power source. Keep another
      // generating installation online, including when two orders become due together.
      if(robot&&worker==null&&EnergyCatalog.ByKind.ContainsKey(asset.Kind)&&!State.Assets.Any(g=>g.Id!=asset.Id&&EnergyCatalog.ByKind.ContainsKey(g.Kind)&&g.Status=="running"&&!State.Maintenance.Any(q=>q.AssetId==g.Id&&q.Status=="working")))continue;
@@ -195,7 +203,7 @@ namespace UniversalPaperclipsXbox.Ascent
    {
     if(EnergyCatalog.ByKind.ContainsKey(a.Kind)||a.Kind=="compute"||(a.Kind=="maintenance"&&a.Robotic)||(a.Kind=="lab"&&State.Research!=""))continue;
     if(a.Construction>0){a.Status="construction";continue;}
-    if(a.Stopped||a.Isolated){a.Status="stopped";continue;}
+    if(a.Stopped){a.Status="stopped";continue;}
     if(a.Fault!=""){a.Status="failed";a.DownSeconds+=Step;continue;}
     if((State.Tech>=4||Installed("relay"))&&a.Condition<15){a.Status="interlock";continue;}
     if(State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status=="working")){a.Status="maintenance";a.DownSeconds+=Step;continue;}
@@ -206,8 +214,8 @@ namespace UniversalPaperclipsXbox.Ascent
     if(!Content.Recipe.TryGetValue(a.Pending!=""?a.Pending:a.Recipe,out var r)){a.Status="idle";continue;}
     bool personal=a.Id==0 || (a.Kind=="bench"&&State.Workers.Count==0&&Depot.Queue==0&&build==null);
     if(!personal&&!Staffed(a,r.Role)){a.Status="staff";continue;}
-    double power=(r.KW+TechnologyOperations.ExtraKW(State,r))*a.Speed*a.Speed*TechnologyOperations.PowerFactor(State,r);if(a.Id!=0&&a.Robotic)power+=Installed("robotics")?1.0:1.2;if(a.Id!=0&&(Installed("air")||Installed("liquid")))power+=Installed("liquid")?.4:.2;
-    if(power>0&&(!a.Power||AvailableKW-UsedKW<power)){a.Status="power";continue;}
+    double power=(r.KW+TechnologyOperations.ExtraKW(State,r))*a.Speed*a.Speed*TechnologyOperations.PowerFactor(State,r);if(a.Id!=0&&RobotOperating(a))power+=Installed("robotics")?1.0:1.2;if(a.Id!=0&&!a.Isolated&&(Installed("air")||Installed("liquid")))power+=Installed("liquid")?.4:.2;
+    if(power>0&&(a.Isolated||!a.Power||AvailableKW-UsedKW<power)){a.Status="power";continue;}
     if(a.Setup>0){a.Setup=Math.Max(0,a.Setup-Step);a.Status="setup";continue;}
     if(a.Pending==""){
      if(r.Id=="mine"&&a.Deposit<20){a.Status="depleted";continue;}
@@ -221,7 +229,7 @@ namespace UniversalPaperclipsXbox.Ascent
     a.Progress+=Step*a.Speed*gain*(a.InspectQuality?.85:1);a.RunSeconds+=Step;CreditWork(a,r.Role);a.Status="running";
     if(a.Id!=0){a.Condition=Math.Max(0,a.Condition-Step*.006*a.Speed*a.Speed*TechnologyOperations.WearFactor(State)/(1+a.Upgrade*.2));
      if(State.Ticks%240==0&&a.Condition<75&&NextRandom()<(uint)((100-a.Condition)*2)){a.Fault=a.Kind=="controls"?"sensor":r.KW>0&&a.Failures%2==1?"electrical":"bearing";a.Failures++;Log("Fault / Panne: "+a.Id+" "+a.Fault);}}
-    if(a.Progress>=r.Seconds){CreditWork(a,r.Role,true);if(r.KW>0)RecordMilestone("powered","Powered production. Your city has a new heartbeat.","Production électrique. Votre ville bat à un nouveau rythme.");State.CommissioningBatches[r.Id]=State.CommissioningBatches.TryGetValue(r.Id,out var batches)?batches+1:1;FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
+    if(a.Progress>=r.Seconds){if(RobotOperating(a))State.RobotBatches++;CreditWork(a,r.Role,true);if(r.KW>0)RecordMilestone("powered","Powered production. Your city has a new heartbeat.","Production électrique. Votre ville bat à un nouveau rythme.");State.CommissioningBatches[r.Id]=State.CommissioningBatches.TryGetValue(r.Id,out var batches)?batches+1:1;FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
    }
    AdvanceCustomers();FinishPower();
    if(State.Ticks%40==0)AdvanceOperatingRules();
@@ -248,11 +256,12 @@ namespace UniversalPaperclipsXbox.Ascent
    if(State.Tech>=8&&State.Assets.Any(a=>a.Kind=="compute"&&a.Status=="running")&&State.Phase==0){State.Phase=1;State.PhaseStart=State.Ticks;Log("Assistance available / Assistance disponible");}
    if(State.Phase==2&&State.Delegated>=2&&AutonomousReady){State.Phase=3;State.PhaseStart=State.Ticks;Log("Dependent infrastructure / Infrastructure dépendante");}
    if(State.Delegated>0)AutonomousPolicies();
-   if(State.Committed&&AutonomousReady&&State.Phase==4&&State.Ticks-State.PhaseStart>480){State.Phase=5;State.PhaseStart=State.Ticks;Depot.Stopped=true;Log("Human command archived / Commandement humain archivé");}
-   if(State.Phase>=5&&State.Delegated==3){
+   AdvanceDisplacement();
+   if(State.Committed&&AutonomousLive&&State.Delegated==3&&State.Phase==4&&State.Ticks-State.PhaseStart>480&&State.RobotBatches+State.DelegatedTransactions-State.CommitBatches>=3){State.Phase=5;State.PhaseStart=State.Ticks;Depot.Stopped=true;Log("Human command archived / Commandement humain archivé");}
+   if(State.Phase>=5&&State.Delegated==3&&AutonomousLive){
     // Expansion kits are purchased, shipped, and consumed; fictional remote sites are bounded.
     if(State.RemoteSites<3&&Get(Depot.Stock,"assembly")>=1&&Get(Depot.Stock,"robot")>=1&&Get(Depot.Stock,"fuel")>=5){MaterialToCapital(Depot,"assembly",1);MaterialToCapital(Depot,"robot",1);ExpenseMaterial(Depot,"fuel",5,"utilities");State.UsedMass+=32;State.RemoteSites++;Log("Regional site / Site régional: "+State.RemoteSites);}
-    if(State.RemoteSites==3&&State.Phase==5){State.Phase=6;State.PhaseStart=State.Ticks;Log("Regional relay: all human channels silent. Worldwide autonomous networks report the same transition. / Relais régional : silence des canaux humains. Transition mondiale signalée.");}
+    if(State.RemoteSites==3&&State.Phase==5&&!State.Workers.Any(w=>!w.Retired&&!(Find(w.Assignment)?.Isolated??false))){State.Phase=6;State.PhaseStart=State.Ticks;Log("Regional relay: all human channels silent. Worldwide autonomous networks report the same transition. / Relais régional : silence des canaux humains. Transition mondiale signalée.");}
    }
   }
  }

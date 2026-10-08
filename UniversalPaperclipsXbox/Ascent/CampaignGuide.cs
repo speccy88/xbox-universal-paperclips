@@ -86,7 +86,7 @@ namespace UniversalPaperclipsXbox.Ascent
    var visible=rows.Where(row=>{
     var c=row.Command;
     if(s.GuideStage<=4&&row.Action=="asset")return false;
-    if(tab==0)return c==null?row.Action=="customers"||row.Action.StartsWith("visit:")||(s.StrategicPause&&row.Action=="pausefactory"):c.Kind==CommandKind.Work&&(c.Key!="contract"||s.GuideStage>=3&&s.Cash<e.ProtectedCash);
+    if(tab==0)return c==null?row.Action=="customers"||(s.GuideStage>=4&&row.Action=="exceptions")||row.Action.StartsWith("visit:")||(s.StrategicPause&&row.Action=="pausefactory"):c.Kind==CommandKind.Work&&(c.Key!="contract"||s.GuideStage>=3&&s.Cash<e.ProtectedCash);
     if(tab==1&&c!=null){if(s.GuideStage<=4&&c.Kind==CommandKind.Queue)return c.Key=="clips";return c.Kind==CommandKind.Queue||c.Kind==CommandKind.Stop||(c.Kind==CommandKind.InspectQuality&&s.Tech>=1)||s.Tech>=3;}
     if(tab==2&&row.Action.StartsWith("build:")){
      string kind=row.Action.Substring(6);if(s.GuideStage==1)return kind=="bench";

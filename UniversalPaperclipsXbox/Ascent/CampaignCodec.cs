@@ -18,6 +18,7 @@ namespace UniversalPaperclipsXbox.Ascent
    if(s.Version==2&&s.ActivityRevision==0){s.ActivityRevision=1;s.Activity=new System.Collections.Generic.List<ActivitySample>();s.OfferNext=new System.Collections.Generic.Dictionary<string,long>();s.PlannedPersonal="";s.PlannedBatches=0;}
    if(s.Version==2&&s.PlayRevision==0){s.PlayRevision=1;s.Plans=new System.Collections.Generic.List<OperatingPlan>();s.DeliveredOrders=0;s.MissedOrders=0;}
    if(s.Version==2&&s.PlayRevision==1){s.PlayRevision=2;if(s.CommissioningBatches==null)s.CommissioningBatches=new System.Collections.Generic.Dictionary<string,int>();}
+   if(s.Version==2&&s.AuthorityRevision==0){s.AuthorityRevision=1;s.Decisions=new System.Collections.Generic.List<DecisionRecord>();foreach(var w in s.Workers??new System.Collections.Generic.List<Worker>())w.LastAssignment=-1;}
    if(s.Version==2&&s.PeopleRevision==0){
     s.PeopleRevision=1;s.Rules=new OperatingRules();s.Celebrations=new System.Collections.Generic.List<JourneyEvent>();
     foreach(var w in s.Workers??new System.Collections.Generic.List<Worker>()){w.Name=CampaignEngine.WorkerName(w.Id);w.RecordedSince=s.Ticks;w.JoinedKnown=false;}
@@ -34,6 +35,8 @@ namespace UniversalPaperclipsXbox.Ascent
    Need(s.ActivityRevision==1&&s.Activity!=null&&s.Activity.Count<=241&&s.OfferNext!=null);
    Need(s.CommissioningBatches!=null&&s.CommissioningBatches.All(x=>Content.Recipe.ContainsKey(x.Key)&&x.Value>=0));
    Need(s.DeliveredShipments>=0);
+   Need(s.AuthorityRevision==1&&s.DelegatedTransactions>=0&&s.RobotBatches>=0&&s.CommitBatches>=0&&s.CommitBatches<=s.RobotBatches+s.DelegatedTransactions&&s.LastDisplacementBatch>=0&&s.LastDisplacementBatch<=s.RobotBatches+s.DelegatedTransactions&&s.Decisions!=null&&s.Decisions.Count<=48&&s.Decisions.All(d=>d.Tick>=0&&d.Tick<=s.Ticks&&d.Action!=null&&d.Key!=null));
+   foreach(var w in s.Workers)Need(w.LastAssignment>=-1&&w.RetiredAt>=0&&w.RetiredAt<=s.Ticks);
    Need(s.PeopleRevision==1&&s.Rules!=null&&s.Celebrations!=null&&s.Celebrations.Count<=64&&s.Celebrations.All(x=>x.Tick>=0&&x.Tick<=s.Ticks)&&s.Celebrations.Select(x=>x.Code).Distinct().Count()==s.Celebrations.Count);
    Need(s.Rules.Maintenance>=0&&s.Rules.Maintenance<=3&&s.Rules.RepairBudget>=0&&s.Rules.RepairBudget<=100&&s.Rules.RepairSpent>=0&&s.Rules.Window>=0&&s.Rules.Window<=s.Ticks/1200&&s.Rules.Pattern!=null&&s.Rules.Pattern.Count<=120);
    Need(s.PlayRevision==2&&s.Plans!=null&&s.Plans.Count<=60&&s.Plans.Select(p=>p.AssetId).Distinct().Count()==s.Plans.Count&&s.DeliveredOrders>=0&&s.MissedOrders>=0&&s.Reputation>=0&&s.Reputation<=100);

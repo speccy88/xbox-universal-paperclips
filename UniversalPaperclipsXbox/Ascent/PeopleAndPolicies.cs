@@ -28,7 +28,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public Worker AssignedOperator(Asset a,string role)=>State.Workers.Where(w=>!w.Retired&&w.Assignment==a.Id&&w.Role==role&&w.Arrival==0&&w.Commute==0&&w.Fatigue<95&&!State.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working")).OrderBy(w=>w.Id).FirstOrDefault();
   public static int Skill(Worker w)=>w==null?0:Math.Min(2,(int)(w.WorkedSeconds/1800)+Math.Max(0,w.Education-1));
   public static decimal HourlyWage(Worker w)=>Content.Role[w.Role].Wage*(1+.04m*Math.Max(0,w.Education-1));
-  double HumanEfficiency(Asset a,string role)=>a.Robotic?1:1+.04*Skill(AssignedOperator(a,role));
+  double HumanEfficiency(Asset a,string role)=>RobotOperating(a)?1:1+.04*Skill(AssignedOperator(a,role));
   void RecordMilestone(string code,string en,string fr)
   {
    if(State.Celebrations.Any(x=>x.Code==code))return;
@@ -37,7 +37,7 @@ namespace UniversalPaperclipsXbox.Ascent
   }
   void CreditWork(Asset a,string role,bool batch=false)
   {
-   if(a.Robotic)return;var w=AssignedOperator(a,role);if(w==null)return;
+   if(RobotOperating(a))return;var w=AssignedOperator(a,role);if(w==null)return;
    if(batch)w.Batches++;else w.WorkedSeconds+=Step;
   }
   Result RulesCommand(Command c)

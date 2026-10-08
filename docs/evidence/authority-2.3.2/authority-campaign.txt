@@ -1,0 +1,12 @@
+CAMPAIGN seed=11 policy=import time=05:02:50 era=8 phase=6 cash=6.98 chapters=232/994/1495/2101/3300/5401/7737/11702 wall=00:00:03.7478417
+  stopped:2/running:5/idle:3/staff:6; next=All capabilities acquired
+  continuation: people=0 clip delta=35200 ready=True cash=312.45
+  one hour after ending: clips=35200 cash=312.45 live robotic repair=True
+CAMPAIGN seed=29 policy=integrated time=06:20:50 era=8 phase=6 cash=47.53 chapters=232/994/1733/3265/6607/9010/11701/15883 wall=00:00:07.1134407
+  stopped:9/running:5/idle:5/staff:6; next=All capabilities acquired
+  continuation: people=0 clip delta=35400 ready=True cash=727.09
+  one hour after ending: clips=35400 cash=727.09 live robotic repair=True
+CAMPAIGN seed=103 policy=conservative time=05:10:50 era=8 phase=6 cash=93.85 chapters=232/994/1733/2391/3579/5619/7883/12003 wall=00:00:03.3861040
+  stopped:2/running:5/idle:3/staff:6; next=All capabilities acquired
+  continuation: people=0 clip delta=35400 ready=True cash=282.51
+  one hour after ending: clips=35400 cash=282.51 live robotic repair=True

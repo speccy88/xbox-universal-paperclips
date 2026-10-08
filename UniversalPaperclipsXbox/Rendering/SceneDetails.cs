@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UniversalPaperclipsXbox.Ascent;
 namespace UniversalPaperclipsXbox.Rendering
 {
@@ -59,7 +60,7 @@ namespace UniversalPaperclipsXbox.Rendering
     double h=a.Kind=="shelter"?.8:1.5;
     for(int k=0;k<4;k++){
      double px=x-w*.32+k*w*.2;
-     r.Add(px,h*.65,z-1.03,.2,.29,.015,.42,red:1,green:.75,blue:.43,roughness:.13,emission:s.Phase<5?.32:0);
+     r.Add(px,h*.65,z-1.03,.2,.29,.015,.42,red:1,green:.75,blue:.43,roughness:.13,emission:s.Workers.Any(person=>!person.Retired)?.32:0);
      r.Add(px,h*.65,z-1.05,.018,.32,.025,.15);
     }
     r.Add(x-.4,h+.25,z+.4,.5,.22,.45,.32);for(int k=0;k<5;k++)r.Add(x-.57+k*.075,h+.37,z+.4,.03,.02,.39,.14);
@@ -70,7 +71,7 @@ namespace UniversalPaperclipsXbox.Rendering
     for(int k=0;k<7;k++){r.Add(x+.94,.2+k*.35,z+.48,.14,.04,.035,.6,roughness:.25);}
     r.Add(x+.99,1.35,z+.48,.035,2.8,.04,.55);
    }
-   if(a.Robotic){
+   if(a.Robotic&&!a.RobotParked){
     r.Cylinder(x+.7,.18,z-.8,.42,.25,.18);r.Cylinder(x+.7,1.4,z-.8,.25,.16,.44,tilt:Math.PI/2,roughness:.2);
     r.Add(x+.4+Math.Sin(t)*.15,1.43,z-.8,.12,.12,.12,.22,red:.42,green:.7,blue:.7);
    }

@@ -60,7 +60,7 @@ namespace UniversalPaperclipsXbox.Rendering
     }
     SceneDetails.Installation(r,s,a,x,z,w,time,motion);
     int stock=Math.Min(12,(int)Math.Ceiling(Content.Mass(a.Stock)/8));for(int k=0;k<stock;k++)r.Add(x-w*.35+(k%3)*.38,.15+(k/6)*.3,z+.5+(k/3%2)*.35,.3,.28,.28,.55+(k%2)*.2);
-    if(a.Robotic){r.Add(x+.7,.9,z-.8,.15,1.5,.15,.75);r.Add(x+.5,1.5,z-.8,.9,.15,.15,.85,Math.Sin(cycle));}
+    if(a.Robotic&&!a.RobotParked){r.Add(x+.7,.9,z-.8,.15,1.5,.15,.75);r.Add(x+.5,1.5,z-.8,.9,.15,.15,.85,Math.Sin(cycle));}
     if(a.Fault!=""){r.Add(x,2.7,z,.5,.5,.05,.95);r.Add(x,2.7,z-.04,.08,.35,.03,.1);}
    }
    var building=s.Assets.FirstOrDefault(a=>a.Construction>0&&a.Road);
@@ -74,7 +74,14 @@ namespace UniversalPaperclipsXbox.Rendering
    }
    SceneTraffic.Draw(r,s,motion);
    foreach(var m in s.Maintenance.Where(m=>m.Status=="working").Take(20)){var a=s.Assets.First(asset=>asset.Id==m.AssetId);Position(a.Site,out double x,out double z);if(m.Worker==-2)Spider(r,x,z,time,motion);else Human(r,x-1,z-.5,.5,motion?time:0,true,"mechanic");}
-   if(s.Phase>=5)for(int k=0;k<Math.Min(16,s.Assets.Count);k++){var a=s.Assets[k];Position(a.Site,out double x,out double z);Spider(r,x+Math.Sin((motion?time*.2:0)+k),z-1,time,motion);}
+   if(s.Phase>=3){
+    bool live=s.Assets.Any(a=>a.Kind=="maintenance"&&a.Status=="running");int count=0;
+    foreach(var a in s.Assets.Where(a=>a.Robotic&&!a.RobotParked&&!a.Isolated).Take(16)){
+     Position(a.Site,out double x,out double z);bool running=a.Status=="running";
+     Android(r,x-.8,z-.5,motion&&running?time:0);
+     if(s.Phase>=5&&live&&count++<8)Spider(r,x+Math.Sin((motion?time*.2:0)+a.Id),z-1,time,motion);
+    }
+   }
    for(int site=0;site<s.RemoteSites;site++){double x=43+site*10,z=8+site*8;r.Add(x,-.1,z,8,.2,8,.45);for(int k=0;k<5;k++){r.Add(x-2+(k%3)*2,1,z-2+(k/3)*3,1.4,2,1.5,.65);r.Add(x-2+(k%3)*2,2.6,z-2+(k/3)*3,.3,1.3,.3,.4);}if(s.Phase>=5)Spider(r,x,z,motion?time:0,motion);}
   }
   static void Human(WorldRenderer r,double x,double z,double shade,double t,bool working=false,string role="",double facing=0){
@@ -92,6 +99,10 @@ namespace UniversalPaperclipsXbox.Rendering
    if(working&&(role=="miner"||role=="builder")){r.Add(x,1.28+Math.Sin(t*3)*.12,z+.45,.055,.75,.055,.5,tilt:.7);r.Add(x,1.6+Math.Sin(t*3)*.12,z+.68,.45,.065,.08,.68);}
    if(role=="mechanic"){r.Add(x+.35,.16,z,.35,.26,.24,.26,red:.68,green:.81,blue:.84);r.Add(x+.35,.32,z,.14,.055,.08,.6);}
    if(facing!=0)for(int i=first;i<r.Count;i++){var b=r.Boxes[i];double dx=b.X-x,dz=b.Z-z;b.X=(float)(x+Math.Cos(facing)*dx-Math.Sin(facing)*dz);b.Z=(float)(z+Math.Sin(facing)*dx+Math.Cos(facing)*dz);b.Yaw+=(float)facing;r.Boxes[i]=b;}
+  }
+  static void Android(WorldRenderer r,double x,double z,double t){
+   r.Cylinder(x,1.37,z,.24,.25,.72,roughness:.22);r.Add(x,1.05,z,.31,.42,.24,.45,roughness:.3);r.Add(x,1.4,z-.13,.16,.025,.02,.7,red:.5,green:.8,blue:.9,emission:.5);
+   for(int k=0;k<2;k++){double p=Math.Sin(t*3+k*Math.PI)*.12;r.Cylinder(x-.1+k*.2,.51,z,.085,.66,.67,tilt:p);r.Cylinder(x-.22+k*.44,1.05,z+.15,.07,.48,.7,tilt:.6+p);r.Add(x-.1+k*.2,.12,z+.04,.14,.12,.24,.22);}
   }
   static void Spider(WorldRenderer r,double x,double z,double time,bool motion){r.Add(x,.45,z,.45,.2,.4,.8);for(int k=0;k<6;k++){double t=k*Math.PI/3+(motion?Math.Sin(time*5+k)*.12:0);r.Add(x+Math.Cos(t)*.4,.2,z+Math.Sin(t)*.4,.6,.06,.06,.55,t);}}
  }

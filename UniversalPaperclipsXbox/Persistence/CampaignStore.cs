@@ -17,7 +17,7 @@ namespace UniversalPaperclipsXbox.Persistence
     var file=await folder.TryGetItemAsync(name) as StorageFile;if(file==null)continue;
     try{
      string json=await FileIO.ReadTextAsync(file);var s=CampaignCodec.Decode(json);
-     if(!ReadOnly&&(!json.Contains("\"GuideRevision\":1")||!json.Contains("\"ActivityRevision\":1")||!json.Contains("\"PlayRevision\":2")||!json.Contains("\"PeopleRevision\":1"))){
+     if(!ReadOnly&&(!json.Contains("\"GuideRevision\":1")||!json.Contains("\"ActivityRevision\":1")||!json.Contains("\"PlayRevision\":2")||!json.Contains("\"PeopleRevision\":1")||!json.Contains("\"AuthorityRevision\":1"))){
       // Keep exact pre-upgrade bytes permanently, separately from the rotating backup.
       await file.CopyAsync(folder,"pre-playability-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+name,NameCollisionOption.GenerateUniqueName);
      }

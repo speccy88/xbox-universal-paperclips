@@ -8,7 +8,23 @@ namespace UniversalPaperclipsXbox
 {
  public sealed partial class CampaignPage
  {
-  bool planning;string policyView="";
+  bool planning,advising;string policyView="";
+  void ShowAdvice()
+  {
+   planning=false;policyView="";advising=true;
+   var choices=engine.Recommendations().Select(a=>new MenuEntry("#"+engine.Find(a.AssetId).Site+" · "+a.En,"#"+engine.Find(a.AssetId).Site+" · "+a.Fr,command:a.Command){DetailEn=a.ReasonEn+"\nImmediate cash change: "+Money(a.CashChange)+". This addresses one blocker, not a profit forecast. Other constraints still apply. Revalidated when accepted.",DetailFr=a.ReasonFr+"\nVariation immédiate de trésorerie : "+Money(a.CashChange)+". Ceci traite un blocage, sans prévoir de bénéfice. Les autres contraintes restent. Validation à l'acceptation."}).ToList();
+   choices.Add(new MenuEntry("Inspect authority and recent decisions","Examiner l'autorité et les décisions récentes","authorityhistory"));
+   OperationsPanel("ASSISTANCE — YOUR DECISION","ASSISTANCE — VOTRE DÉCISION",T("X accepts one proposal. Y explains cause and cash. B declines. No applicable proposal means no change is recommended.","X accepte une proposition. Y explique cause et coût. B refuse. Sans proposition applicable, aucun changement conseillé."),choices);
+  }
+  void ShowExceptions()
+  {
+   advising=false;planning=false;policyView="";
+   var rows=new List<MenuEntry>();
+   foreach(var a in engine.State.Assets.Where(a=>a.Id!=0&&a.Construction==0&&a.Status!="running"&&a.Status!="idle").OrderByDescending(a=>a.Fault!="").ThenByDescending(a=>a.Priority).ThenBy(a=>a.Id).Take(12)){
+    var d=engine.Diagnose(a,fullMenus);rows.Add(new MenuEntry("#"+a.Site+" · "+CampaignMenus.Status(a.Status,false),"#"+a.Site+" · "+CampaignMenus.Status(a.Status,true),"diagnose:"+a.Id){DetailEn=d.En,DetailFr=d.Fr});
+   }
+   OperationsPanel("WHAT NEEDS ATTENTION?","QUE FAUT-IL SURVEILLER?",T("Live stop causes, highest priority first. X explains a site and opens its available solutions.","Causes d'arrêt actuelles, priorité haute d'abord. X explique le site et ouvre ses solutions disponibles."),rows);
+  }
   void OperationsPanel(string en,string fr,string body,List<MenuEntry> choices)
   {
    customers=false;tree=false;details=true;report=false;TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;
@@ -18,7 +34,7 @@ namespace UniversalPaperclipsXbox
   }
   void ShowDiagnosis()
   {
-   planning=false;var a=engine.Find(assetId)??engine.Depot;var d=engine.Diagnose(a,fullMenus);
+   advising=false;planning=false;var a=engine.Find(assetId)??engine.Depot;var d=engine.Diagnose(a,fullMenus);
    OperationsPanel("WHAT IS HOLDING UP WORK?","QU'EST-CE QUI BLOQUE?",french?d.Fr:d.En,d.Choices);
   }
   void ShowPlans()
