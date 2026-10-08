@@ -16,6 +16,8 @@ namespace UniversalPaperclipsXbox.Ascent
    if(s.Version==1){s.Version=2;foreach(var a in s.Assets??new System.Collections.Generic.List<Asset>())if(a.Pending!=""&&a.PendingOutputs==null&&Content.Recipe.ContainsKey(a.Pending))a.PendingOutputs=new System.Collections.Generic.Dictionary<string,decimal>(Content.Recipe[a.Pending].Output);if(string.IsNullOrEmpty(s.RunId))s.RunId="prototype-"+s.Random+"-"+s.Ticks;}
    if(s.Version==2&&s.GuideRevision==0){s.GuideRevision=1;s.Guided=true;s.GuideStage=CampaignGuide.ExistingStage(s);s.GuideSeen=s.GuideStage;}
    if(s.Version==2&&s.ActivityRevision==0){s.ActivityRevision=1;s.Activity=new System.Collections.Generic.List<ActivitySample>();s.OfferNext=new System.Collections.Generic.Dictionary<string,long>();s.PlannedPersonal="";s.PlannedBatches=0;}
+   if(s.Version==2&&s.PlayRevision==0){s.PlayRevision=1;s.Plans=new System.Collections.Generic.List<OperatingPlan>();s.DeliveredOrders=0;s.MissedOrders=0;}
+   if(s.Version==2&&s.PlayRevision==1){s.PlayRevision=2;if(s.CommissioningBatches==null)s.CommissioningBatches=new System.Collections.Generic.Dictionary<string,int>();}
   }
   static void Need(bool ok){if(!ok)throw new SerializationException("Invalid or unsupported Industrial Ascent save. Original retained.");}
   public static void Validate(CampaignState s)
@@ -24,6 +26,8 @@ namespace UniversalPaperclipsXbox.Ascent
    Need(s.Cash>=0&&s.Income>=0&&s.Expense>=0&&s.Cash==s.Income-s.Expense);
    Need(s.GuideRevision==1&&s.GuideStage>=0&&s.GuideStage<=9&&s.GuideSeen>=0&&s.GuideSeen<=s.GuideStage);
    Need(s.ActivityRevision==1&&s.Activity!=null&&s.Activity.Count<=241&&s.OfferNext!=null);
+   Need(s.CommissioningBatches!=null&&s.CommissioningBatches.All(x=>Content.Recipe.ContainsKey(x.Key)&&x.Value>=0));
+   Need(s.PlayRevision==2&&s.Plans!=null&&s.Plans.Count<=60&&s.Plans.Select(p=>p.AssetId).Distinct().Count()==s.Plans.Count&&s.DeliveredOrders>=0&&s.MissedOrders>=0&&s.Reputation>=0&&s.Reputation<=100);
    Need(s.Activity.All(x=>x.Tick>=0&&x.Tick<=s.Ticks&&x.Tick>s.Ticks-240&&x.Clips>=0&&x.Received>=0&&x.Spent>=0&&x.Operating+x.Investing+x.Financing==x.Received-x.Spent));
    Need(s.Activity.Select(x=>x.Tick).SequenceEqual(s.Activity.Select(x=>x.Tick).Distinct().OrderBy(x=>x)));
    Need(s.PlannedPersonal==""?s.PlannedBatches==0:new[]{"recover","handclips","contract"}.Contains(s.PlannedPersonal)&&s.PlannedBatches>=1&&s.PlannedBatches<=20);
@@ -43,6 +47,7 @@ namespace UniversalPaperclipsXbox.Ascent
    Need(s.Workers.Select(w=>w.Id).Distinct().Count()==s.Workers.Count);
    foreach(var sh in s.Shipments)Need(Content.Item.ContainsKey(sh.Item)&&sh.Amount>0&&sh.Remaining>=0&&s.Assets.Any(a=>a.Id==sh.To)&&(sh.From==-1||s.Assets.Any(a=>a.Id==sh.From)));
    var e=new CampaignEngine(s);foreach(var a in s.Assets)Need(e.Free(a)>=0&&a.StoredKWh>=0&&a.StoredKWh<=20);
+   foreach(var p in s.Plans){Need(e.Find(p.AssetId)!=null&&p.AssetId!=0&&Content.Recipe.ContainsKey(p.Recipe)&&Content.Recipe[p.Recipe].Machine==e.Find(p.AssetId).Kind&&p.TargetBatches>=1&&p.TargetBatches<=10&&p.Budget>=0&&p.Budget<=100&&p.Spent>=0&&p.Window>=0&&p.Window<=s.Ticks/1200);}
    Need(s.Books.Balanced&&s.Books.Get("cash")==s.Cash&&s.Books.Get("debt")==-s.Debt&&s.Books.Get("investment")==s.Treasury&&s.Treasury>=0&&s.MaintenanceReserve>=0);
    Need(Math.Abs(s.Books.Get("inventory")-s.Books.InventoryCost.Values.Sum()-s.Assets.Sum(a=>a.PendingCost))<.000001m);
    foreach(var m in s.Maintenance)Need((m.Status=="done"||s.Assets.Any(a=>a.Id==m.AssetId))&&Content.Role.ContainsKey(m.Trade)&&Content.Item.ContainsKey(m.Part));

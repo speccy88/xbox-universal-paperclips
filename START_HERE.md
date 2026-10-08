@@ -1,20 +1,18 @@
-# Industrial Ascent — development handoff 2.2.5
+# Industrial Ascent — development checkpoint 2.3.0
 
 This is an incremental, playable expansion of the existing native Xbox UWP game. It is **not the completed 8–12-hour campaign** described in the implementation request. It preserves the original game and saves, adds an independent campaign, and has been installed and launched on the user's Xbox Series X.
 
 ## Play
 
-The tested Debug package is version **2.2.5.0**, with the existing `PaperclipsXbox.Validation` identity and `CN=PaperclipsDevelopment` publisher. On the title screen choose **New campaign** to begin with no cash, staff or factory, or **Original paperclip factory** for the preserved game. **Continue campaign** opens the separate campaign save. Debug validation scenes are labeled unsaved and never replace a campaign.
+The tested Debug package is version **2.3.0.0**, with the existing `PaperclipsXbox.Validation` identity and `CN=PaperclipsDevelopment` publisher. On the title screen choose **New campaign** to begin with no cash, staff or factory, or **Original paperclip factory** for the preserved game. **Continue campaign** opens the separate campaign save. Debug validation scenes are labeled unsaved and never replace a campaign.
 
 Read [README.md](README.md) for the controls, first workshop, research, technology pictograms, accounting, finance, maintenance and takeover tutorial. LB/RB changes tabs; X operates the selected control; A performs personal work. Menu always opens real pause/options, including during the ending.
 
-## What changed in 2.2.5
+## What changed in 2.3.0
 
-Floating retro menus leave more room for the world. Four essential metrics remain visible; B tucks management away, X safely reopens it, and the next-step panel folds at the right edge. Pan/zoom from controller, keyboard or mouse; click the right stick or press F to frame the factory. Options and real pause remain accessible.
+Causal bottleneck explanations, saved stock/purchasing/sales plans, protected line buffers, reputation-linked demand, precision and supply contracts, simpler decision finance and a real powered-commissioning requirement. The small opening and floating noir interface remain intact.
 
-The closer native 3D world adds rounded machinery, industrial details, workers, restrained color, filtered cast shadows and continuous noir materials. HDR lighting is tone-mapped to SDR; there is no claim of HDR10 output. Read the [fresh validation record](docs/NOIR_PRESENTATION_VALIDATION.md) for exact scenes, measurements and remaining acceptance work. Earlier active-play and campaign records remain historical.
-
-All **107 automated checks pass**. In-app routing checks also exercise hidden-menu activation, selection, modal visibility, pause and metrics; they do not replace physical input testing. No simulation balance or save format was changed in this visual increment.
+Read [PLAYABILITY_VALIDATION.md](docs/PLAYABILITY_VALIDATION.md) for the 118 passing checks, three first-hour policies, three connected campaign runs and actual PC/Xbox evidence. [PLAYABILITY_PROGRESS.md](docs/PLAYABILITY_PROGRESS.md) tracks the still-active six-milestone goal. This checkpoint is not the final playtest delivery.
 
 ## What is delivered
 
@@ -27,7 +25,7 @@ All **107 automated checks pass**. In-app routing checks also exercise hidden-me
 
 ## Read before treating this as a release
 
-1. [NOIR_PRESENTATION_VALIDATION.md](docs/NOIR_PRESENTATION_VALIDATION.md): fresh 2.2.5 checks and limitations. [ACTIVE_PLAY_VALIDATION.md](docs/ACTIVE_PLAY_VALIDATION.md) records 2.1.4. [ONBOARDING_VALIDATION.md](docs/ONBOARDING_VALIDATION.md) and [ASCENT_VALIDATION.md](docs/ASCENT_VALIDATION.md) preserve earlier evidence.
+1. [NOIR_PRESENTATION_VALIDATION.md](docs/NOIR_PRESENTATION_VALIDATION.md): historical 2.2.5 checks and limitations. [ACTIVE_PLAY_VALIDATION.md](docs/ACTIVE_PLAY_VALIDATION.md) records 2.1.4. [ONBOARDING_VALIDATION.md](docs/ONBOARDING_VALIDATION.md) and [ASCENT_VALIDATION.md](docs/ASCENT_VALIDATION.md) preserve earlier evidence.
 2. [HANDOFF.md](docs/HANDOFF.md): milestone status and exact remaining work.
 3. [CONTENT_SCOPE.md](docs/CONTENT_SCOPE.md): implemented effects and simplifications.
 4. [ASCENT_DEVELOPMENT.md](docs/ASCENT_DEVELOPMENT.md): toolchain, package signing, save-safe deployment and validation commands.
@@ -45,7 +43,7 @@ Active-play update starting commit: `27b63f1972b84c9ff0488e718ced569f3988c0b7`.
 Active-play core commit: `9c44b178ca445db64432c3ac6f4639e45c426e3b`.
 Validated 2.1.4 UI/package implementation commit: `d8d2474d57da8a0bd7b64548e7a324bb93a64b8f`.
 Noir presentation starting commit: `bd3ee15` (full hash in the validation record).
-Validated 2.2.5 implementation commit: `4cce34f3ceae7738dfb909c6e02a74679f15df7e`.
+Historical 2.2.5 implementation commit: `4cce34f3ceae7738dfb909c6e02a74679f15df7e`.
 The exact ending commit is recorded in the ZIP manifest; the earlier 2.0.6 implementation remains in Git history.
 Branch: `codex/industrial-ascent` in the existing private repository. Later commits add handoff evidence/scripts/documentation; the ZIP's `HANDOFF_MANIFEST.json` records its exact ending commit and file checksums.
 

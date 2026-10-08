@@ -98,7 +98,7 @@ namespace UniversalPaperclipsXbox
   }
   string SimpleDescription(Asset a)
   {
-   if(tab==0)return WorkStatus();if(tab==8)return ResearchChecklist();
+   if(tab==0)return WorkStatus();if(tab==8)return engine.State.Tech==2?engine.ResearchNeeds(french):ResearchChecklist();if(tab==1){var why=engine.Diagnose(a,fullMenus);return french?why.Fr:why.En;}
    if(tab==2)return T("Choose what to build. Review the price and materials before confirming.","Choisissez quoi construire. Vérifiez le prix et les matériaux avant de confirmer.");
    if(tab==3)return T("Hire someone, wait for their arrival, then give them a job. Everyone needs wages.","Embauchez, attendez l'arrivée, puis affectez la personne à une tâche. Gardez de quoi payer les salaires.");
    if(tab==7)return T("Buy supplies here. Deliveries take a little time. Keep some money for wages.","Achetez vos matériaux ici. Les livraisons prennent un peu de temps. Gardez de l'argent pour les salaires.");

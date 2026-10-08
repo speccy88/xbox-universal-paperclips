@@ -4,15 +4,23 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/noir-2.2.5/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playability-2.3.0/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/noir-2.2.5/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playability-2.3.0/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.2.5, using save-disabled development scenes. English and French supported.*
+*Actual Xbox Series X captures from build 2.3.0, using save-disabled development scenes. English and French supported.*
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Historical automated policies reached the ending in approximately 5h01–5h57 of simulated active time; those full runs were not repeated for 2.2.5. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h02–5h58 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+
+## Less repetition, clearer decisions
+
+Once your helper has worked, open **Production → Save a production plan**. Choose to use existing materials, allow capped purchases, or (after workshop organization) sell unpromised output. Targets count factory stock and already queued batches. The line still needs local materials, staff, power and receiving space. Review spending limits and protected wages with Y. Manual production orders suspend the plan; **Suspend plan** leaves already reserved batches intact.
+
+**What is holding up work?** explains the current cause and links to relevant controls. **Next invention → Compare production paths** compares volume, precision and industrial supply. Carefully finished hooks earn better contract prices with inspection, which slows production. On-time customer delivery improves future demand; missed deadlines reduce it. **Shop & money → Can we afford the next step?** separates cash, maintenance reserve, wages and customer promises.
+
+For powered commissioning, build and staff a fuel generator and drawing line, supply fuel and wire rod, and complete **three powered wire batches**. Recovered wire alone cannot unlock DC drives. All existing unlocked capabilities stay unlocked when loading an older campaign.
 
 ## Your first workshop
 
@@ -28,7 +36,7 @@ Choose **New campaign**. An existing Industrial Ascent campaign is archived firs
 
 The **Next step** window keeps the immediate goal visible at the right edge. Click its title, or tuck the management menu away with B and press Y, to expand the advice. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
 
-The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **541 seconds (9:01)** using **34 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
+The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **561 seconds (9:21)** using **35 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
 
 ## Keep work moving
 

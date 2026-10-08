@@ -41,8 +41,9 @@ partial class Program
  }
  sealed class FactoryPolicy
  {
-  public readonly CampaignEngine E;readonly string policy;public int Actions;public string Checkpoint;
+  public readonly CampaignEngine E;readonly string policy;public int Actions;public string Checkpoint;public bool UsePlans;public int EraLimit=8;
   public FactoryPolicy(uint seed,string policy){E=new CampaignEngine(CampaignState.New(seed));this.policy=policy;}
+  public FactoryPolicy(CampaignState start,string policy){E=new CampaignEngine(start);this.policy=policy;}
   CampaignState S=>E.State;
   bool C(CommandKind kind,int target=0,string key="",decimal amount=1,int other=0){var result=E.Execute(new Command{Kind=kind,Target=target,Key=key,Amount=amount,Other=other});if(result.Ok)Actions++;return result.Ok;}
   Asset Find(string kind)=>S.Assets.FirstOrDefault(a=>a.Kind==kind);
@@ -81,24 +82,38 @@ partial class Program
   void Operate(Asset a,string recipe)
   {
    if(!Ready(a))return;var r=Content.Recipe[recipe];Recruit(r.Role,a);if(r.KW>0&&!a.Power)C(CommandKind.Power,a.Id);
+   if(UsePlans){
+    if(a.Pending!=""&&a.Recipe!=recipe)return;
+    if(a.Recipe!=recipe)C(CommandKind.Queue,a.Id,recipe,1);
+    if(E.PlanFor(a.Id)?.Enabled!=true||E.PlanFor(a.Id)?.Recipe!=recipe)C(CommandKind.Plan,a.Id,recipe,5,policy=="precision"&&(recipe=="hooks"||recipe=="screws")?1:2);
+    if(E.PlanFor(a.Id).Budget<Math.Min(100,r.Input.Sum(x=>Content.Item[x.Key].Buy*x.Value)*2))C(CommandKind.PlanBudget,a.Id);
+    return;
+   }
    foreach(var input in r.Input)Supply(a,input.Key,input.Value*4);
    if(a.Pending==""&&(a.Queue==0||a.Recipe!=recipe))C(CommandKind.Queue,a.Id,recipe,1);
   }
   public void Decide()
   {
    if(S.Phase>=4)return;
+   if(UsePlans){
+    CampaignGuide.Visit(S,CampaignGuide.NewTab(S));
+    foreach(var offer in CommerceCatalog.Offers.Where(E.OfferAvailable)){
+     var store=S.Assets.FirstOrDefault(a=>a.Road&&!a.Isolated&&CampaignEngine.Get(a.Stock,offer.Product)>=offer.Quantity&&CampaignEngine.Quality(a,offer.Product)>=offer.Quality);
+     if(store!=null&&C(CommandKind.AcceptOrder,key:offer.Id))C(CommandKind.FulfillOrder,store.Id,offer.Id);
+    }
+   }
    foreach(var a in S.Assets.ToArray()){
     if(!a.Road)C(CommandKind.Connect,a.Id);
     foreach(string waste in new[]{"tailings","slag"})if(CampaignEngine.Get(a.Stock,waste)>20)C(CommandKind.DisposeWaste,a.Id,waste,20);
-    foreach(var item in Content.Items.Where(i=>i.Sell>0&&new[]{"clips","staples","nails","hooks","washers","screws","girder","cabinet","assembly","robot"}.Contains(i.Id))){decimal qty=Math.Min(CampaignEngine.Get(a.Stock,item.Id),Math.Max(0,E.MarketDemand(item)-CampaignEngine.Get(S.MarketSold,item.Id)));if(S.Tech==8&&(item.Id=="robot"||item.Id=="assembly"))continue;if(qty>0)C(CommandKind.Sell,a.Id,item.Id,Math.Min(500,qty));}
+    foreach(var item in Content.Items.Where(i=>i.Sell>0&&new[]{"clips","staples","nails","hooks","washers","screws","girder","cabinet","assembly","robot"}.Contains(i.Id))){decimal qty=Math.Min(CampaignEngine.Get(a.Stock,item.Id),Math.Max(0,E.MarketDemand(item)-CampaignEngine.Get(S.MarketSold,item.Id)));if(S.Tech==8&&(item.Id=="robot"||item.Id=="assembly"))continue;if(UsePlans&&(S.Plans.Any(p=>p.Enabled&&p.Sell&&Content.Recipe[p.Recipe].Output.ContainsKey(item.Id))||policy=="precision"&&(item.Id=="hooks"||item.Id=="screws")))continue;if(qty>0)C(CommandKind.Sell,a.Id,item.Id,Math.Min(500,qty));}
     if(a.Id==0||a.Kind=="warehouse")foreach(string raw in new[]{"ore","concentrate","iron","rod"}){decimal excess=CampaignEngine.Get(a.Stock,raw)-60;if(excess>0)C(CommandKind.Sell,a.Id,raw,Math.Min(20,excess));}
-    decimal scrap=CampaignEngine.Get(a.Stock,"scrap");if(scrap>(S.Tech==0?12:0))C(CommandKind.Sell,a.Id,"scrap",Math.Min(20,scrap-(S.Tech==0?12:0)));
+    decimal scrap=CampaignEngine.Get(a.Stock,"scrap");if(scrap>(S.Tech==0?12:UsePlans?5:0))C(CommandKind.Sell,a.Id,"scrap",Math.Min(20,scrap-(S.Tech==0?12:0)));
     if(Ready(a)&&(a.Fault!=""||a.Condition<55)&&S.Tech>=2&&!S.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status!="done"))C(CommandKind.Repair,a.Id,a.Fault!=""?"corrective":"preventive");
    }
    foreach(var m in S.Maintenance.Where(m=>m.Status=="queued").ToArray()){Recruit(m.Trade);Supply(E.Find(m.AssetId),m.Part,1,0);}
    foreach(var w in S.Workers.Where(w=>w.Assignment>=0&&w.Fatigue>80).ToArray())C(CommandKind.Assign,-1,other:w.Id);
    if(E.Depot.Pending==""&&(E.Depot.Queue==0||E.Depot.Status=="input"))C(CommandKind.Work,key:CampaignEngine.Get(E.Depot.Stock,"wire")>.6m&&S.Tech==0?"handclips":S.Tech>=1?"contract":"recover",amount:5);
-   var bench=Build("bench");if(Ready(bench))Operate(bench,"clips");
+   var bench=Build("bench");if(Ready(bench)) { if(UsePlans&&policy=="precision"&&S.Tech>=1){if(!bench.InspectQuality)C(CommandKind.InspectQuality,bench.Id);Operate(bench,"hooks");}else Operate(bench,"clips"); }
    if(S.Tech==0){if(E.CanResearch)C(CommandKind.Research);return;}
    Build("warehouse");
    var shop=Build("workshop");if(Ready(shop))Operate(shop,CampaignEngine.Get(S.MarketSold,"staples")<E.MarketDemand(Content.Item["staples"])-500?"staples":"nails");
@@ -107,7 +122,8 @@ partial class Program
    double designLoad=S.Assets.Where(a=>a.Recipe!=""&&Content.Recipe.ContainsKey(a.Recipe)).Sum(a=>Content.Recipe[a.Recipe].KW);
    if(S.Tech>=3&&S.Assets.Count(a=>a.Kind=="generator")<Math.Max(S.Tech>=5?2:1,(int)Math.Ceiling(designLoad/32))){var g=Build("generator",true);if(Ready(g)){Recruit("electrician",g);Supply(g,"fuel",8);}}
    foreach(var g in S.Assets.Where(a=>a.Kind=="generator"&&Ready(a))){Recruit("electrician",g);Supply(g,"fuel",8);}
-   if(S.Tech<8){var goal=Content.Technologies[S.Tech];var installation=Build(goal.Installation);Recruit(goal.Role);string recipe=goal.Product=="wire"?"wire":goal.Product;var r=Content.Recipes.FirstOrDefault(r=>r.Id==recipe&&r.Machine!="plot");if(r!=null){var machine=Build(r.Machine);if(CampaignEngine.Get(S.Produced,goal.Product)<goal.Quantity&&Ready(machine)){if(machine.Priority!=2)C(CommandKind.Priority,machine.Id);Operate(machine,r.Id);}}if(E.CanResearch)C(CommandKind.Research);}
+   if(S.Tech<EraLimit){var goal=Content.Technologies[S.Tech];var installation=Build(goal.Installation);Recruit(goal.Role);string recipe=goal.Product=="wire"?"wire":goal.Product;var r=Content.Recipes.FirstOrDefault(r=>r.Id==recipe&&r.Machine!="plot");if(r!=null){var machine=Build(r.Machine);if((CampaignEngine.Get(S.Produced,goal.Product)<goal.Quantity||S.Tech==2&&E.WireCommissioning<3)&&Ready(machine)){if(machine.Priority!=2)C(CommandKind.Priority,machine.Id);Operate(machine,r.Id);}}if(E.CanResearch)C(CommandKind.Research);}
+   if(UsePlans&&policy=="precision"&&S.Tech>=3){var lathe=Build("lathe");if(Ready(lathe)){if(!lathe.InspectQuality)C(CommandKind.InspectQuality,lathe.Id);Operate(lathe,"screws");}}
    if(S.Tech>=8)PrepareAutonomy();
   }
   void Upstream()

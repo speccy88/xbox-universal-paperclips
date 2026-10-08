@@ -48,7 +48,7 @@ namespace UniversalPaperclipsXbox
    // Explicit developer-only scene request. It only loads packaged test data into a
    // save-disabled session; no path supplied by the request can be opened.
    var request=await ApplicationData.Current.LocalFolder.TryGetItemAsync("ascent-validation-request.txt") as StorageFile;
-   if(request!=null){string scene=(await FileIO.ReadTextAsync(request)).Trim();await request.DeleteAsync();if(new[]{"small","medium","endgame","opening","opening-fr","workbench","workbench-fr","medium-fr","workshop","workshop-fr","technology","technology-fr","active-work","active-work-fr","customers","customers-fr","medium-docked","medium-low","medium-opaque","desktop-controls"}.Contains(scene))await StartValidationAsync(scene);}
+   if(request!=null){string scene=(await FileIO.ReadTextAsync(request)).Trim();await request.DeleteAsync();if(new[]{"small","medium","endgame","opening","opening-fr","workbench","workbench-fr","medium-fr","workshop","workshop-fr","technology","technology-fr","active-work","active-work-fr","customers","customers-fr","medium-docked","medium-low","medium-opaque","desktop-controls","plans","plans-fr","diagnosis","diagnosis-fr"}.Contains(scene))await StartValidationAsync(scene);}
 #endif
   }
   void Sound(string id){if(sound&&active&&!suspended&&audio.TryGetValue(id,out var p)){p.PlaybackSession.Position=TimeSpan.Zero;p.Play();}}
@@ -84,10 +84,10 @@ namespace UniversalPaperclipsXbox
   string NextGoal(){if(!engine.Has("bench"))return T("Recover materials, make and sell clips. Build a $12 workbench with 6 kg scrap.","Récupérez, fabriquez et vendez. Établi : 12 $ et 6 kg de rebuts.");if(engine.State.Workers.Count==0)return T("Hire a laborer. Assign them to the workbench and queue clips.","Recrutez un manœuvre, affectez-le à l'établi et lancez des lots.");return engine.ResearchNeeds(french);}
   void BuildMenu()
   {
-   tree=false;details=false;report=false;customers=false;TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;entries.Clear();
+   planning=false;tree=false;details=false;report=false;customers=false;TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;entries.Clear();
    if(confirming){MenuTitle.Text=T("CONFIRM","CONFIRMER");entries.Add(new MenuEntry("Confirm","Confirmer","confirm"));entries.Add(new MenuEntry("Cancel","Annuler","cancel"));}
    else if(options){MenuTitle.Text=T("OPTIONS / PAUSED","OPTIONS / EN PAUSE");DescriptionText.Text=T("Take your time. The game is paused.","Prenez votre temps. Le jeu est en pause.");entries.Add(new MenuEntry("Resume","Reprendre","options"));entries.Add(new MenuEntry("Language: "+(french?"French":"English"),"Langue : "+(french?"Français":"Anglais"),"language"));entries.Add(new MenuEntry("Text: "+(readable?"easy to read":"all pixel"),"Texte : "+(readable?"lecture facile":"tout en pixels"),"readable"));entries.Add(new MenuEntry("Management menus: "+(fullMenus?"show all":"discover gradually"),"Menus : "+(fullMenus?"tout afficher":"découvrir peu à peu"),"fullmenus"));entries.Add(new MenuEntry("Sound: "+sound,"Son : "+(sound?"Activé":"Désactivé"),"sound"));entries.Add(new MenuEntry("Animations: "+motion,"Animations : "+(motion?"Activées":"Désactivées"),"motion"));entries.Add(new MenuEntry("Opaque panels: "+opaque,"Panneaux opaques : "+(opaque?"Oui":"Non"),"opaque"));entries.Add(new MenuEntry("Low graphics quality: "+lowQuality,"Qualité graphique réduite : "+(lowQuality?"Oui":"Non"),"quality"));if(engine!=null){entries.Add(new MenuEntry("Save now","Sauvegarder","save"));entries.Add(new MenuEntry("Load pre-takeover checkpoint","Charger le point avant la prise de contrôle","checkpoint"));entries.Add(new MenuEntry("Journey / statistics","Parcours / statistiques","journal"));}entries.Add(new MenuEntry("Return to title","Retour au titre","title"));entries.Add(new MenuEntry("Exit game","Quitter le jeu","exit"));}
-   else if(title){MenuTitle.Text="INDUSTRIAL ASCENT / 2.2.5";DescriptionText.Text=T("Start small and discover one new idea at a time. Your original factory has its own save.","Commencez petit et découvrez une idée à la fois. Votre usine d'origine garde sa sauvegarde.");entries.Add(new MenuEntry("Continue campaign","Continuer la campagne","continue"));entries.Add(new MenuEntry("New campaign (archive existing)","Nouvelle campagne (archiver l'actuelle)","new"));entries.Add(new MenuEntry("Original paperclip factory","Usine de trombones d'origine","legacy"));entries.Add(new MenuEntry("Options / accessibility","Options / accessibilité","options"));entries.Add(new MenuEntry("Exit","Quitter","exit"));}
+   else if(title){MenuTitle.Text="INDUSTRIAL ASCENT / 2.3.0";DescriptionText.Text=T("Start small and discover one new idea at a time. Your original factory has its own save.","Commencez petit et découvrez une idée à la fois. Votre usine d'origine garde sa sauvegarde.");entries.Add(new MenuEntry("Continue campaign","Continuer la campagne","continue"));entries.Add(new MenuEntry("New campaign (archive existing)","Nouvelle campagne (archiver l'actuelle)","new"));entries.Add(new MenuEntry("Original paperclip factory","Usine de trombones d'origine","legacy"));entries.Add(new MenuEntry("Options / accessibility","Options / accessibilité","options"));entries.Add(new MenuEntry("Exit","Quitter","exit"));}
    else{if(!CampaignGuide.Tabs(engine.State,fullMenus).Contains(tab))tab=0;MenuTitle.Text=CampaignGuide.Name(tab,french).ToUpperInvariant();entries=CampaignMenus.Rows(engine,tab,assetId,fullMenus);selected=selections[tab];}
 #if DEBUG
    if(title&&!options&&!confirming){entries.Add(new MenuEntry("Validate small world (no save)","Valider le petit monde (sans sauvegarde)","validate:small"));entries.Add(new MenuEntry("Validate medium world (no save)","Valider le monde moyen (sans sauvegarde)","validate:medium"));entries.Add(new MenuEntry("Validate ending world (no save)","Valider le monde final (sans sauvegarde)","validate:endgame"));}
@@ -130,6 +130,8 @@ namespace UniversalPaperclipsXbox
    if(dock.ConsumeReveal(GameAction.Activate,ManagementModal)){LayoutDesktop();AnimateMenu();Focus();return;}
    if(selected<0||selected>=entries.Count)return;var entry=entries[selected];if(entry.Command!=null){Apply(entry.Command);return;}
    string action=entry.Action;
+   if(action.StartsWith("route:")){var route=action.Split(':');assetId=int.Parse(route[2]);OpenTab(int.Parse(route[1]));return;}
+
    if(action.StartsWith("visit:")){OpenTab(int.Parse(action.Substring(6)));return;}
    if(action.StartsWith("validate:")){await StartValidationAsync(action.Substring(9));return;}
    if(action.StartsWith("selectasset:")){assetId=int.Parse(action.Substring(12));BuildMenu();return;}
@@ -149,6 +151,10 @@ namespace UniversalPaperclipsXbox
     case "readable":readable=!readable;StoreOptions();BuildMenu();break;
     case "fullmenus":fullMenus=!fullMenus;StoreOptions();BuildMenu();break;
     case "customers":ShowCustomers();break;
+    case "diagnose":ShowDiagnosis();break;
+    case "plans":ShowPlans();break;
+    case "strategies":ShowBusinessChoices();break;
+    case "decisionfinance":ShowReport(engine.DecisionFinance(french));break;
     case "sellclips":decimal sell=CampaignMenus.ClipsToSell(engine);if(sell<=0){feedback=engine.PromisedClips>0?T("These clips are promised. Choose Deliver when the order is ready.","Ces trombones sont promis. Choisissez Livrer quand la commande est prête."):T("No clips ready for a quick sale. Plan production or compare a customer order.","Aucun trombone pour une vente rapide. Prévoyez la production ou comparez une commande.");break;}Apply(new Command{Kind=CommandKind.Sell,Key="clips",Amount=sell});break;
     case "sound":sound=!sound;if(!sound)foreach(var p in audio.Values)p.Pause();StoreOptions();BuildMenu();break;
     case "motion":motion=!motion;StoreOptions();BuildMenu();break;
@@ -175,9 +181,9 @@ namespace UniversalPaperclipsXbox
    }
    Sound("menu");
   }
-  void Apply(Command command){if(engine==null)return;engine.Paused=options||title||confirming;var result=engine.Execute(command);feedback=french?result.Fr:result.En;Sound(result.Ok?"purchase":"error");if(!details&&!tree)BuildMenu();RefreshStatus();}
+  void Apply(Command command){if(engine==null)return;engine.Paused=options||title||confirming;var result=engine.Execute(command);feedback=french?result.Fr:result.En;Sound(result.Ok?"purchase":"error");if(planning)ShowPlans();else if(!details&&!tree)BuildMenu();RefreshStatus();}
   void Confirm(string prompt,Action action){confirming=true;confirmAction=action;DescriptionText.Text=prompt;selected=0;BuildMenu();pad.Reset();}
-  void ShowReport(string text){customers=false;TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;tree=false;details=true;report=true;MenuTitle.Text=T("REPORT / B BACK","RAPPORT / B RETOUR");DescriptionText.Text=T("Scroll to inspect. B returns to management; the factory continues unless paused.","Défilez pour consulter. B revient à la gestion; l’usine continue sauf en pause.");entries=new List<MenuEntry>{new MenuEntry("Back","Retour","back")};selected=0;PresentRows();ActionsPanel.Children.Insert(0,new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,FontSize=30,FontFamily=BodyFont,Margin=new Thickness(0,8,0,16)});MenuScroll.ChangeView(null,0,null,true);RefreshDesktop();}
+  void ShowReport(string text){planning=false;customers=false;TechnologyWindow.Visibility=Visibility.Collapsed;MenuWindow.Visibility=Visibility.Visible;tree=false;details=true;report=true;MenuTitle.Text=T("REPORT / B BACK","RAPPORT / B RETOUR");DescriptionText.Text=T("Scroll to inspect. B returns to management; the factory continues unless paused.","Défilez pour consulter. B revient à la gestion; l’usine continue sauf en pause.");entries=new List<MenuEntry>{new MenuEntry("Back","Retour","back")};selected=0;PresentRows();ActionsPanel.Children.Insert(0,new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,FontSize=30,FontFamily=BodyFont,Margin=new Thickness(0,8,0,16)});MenuScroll.ChangeView(null,0,null,true);RefreshDesktop();}
   void ShowDetails(){if(selected<0||selected>=entries.Count)return;var e=entries[selected];ShowReport((french?e.Fr:e.En)+"\n"+(french?e.DetailFr:e.DetailEn)+(engine!=null&&!options&&!title?"\n\n"+engine.MetricExplanation(french):""));}
   public void Back(){if(confirming){confirming=false;BuildMenu();}else if(details||tree){BuildMenu();}else if(options){options=false;BuildMenu();}else if(CameraAvailable){SetDocked(!dock.IsDocked);}else{options=true;BuildMenu();}pad.Reset();}
   async void VisibilityChanged(object sender,VisibilityChangedEventArgs e){if(e.Visible)Resume();else await SuspendAsync();}

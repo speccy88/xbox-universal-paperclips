@@ -1,0 +1,4 @@
+seed,policy,active_seconds,era,phase,assets,cash,accepted_commands,cash_crisis_seconds,chapter_seconds,stopped_reasons
+11,import,18120,8,6,15,28.25,5166,98,232/1025/1468/2100/3178/5332/7500/11474,stopped:1/running:5/idle:2/staff:7
+29,integrated,21450,8,6,23,32.70,6911,88,232/1025/1700/3154/6362/8447/10837/14933,stopped:5/running:5/idle:3/staff:10
+103,conservative,18250,8,6,15,0.85,5252,131,232/1025/1700/2357/3388/5532/7699/11701,stopped:1/running:5/idle:2/staff:7

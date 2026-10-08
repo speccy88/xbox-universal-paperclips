@@ -15,6 +15,7 @@ partial class Program
  static void Conservation(CampaignEngine e){Check(Math.Abs(e.State.ExternalMass-CampaignCodec.AccountedMass(e.State))<.000001m);Check(e.State.Cash==e.State.Income-e.State.Expense);CampaignCodec.Validate(e.State);}
  static void Main(string[] args)
  {
+  if(args.Contains("--first-hour")){FirstHour(args.Length>1?args[1]:"artifacts/first-hour");return;}
   if(args.Contains("--active-opening")){ActiveOpening(17,args.Length>1?args[1]:"artifacts/active-opening");return;}
   if(args.Contains("--campaign")){CampaignHarness(args.Length>1?args[1]:"artifacts/campaign-harness");return;}
   if(args.Contains("--onboarding")){GuidedWorkshop(args.Length>1?args[1]:"artifacts/onboarding");return;}
@@ -36,7 +37,7 @@ partial class Program
   Test("Demolition cannot discard reserved resources",()=>{var e=Fixture();var a=Asset(e,"bench");Stock(e,a,"wire",1);Check(!Cmd(e,CommandKind.Demolish,a.Id));});
   Test("Market quota prevents unlimited premium sales",()=>{var e=Fixture();Stock(e,e.Depot,"clips",4000);Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:4000));Check(Cmd(e,CommandKind.Sell,key:"clips",amount:3000));Check(!Cmd(e,CommandKind.Sell,key:"clips",amount:1));Conservation(e);});
   foreach(uint seed in new uint[]{11,29,103})Test("Bootstrap policy seed "+seed,()=>Bootstrap(seed));
-  AccountingTests();SystemsTests();GuidanceTests();ActivityTests();
+  AccountingTests();SystemsTests();GuidanceTests();ActivityTests();OperationsTests();
   Console.WriteLine(passed+" passed; "+failed+" failed");Environment.ExitCode=failed==0?0:1;
  }
  static void Bootstrap(uint seed)

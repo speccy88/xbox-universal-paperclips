@@ -72,7 +72,7 @@ namespace UniversalPaperclipsXbox.Ascent
     case 0:return fr?"Récupérez du fil et fabriquez. Pendant le travail, prévoyez la suite ou choisissez un client. Chaque vente finance votre futur établi.":"Collect wire and make clips. While working, plan the next job or choose a customer. Every sale helps fund your workbench.";
     case 1:return fr?"Construire → Établi. Il coûte 12 $ et 6 kg de métal récupéré. Continuez à récupérer et à vendre si besoin.":"Build → Workbench. It costs $12 and 6 kg of recovered metal. Keep collecting and selling if you need more.";
     case 2:return fr?"Équipe → Embaucher. À son arrivée, affectez l'aide à l'établi. Ses salaires sont payés pendant le travail.":"People → Hire a helper. When they arrive, send them to the workbench. Keep money aside for their wages.";
-    case 3:return fr?"Production → Fabriquer 1 000 trombones. Récupérez du fil pendant que l'aide travaille; les livraisons sont automatiques.":"Production → Make 1,000 paperclips. Collect more wire while your helper works; deliveries happen automatically.";
+    case 3:return fr?"Production → Fabriquer 1 000 trombones. Récupérez du fil pendant le travail. Après le premier lot, enregistrez un plan pour réduire les commandes répétées.":"Production → Make 1,000 paperclips. Collect wire while your helper works. After their first batch, save a stock plan to reduce repeated orders.";
     case 4:return fr?"Prochaine invention → Débloquer l'atelier. Il faut 25 $. Vendez aussi les trombones fabriqués par votre aide.":"Next invention → Unlock workshop. You need $25. Sell the clips your helper has made, too.";
     case 5:return fr?"Achetez 15 kg de billettes dans Achats et argent. Puis construisez l'atelier pour 90 $.":"Buy 15 kg of metal stock in Shop & money. Then build the $90 workshop.";
     case 6:return fr?"Choisissez l'atelier en Production. Embauchez un opérateur, donnez-lui du fil et lancez les agrafes. Y explique chaque choix.":"Choose the workshop in Production. Hire an operator, supply wire and make staples. Y explains each choice.";
@@ -87,7 +87,7 @@ namespace UniversalPaperclipsXbox.Ascent
     var c=row.Command;
     if(s.GuideStage<=4&&row.Action=="asset")return false;
     if(tab==0)return c==null?row.Action=="customers"||row.Action.StartsWith("visit:")||(s.StrategicPause&&row.Action=="pausefactory"):c.Kind==CommandKind.Work&&c.Key!="contract";
-    if(tab==1&&c!=null){if(s.GuideStage<=4&&c.Kind==CommandKind.Queue)return c.Key=="clips";return c.Kind==CommandKind.Queue||c.Kind==CommandKind.Stop||s.Tech>=3;}
+    if(tab==1&&c!=null){if(s.GuideStage<=4&&c.Kind==CommandKind.Queue)return c.Key=="clips";return c.Kind==CommandKind.Queue||c.Kind==CommandKind.Stop||(c.Kind==CommandKind.InspectQuality&&s.Tech>=1)||s.Tech>=3;}
     if(tab==2&&row.Action.StartsWith("build:")){
      string kind=row.Action.Substring(6);if(s.GuideStage==1)return kind=="bench";
      if(s.Tech==0)return kind=="bench"||kind=="shelter";
@@ -104,7 +104,7 @@ namespace UniversalPaperclipsXbox.Ascent
     return true;
    }).ToList();
    // Put the first useful production action before stopping a machine.
-   return tab==1&&s.Tech<3?visible.OrderBy(r=>r.Command?.Kind==CommandKind.Stop?1:0).ToList():visible;
+   return tab==1&&s.Tech<3?visible.OrderBy(r=>r.Command?.Kind==CommandKind.Queue?0:r.Command?.Kind==CommandKind.Stop?2:1).ToList():visible;
   }
  }
 }

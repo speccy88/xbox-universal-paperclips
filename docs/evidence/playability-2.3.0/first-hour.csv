@@ -1,0 +1,4 @@
+seed,policy,active_seconds,era,cash,manual_accepted_commands,delivered_customers,missed_customers,powered_asset_seconds,no_running_lines_seconds,chapter_seconds
+17,volume,3600,3,2153.42,94,6,0,624,2,438/854/1446
+29,precision,3600,3,1744.19,133,16,0,1361.5,4,438/973/1800
+103,integrated,3600,3,131.47,173,6,0,2444,2,438/854/1446

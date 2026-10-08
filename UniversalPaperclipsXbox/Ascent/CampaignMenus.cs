@@ -27,6 +27,8 @@ namespace UniversalPaperclipsXbox.Ascent
      rows.Add(new MenuEntry("Strategic pause / resume","Pause stratégique / reprise","pausefactory"));
      rows.Add(new MenuEntry("Journey and reports","Parcours et rapports","journal"));break;
     case 1:
+     if(a.Recipe!=""||a.Fault!="")rows.Add(new MenuEntry("What is holding up work?","Qu'est-ce qui bloque?","diagnose"));
+     if(a.Id!=0&&a.RunSeconds>0&&Content.Recipe.ContainsKey(a.Recipe))rows.Add(new MenuEntry("Save a production plan","Enregistrer un plan de production","plans"));
      if(s.InstalledTechnologies.Contains("plc"))rows.Add(C("PLC repeat orders: "+(a.RepeatOrders?"on":"off"),"Répétition par automate : "+(a.RepeatOrders?"oui":"non"),CommandKind.RepeatOrders,a.Id));
      rows.Add(C("Inspection: "+a.InspectQuality+" · +quality / slower","Inspection : "+(a.InspectQuality?"oui":"non")+" · +qualité / plus lent",CommandKind.InspectQuality,a.Id));
      rows.Add(C(a.Stopped?"Resume work":"Pause this machine",a.Stopped?"Reprendre le travail":"Mettre cette machine en pause",CommandKind.Stop,a.Id));
@@ -48,6 +50,7 @@ namespace UniversalPaperclipsXbox.Ascent
      foreach(string mode in new[]{"inspect","corrective","preventive","improve"})rows.Add(C(mode+" maintenance · "+a.Fault,(mode=="inspect"?"Inspection":mode=="corrective"?"Correction":mode=="preventive"?"Prévention":"Amélioration")+" · "+a.Fault,CommandKind.Repair,a.Id,mode));
      rows.Add(new MenuEntry("Maintenance work orders","Ordres de maintenance","maintenance"));break;
     case 7:
+     rows.Add(new MenuEntry("Can we afford the next step?","Peut-on financer la suite?","decisionfinance"));
      rows.Add(new MenuEntry("Financial statements / lifetime", "États financiers / cumul", "accounts"));rows.Add(new MenuEntry("Last five-minute statement", "Dernier état de cinq minutes", "period"));rows.Add(C("Maintenance reserve: $"+s.MaintenanceReserve+" · cycle 0–200", "Réserve de maintenance : "+s.MaintenanceReserve+" $ · régler",CommandKind.Reserve));
      foreach(var order in s.CustomerOrders)rows.Add(C("Deliver customer order: "+order.Id+" · quality ≥"+order.MinimumQuality,"Livrer la commande : "+order.Id+" · qualité ≥"+order.MinimumQuality,CommandKind.FulfillOrder,a.Id,key:order.Id));
      foreach(var offer in CommerceCatalog.Offers.Where(e.OfferAvailable))rows.Add(OfferRow(offer));
@@ -55,6 +58,7 @@ namespace UniversalPaperclipsXbox.Ascent
      foreach(var i in Content.Items.Where(i=>i.Buy>0)){decimal q=i.Unit=="pc"?1:5;rows.Add(C("Buy "+q+" "+i.En+" · $"+(Math.Round(q*i.Buy,2)),"Acheter "+q+" "+i.Fr+" · $"+(Math.Round(q*i.Buy,2)),CommandKind.Buy,a.Id,key:i.Id,amount:q));}
      rows.Add(C("Borrow $300 · $6 fee + 1% / 5 min","Emprunter 300 $ · frais 6 $ + 1 % / 5 min",CommandKind.Investor));rows.Add(C("Repay loan (up to $50)","Rembourser l’emprunt (max. 50 $)",CommandKind.Dividend));rows.Add(C("Invest $50 cash · 0.25% / 5 min","Placer 50 $ · 0,25 % / 5 min",CommandKind.InvestTreasury,amount:50));rows.Add(C("Withdraw $50 treasury investment","Retirer 50 $ du placement",CommandKind.RedeemTreasury,amount:50));rows.Add(C("Owner distribution · $25 retained profit","Distribution au propriétaire · bénéfice conservé de 25 $",CommandKind.OwnerDraw));rows.Add(C("Resell empty asset · 40% value","Revendre l'équipement vide · 40 %",CommandKind.Demolish,a.Id));break;
     case 8:
+     if(s.Tech>=1)rows.Add(new MenuEntry("Compare production paths","Comparer les voies de production","strategies"));
      rows.Add(new MenuEntry(s.Tech==0?"Unlock workshop · $25":"Develop the next invention",s.Tech==0?"Débloquer l'atelier · 25 $":"Développer la prochaine invention","",new Command{Kind=CommandKind.Research}){DetailEn=e.ResearchNeeds(false),DetailFr=e.ResearchNeeds(true)});
      rows.Add(new MenuEntry("Open branching technology tree","Ouvrir l'arbre technologique","tree"));
      foreach(string id in s.Technologies.Where(x=>!s.InstalledTechnologies.Contains(x)&&TechnologyOperations.Implemented(x))){var n=TechnologyTree.ById[id];rows.Add(C("Commission: "+n.En+" · $"+n.Funding/2,"Mise en service : "+n.Fr+" · $"+n.Funding/2,CommandKind.InstallTechnology,key:id));}break;

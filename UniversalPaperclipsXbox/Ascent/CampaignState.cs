@@ -11,6 +11,9 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public decimal Treasury,MaintenanceReserve;
   [DataMember] public decimal GeneratedKWh,SpilledKWh,StorageLossKWh;
   [DataMember] public decimal Reputation=60;
+  [DataMember] public int PlayRevision=2,DeliveredOrders,MissedOrders;
+  [DataMember] public List<OperatingPlan> Plans=new List<OperatingPlan>();
+  [DataMember] public Dictionary<string,int> CommissioningBatches=new Dictionary<string,int>();
   [DataMember] public List<CustomerOrder> CustomerOrders=new List<CustomerOrder>();
   [DataMember] public List<string> AcceptedOffers=new List<string>();
   [DataMember] public int Version=2,Tech,Orders,NextId=1,Phase,Delegated,Resisted,RemoteSites;
@@ -78,7 +81,7 @@ namespace UniversalPaperclipsXbox.Ascent
   [DataMember] public string Mode,Trade,Part,Status="queued";
   [DataMember] public double Remaining;
  }
- public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch }
+ public enum CommandKind { Work,Build,Connect,Queue,Stop,Hire,Assign,Train,Buy,Sell,Transfer,Power,Speed,Priority,Repair,Research,Delegate,Withdraw,Isolate,Commit,Demolish,Overtime,Automate,FundResearch,InstallTechnology,Educate,Investor,Dividend,InvestTreasury,RedeemTreasury,Reserve,OwnerDraw,AcceptOrder,FulfillOrder,InspectQuality,DisposeWaste,RepeatOrders,ToggleDispatch,Plan,PlanBudget }
  public sealed class Command {public CommandKind Kind;public int Target,Other;public string Key="";public decimal Amount=1;public bool AI;}
  public sealed class Result {public bool Ok;public string En,Fr;public static Result Yes(string en="Order accepted",string fr="Ordre accepté")=>new Result{Ok=true,En=en,Fr=fr};public static Result No(string en,string fr)=>new Result{En=en,Fr=fr};}
  public sealed class SimulationClock

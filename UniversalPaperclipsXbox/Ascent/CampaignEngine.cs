@@ -25,11 +25,13 @@ namespace UniversalPaperclipsXbox.Ascent
   void Log(string message){State.Journal.Add((State.Ticks/4)+"s · "+message);if(State.Journal.Count>80)State.Journal.RemoveAt(0);}
   public string ResearchNeeds(bool fr)
   {
+   if(State.Tech==2)return (fr?"Faites fonctionner la tr�filerie : ":"Run the powered drawing line: ")+WireCommissioning+" / 3 "+(fr?"lots termin�s. Achetez du fil machine; g�n�ratrice aliment�e et personnel requis. Puis 250 $ pour les variateurs.":"batches complete. Buy wire rod; supply a staffed generator and operator. Then $250 for drives.");
    if(State.Tech>=Content.Technologies.Length)return fr?"Toutes les capacités acquises":"All capabilities acquired";
    var t=Content.Technologies[State.Tech];var b=Content.Building[t.Installation];var product=Content.Item[t.Product];var role=Content.Role[t.Role];return (fr?t.Fr:t.En)+" · $"+t.Cost+" · "+(fr?b.Fr:b.En)+" · "+t.Quantity+" "+product.Unit+" "+(fr?product.Fr:product.En)+" · "+(fr?role.Fr:role.En)+" · "+t.Orders+(fr?" commandes":" orders");
   }
   public bool CanResearch=>State.Tech<Content.Technologies.Length&&ResearchReady(Content.Technologies[State.Tech]);
-  bool ResearchReady(TechDef t)=>State.Assets.Any(a=>a.Kind==t.Installation&&a.Construction==0&&a.RunSeconds>0)&&Get(State.Produced,t.Product)>=t.Quantity&&State.Orders>=t.Orders&&State.Workers.Any(w=>w.Role==t.Role&&w.Arrival<=0)&&State.Cash>=t.Cost;
+  public int WireCommissioning=>State.CommissioningBatches.TryGetValue("wire",out var n)?n:0;
+  bool ResearchReady(TechDef t)=>(t.Id!="drive"||WireCommissioning>=3)&&State.Assets.Any(a=>a.Kind==t.Installation&&a.Construction==0&&a.RunSeconds>0)&&Get(State.Produced,t.Product)>=t.Quantity&&State.Orders>=t.Orders&&State.Workers.Any(w=>w.Role==t.Role&&w.Arrival<=0)&&State.Cash>=t.Cost;
 
   public Result Execute(Command c)
   {
@@ -42,6 +44,7 @@ namespace UniversalPaperclipsXbox.Ascent
    if((c.Kind==CommandKind.InvestTreasury||c.Kind==CommandKind.RedeemTreasury)&&c.Amount!=Math.Round(c.Amount,2))return Result.No("Money must use whole cents","Montant en cents entiers requis");
    if((c.Kind==CommandKind.Buy||c.Kind==CommandKind.Sell||c.Kind==CommandKind.Transfer)&&Content.Item.TryGetValue(c.Key,out var unit)&&unit.Unit=="pc"&&c.Amount!=Math.Floor(c.Amount))return Result.No("Pieces must be whole units","Les pièces doivent être entières");
    var commercial=CommerceCommand(c,a);if(commercial!=null)return commercial;
+   var planResult=PlanCommand(c,a);if(planResult!=null)return planResult;
    switch(c.Kind)
    {
     case CommandKind.FundResearch:
@@ -87,9 +90,10 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.Queue:
      if(a==null||!Content.Recipe.TryGetValue(c.Key,out var r)||r.Machine!=a.Kind||r.Tech>State.Tech)return Result.No("Wrong equipment or missing technology","Équipement inadéquat ou technologie absente");
      if(a.Pending!=""&&a.Recipe!=r.Id)return Result.No("Finish the reserved batch before changing product","Terminez le lot réservé avant le changement");
+     if(!applyingPlan&&PlanFor(a.Id)!=null)PlanFor(a.Id).Enabled=false;
      if(a.Recipe!=r.Id){a.Setup=(State.Tech>=5?5:15)*(Installed("lean")?.8:1);a.Recipe=r.Id;}a.Queue=Math.Min(100,a.Queue+(int)Math.Max(1,c.Amount));return Result.Yes();
     case CommandKind.RepeatOrders:
-     if(a==null||a.Id==0||!Installed("plc")||!Content.Recipe.ContainsKey(a.Recipe))return Result.No("Commission PLC sequencing and select a line recipe first","Installez les automates et choisissez une recette de ligne");a.RepeatOrders=!a.RepeatOrders;return Result.Yes();
+     if(a==null||a.Id==0||!Installed("plc")||!Content.Recipe.ContainsKey(a.Recipe))return Result.No("Commission PLC sequencing and select a line recipe first","Installez les automates et choisissez une recette de ligne");a.RepeatOrders=!a.RepeatOrders;if(PlanFor(a.Id)!=null)PlanFor(a.Id).Enabled=false;return Result.Yes();
     case CommandKind.ToggleDispatch:State.AutomaticShipping=!State.AutomaticShipping;return Result.Yes();
     case CommandKind.Stop: if(a==null)return Result.No("No asset","Aucun équipement");a.Stopped=!a.Stopped;return Result.Yes();
     case CommandKind.Hire:
@@ -107,7 +111,7 @@ namespace UniversalPaperclipsXbox.Ascent
      if(a==null||!a.Road||a.Isolated||a.Construction>0||!Content.Item.TryGetValue(c.Key,out var item)||item.Buy<=0||c.Amount<=0||c.Amount*item.Mass>Free(a))return Result.No("Invalid purchase, inaccessible site or full receiving store","Achat invalide, site inaccessible ou entrepôt plein");
      if(Math.Round(item.Buy*c.Amount,2)<=0||!Pay(item.Buy*c.Amount,"inventory"))return Result.No("Insufficient cash","Fonds insuffisants");Add(State.Books.InventoryCost,c.Key,Math.Round(item.Buy*c.Amount,2,MidpointRounding.AwayFromZero));State.ExternalMass+=item.Mass*c.Amount;State.Shipments.Add(new Shipment{From=-1,To=a.Id,Item=c.Key,Amount=c.Amount,Remaining=25+State.Tech*3+Distance(0,a.Site)/3});return Result.Yes();
     case CommandKind.Sell:
-     if(a==null||!a.Road||!Content.Item.TryGetValue(c.Key,out item)||item.Sell<=0||c.Amount<=0||Get(a.Stock,c.Key)<c.Amount)return Result.No("No shippable goods at this site","Aucune marchandise expédiable ici");
+     if(a==null||!a.Road||a.Isolated||!Content.Item.TryGetValue(c.Key,out item)||item.Sell<=0||c.Amount<=0||Get(a.Stock,c.Key)<c.Amount)return Result.No("No shippable goods at this site","Aucune marchandise expédiable ici");
      if(Get(State.MarketSold,c.Key)+c.Amount>MarketDemand(item))return Result.No("Market quota filled; next window every five active minutes","Quota atteint; nouvelle période toutes les cinq minutes actives");
      decimal priceQuality=Quality(a,c.Key);ExpenseMaterial(a,c.Key,c.Amount,"cogs");Add(State.MarketSold,c.Key,c.Amount);State.SoldMass+=item.Mass*c.Amount;Earn(item.Sell*c.Amount*Math.Min(1,priceQuality/80));State.Orders++;return Result.Yes();
     case CommandKind.Transfer: return Ship(a,Find(c.Other),c.Key,c.Amount);
@@ -134,7 +138,7 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.Overtime:State.Overtime=!State.Overtime;return Result.Yes();
     case CommandKind.Demolish:
      if(a==null||a.Id==0||a.Pending!=""||a.Construction>0||Content.Mass(a.Stock)>0||State.Shipments.Any(x=>x.To==a.Id||x.From==a.Id)||State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status!="done"))return Result.No("Empty and stop the asset before resale","Videz et arrêtez l'équipement avant la revente");
-     State.Books.Post("disposal","plant",a.BookValue);Earn(Content.Building[a.Kind].Cost*.4m,"disposal","investing");State.Assets.Remove(a);foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
+     State.Books.Post("disposal","plant",a.BookValue);Earn(Content.Building[a.Kind].Cost*.4m,"disposal","investing");State.Assets.Remove(a);State.Plans.RemoveAll(p=>p.AssetId==a.Id);foreach(var worker in State.Workers.Where(x=>x.Assignment==a.Id))worker.Assignment=-1;return Result.Yes();
    }
    return Result.No("Unknown order","Ordre inconnu");
   }
@@ -142,7 +146,7 @@ namespace UniversalPaperclipsXbox.Ascent
   {
    if(from==null||to==null||from==to||!from.Road||!to.Road||!Content.Item.ContainsKey(item)||amount<=0||Get(from.Stock,item)<amount||amount*Content.Item[item].Mass>Free(to))return Result.No("Route, local stock or receiving capacity unavailable","Route, stock local ou capacité indisponible");
    if(from.Isolated!=to.Isolated)return Result.No("District isolated","Secteur isolé");
-   int lanes=1+State.Workers.Count(w=>w.Role=="laborer"&&w.Assignment==-1&&w.Arrival<=0);if(State.Tech>=3)lanes+=2;if(Installed("operations"))lanes++;if(State.Phase>=3)lanes+=State.Assets.Count(x=>x.Robotic);
+   int lanes=TransportLanes;
    if(Content.Item[item].Unit=="pc"&&amount!=Math.Floor(amount))return Result.No("Shipment needs whole pieces","Chargement de pièces entières requis");
    if(State.Shipments.Count(x=>x.From>=0)>=lanes)return Result.No("All transport capacity is busy","Transport saturé");
    decimal max=State.Tech<2?8:State.Tech<5?30:80;if(amount*Content.Item[item].Mass>max)return Result.No("Shipment exceeds vehicle capacity","Chargement trop lourd");
@@ -216,9 +220,10 @@ namespace UniversalPaperclipsXbox.Ascent
     a.Progress+=Step*a.Speed*gain*(a.InspectQuality?.85:1);a.RunSeconds+=Step;a.Status="running";
     if(a.Id!=0){a.Condition=Math.Max(0,a.Condition-Step*.006*a.Speed*a.Speed*TechnologyOperations.WearFactor(State)/(1+a.Upgrade*.2));
      if(State.Ticks%240==0&&a.Condition<75&&NextRandom()<(uint)((100-a.Condition)*2)){a.Fault=a.Kind=="controls"?"sensor":r.KW>0&&a.Failures%2==1?"electrical":"bearing";a.Failures++;Log("Fault / Panne: "+a.Id+" "+a.Fault);}}
-    if(a.Progress>=r.Seconds){FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
+    if(a.Progress>=r.Seconds){State.CommissioningBatches[r.Id]=State.CommissioningBatches.TryGetValue(r.Id,out var batches)?batches+1:1;FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
    }
    AdvanceCustomers();FinishPower();
+   if(State.Ticks%8==0)AdvancePlans();
    if(State.Ticks%8==0&&State.AutomaticShipping)AutoShip();
    if(State.Ticks%40==0)Narrative();
    CampaignGuide.Update(State);
@@ -232,7 +237,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if(EnergyCatalog.ByKind.TryGetValue(a.Kind,out var supply)&&supply.Fuel!="")needs[supply.Fuel]=supply.Fuel=="nuclearfuel"?.01m:5;
     if(Content.Recipe.TryGetValue(a.Recipe,out var r))foreach(var n in r.Input)needs[n.Key]=n.Value*2;
     foreach(var m in State.Maintenance.Where(x=>x.AssetId==a.Id&&x.Status=="queued"&&x.Mode!="inspect"))needs[m.Part]=1;
-    foreach(var n in needs){decimal inFlight=State.Shipments.Where(x=>x.To==a.Id&&x.Item==n.Key).Sum(x=>x.Amount);var source=State.Assets.Where(x=>x!=a&&x.Road&&!x.Isolated&&x.Construction==0&&Get(x.Stock,n.Key)>0).OrderBy(x=>Distance(x.Site,a.Site)).ThenBy(x=>x.Id).FirstOrDefault();if(source==null)continue;decimal q=Math.Min(Math.Max(0,n.Value-Get(a.Stock,n.Key)-inFlight),Get(source.Stock,n.Key));q=Math.Min(q,Math.Min(Free(a),State.Tech<2?8:30)/Content.Item[n.Key].Mass);if(Content.Item[n.Key].Unit=="pc")q=Math.Floor(q);if(q>0)Ship(source,a,n.Key,q);}
+    foreach(var n in needs){decimal inFlight=State.Shipments.Where(x=>x.To==a.Id&&x.Item==n.Key).Sum(x=>x.Amount);var source=State.Assets.Where(x=>x!=a&&x.Road&&!x.Isolated&&x.Construction==0&&AvailableToShip(x,n.Key)>0).OrderBy(x=>Distance(x.Site,a.Site)).ThenBy(x=>x.Id).FirstOrDefault();if(source==null)continue;decimal q=Math.Min(Math.Max(0,n.Value-Get(a.Stock,n.Key)-inFlight),AvailableToShip(source,n.Key));q=Math.Min(q,Math.Min(Free(a),State.Tech<2?8:30)/Content.Item[n.Key].Mass);if(Content.Item[n.Key].Unit=="pc")q=Math.Floor(q);if(q>0)Ship(source,a,n.Key,q);}
     if(a.Kind!="warehouse")foreach(var kv in a.Stock.OrderBy(x=>x.Key).ToArray()){if(needs.ContainsKey(kv.Key)||kv.Value<=0||(kv.Key=="robot"&&a.Recipe!="robot")||kv.Key=="drive")continue;var dest=State.Assets.Where(x=>(x.Kind=="plot"||x.Kind=="warehouse")&&x.Road&&!x.Isolated&&x.Construction==0&&Free(x)>=Content.Item[kv.Key].Mass).OrderBy(x=>Distance(x.Site,a.Site)).ThenBy(x=>x.Id).FirstOrDefault();if(dest==null)continue;decimal q=Math.Min(kv.Value,Math.Min(Free(dest),State.Tech<2?8:30)/Content.Item[kv.Key].Mass);if(Content.Item[kv.Key].Unit=="pc")q=Math.Floor(q);if(q>0)Ship(a,dest,kv.Key,q);}
    }
   }

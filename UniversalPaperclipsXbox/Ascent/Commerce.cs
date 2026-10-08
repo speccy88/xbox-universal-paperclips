@@ -20,6 +20,8 @@ namespace UniversalPaperclipsXbox.Ascent
    new OfferDef{Id="localshop",En="Nearby shop",Fr="Boutique du quartier",Product="clips",Era=0,Quantity=100,Premium=1.08m,Quality=80,Seconds=60,CooldownSeconds=60},
    new OfferDef{Id="stationery",En="Stationery distributor",Fr="Distributeur de papeterie",Product="clips",Era=0,Quantity=500,Premium=1.15m,Quality=80},
    new OfferDef{Id="builder",En="Construction customer",Fr="Client du bâtiment",Product="nails",Era=1,Quantity=500,Premium=1.2m,Quality=85},
+   new OfferDef{Id="toolshop",En="Carefully finished hooks",Fr="Crochets de finition soignée",Product="hooks",Era=1,Quantity=200,Premium=1.5m,Quality=94},
+   new OfferDef{Id="supply",En="Independent wire mill",Fr="Tréfilerie indépendante",Product="rod",Era=3,Quantity=40,Premium=1.65m,Quality=85},
    new OfferDef{Id="precision",En="Precision fastener order",Fr="Commande de vis de précision",Product="screws",Era=3,Quantity=400,Premium=1.4m,Quality=94},
    new OfferDef{Id="structural",En="Structural contractor",Fr="Entrepreneur en structures",Product="girder",Era=4,Quantity=4,Premium=1.35m,Quality=92},
    new OfferDef{Id="controls",En="Industrial controls customer",Fr="Client en commande industrielle",Product="cabinet",Era=5,Quantity=3,Premium=1.4m,Quality=95}
@@ -30,7 +32,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public decimal MarketDemand(ItemDef item)
   {
    decimal variation=new[]{1m,.85m,1.15m,.95m}[(State.Ticks/1200)%4];
-   return Math.Floor(item.Demand*variation*(1+(Installed("sales")?.1m:0)+(Installed("marketing")?.15m:0)));
+   return Math.Floor(item.Demand*variation*(1+(State.Reputation-60)/200)*(1+(Installed("sales")?.1m:0)+(Installed("marketing")?.15m:0)));
   }
   public static decimal Quality(Asset a,string item)
   {
@@ -70,7 +72,7 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.FulfillOrder:
      var order=State.CustomerOrders.FirstOrDefault(o=>o.Id==c.Key);
      if(order==null||a==null||!a.Road||a.Isolated||Get(a.Stock,order.Product)<order.Quantity||Quality(a,order.Product)<order.MinimumQuality)return Result.No("Local stock, route or required quality missing","Stock local, route ou qualité requise insuffisants");
-     ExpenseMaterial(a,order.Product,order.Quantity,"cogs");State.SoldMass+=order.Quantity*Content.Item[order.Product].Mass;Earn(order.Quantity*Content.Item[order.Product].Sell*order.Premium);State.CustomerOrders.Remove(order);State.Orders++;State.Reputation=Math.Min(100,State.Reputation+5);return Result.Yes();
+     ExpenseMaterial(a,order.Product,order.Quantity,"cogs");State.SoldMass+=order.Quantity*Content.Item[order.Product].Mass;Earn(order.Quantity*Content.Item[order.Product].Sell*order.Premium);State.CustomerOrders.Remove(order);State.Orders++;State.DeliveredOrders++;State.Reputation=Math.Min(100,State.Reputation+5);return Result.Yes();
     case CommandKind.DisposeWaste:
      if(a==null||(c.Key!="tailings"&&c.Key!="slag")||!a.Road||c.Amount<=0||Get(a.Stock,c.Key)<c.Amount||!Pay(c.Amount*.05m,"utilities"))return Result.No("Need accessible waste, haul capacity and disposal funding","Résidus accessibles, transport et financement requis");
      ExpenseMaterial(a,c.Key,c.Amount,"utilities");State.UsedMass+=c.Amount;return Result.Yes();
@@ -80,7 +82,7 @@ namespace UniversalPaperclipsXbox.Ascent
   void AdvanceCustomers()
   {
    foreach(var order in State.CustomerOrders.Where(o=>o.Deadline<=State.Ticks).ToArray()){
-    decimal charge=Math.Min(State.Cash,Math.Round(order.Quantity*Content.Item[order.Product].Sell*order.Premium*.05m,2));Pay(charge,"administration");State.Reputation=Math.Max(0,State.Reputation-8);State.CustomerOrders.Remove(order);Log("Customer deadline missed / Échéance client manquée: "+order.Id);
+    decimal charge=Math.Min(State.Cash,Math.Round(order.Quantity*Content.Item[order.Product].Sell*order.Premium*.05m,2));Pay(charge,"administration");State.MissedOrders++;State.Reputation=Math.Max(0,State.Reputation-8);State.CustomerOrders.Remove(order);Log("Customer deadline missed / Échéance client manquée: "+order.Id);
    }
   }
  }

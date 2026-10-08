@@ -1,3 +1,5 @@
+> Current work: 2.3.0 playability checkpoint on `codex/industrial-ascent`. See [PLAYABILITY_PROGRESS.md](PLAYABILITY_PROGRESS.md) and [PLAYABILITY_VALIDATION.md](PLAYABILITY_VALIDATION.md). The material below describes earlier checkpoints; six-milestone engineering completion is still in progress.
+
 # Industrial Ascent implementation handoff
 
 Checkpoint: native UWP Debug **2.2.5.0**, original baseline `7a22917a86bc06176b4a1a5edc43dd497c40718f`, active-play start `27b63f1972b84c9ff0488e718ced569f3988c0b7`, branch `codex/industrial-ascent`. Source was extended in place; no framework migration, package identity change, legacy-save conversion, uninstall, force-push or repository visibility change occurred.

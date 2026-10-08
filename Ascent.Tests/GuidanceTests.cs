@@ -25,9 +25,9 @@ partial class Program
   Test("Visible sale quote matches actual money even for low quality clips",()=>{var e=new CampaignEngine(CampaignState.New());Stock(e,e.Depot,"clips",275);e.Depot.QualityTotals["clips"]=275*63;decimal quote=CampaignMenus.ClipSaleValue(e);Check(Cmd(e,CommandKind.Sell,key:"clips",amount:CampaignMenus.ClipsToSell(e)));Check(e.State.Cash==quote&&quote<275*.06m);Conservation(e);});
   Test("Guided UI path reaches a workshop without hidden commands or gifts",()=>GuidedWorkshop(null));
  }
- static void GuidedWorkshop(string folder)
+ static CampaignState GuidedWorkshop(string folder,uint seed=17)
  {
-  var e=new CampaignEngine(CampaignState.New(17));long first=-1;int actions=0;
+  var e=new CampaignEngine(CampaignState.New(seed));long first=-1;int actions=0;
   if(folder!=null){Directory.CreateDirectory(folder);File.WriteAllText(Path.Combine(folder,"opening.json"),CampaignCodec.Encode(e.State));}
   Func<int,int,CommandKind,string,bool> offered=(tab,at,kind,key)=>CampaignGuide.Tabs(e.State).Contains(tab)&&CampaignMenus.Rows(e,tab,at).Any(r=>r.Command?.Kind==kind&&(key==""||r.Command.Key==key));
   for(int i=0;i<1200*4;i++){
@@ -52,7 +52,7 @@ partial class Program
     Check(offered(0,0,CommandKind.Work,task));Check(Cmd(e,CommandKind.Work,key:task,amount:5));actions++;
    }
    e.Tick();if(i%240==0)Conservation(e);
-   if(e.Has("workshop")){Check(first>=270*4&&first<=330*4);Check(s.GuideStage==6);Conservation(e);Console.WriteLine("  guided start: first feature="+first/4+"s, workshop="+s.Ticks/4+"s, choices="+actions+", cash="+s.Cash);if(folder!=null)File.WriteAllText(Path.Combine(folder,"guided-workshop.json"),CampaignCodec.Encode(s));return;}
+   if(e.Has("workshop")){Check(first>=270*4&&first<=330*4);Check(s.GuideStage==6);Conservation(e);Console.WriteLine("  guided start: first feature="+first/4+"s, workshop="+s.Ticks/4+"s, choices="+actions+", cash="+s.Cash);if(folder!=null)File.WriteAllText(Path.Combine(folder,"guided-workshop.json"),CampaignCodec.Encode(s));return s;}
   }
   throw new Exception("Guided menu route did not reach workshop within twenty active minutes");
  }
