@@ -1,0 +1,17 @@
+{
+  "captured_utc": "2026-10-08T19:21:54.6859305Z",
+  "version": "2.2.5.0",
+  "package_identity": "PaperclipsXbox.Validation",
+  "configuration": "Debug x64 UWP",
+  "process_responding": true,
+  "scene": "desktop-controls",
+  "existing_files_unchanged_since_before_install": {
+    "save.json": true,
+    "save.backup.json": true,
+    "ascent-v1.json": true,
+    "ascent-v1.backup.json": true
+  },
+  "in_app_routing_checks_passed": true,
+  "physical_input_tested": false,
+  "native_pc_screenshot_available": false
+}

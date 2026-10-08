@@ -1005,3 +1005,10 @@ The supplied TypeSafe reference shows offset desktop windows, black title bars, 
 User request: “You also need to have always something to do, not wait after things to finish to do something, you need to be kept busy, but make smart choices to get things going. You need to have clear metrics that you can see, at first not too many, the things you need like production, stock and cash (and cashflow)”
 
 Preserve gradual feature discovery, simple language and readable grayscale floating windows. Implement useful planning and selling choices during ongoing work; avoid additional compulsory clicking, free resources or duplicated personal labor. Expose a small dashboard using actual simulation output and transactions, with clear units and scope.
+
+
+## Subsequent presentation request — October 8, 2026
+
+Keep the menus the user likes, but give them subtle floating 3D depth, inspired by the supplied Dead Space interface reference. Push secondary/unused menus toward the sides to expose the world. Always show important metrics. Increase world definition and detail, reduce the miniature appearance, add restrained color and modern noir depth through lighting, materials and shadows, with high dynamic range for detail. Keep the factory/city visibly connected to the real simulation.
+
+Standing repository instruction: update README gameplay screenshots to actual captures from every new game build. Do not label old evidence as current. The reference image is not an asset license and is not included in the deliverable.

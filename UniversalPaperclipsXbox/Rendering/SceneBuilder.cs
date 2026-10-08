@@ -8,18 +8,23 @@ namespace UniversalPaperclipsXbox.Rendering
   public static void Position(int site,out double x,out double z){x=(site%10)*3.4;z=(site/10)*5.2;}
   public static void Build(WorldRenderer r,CampaignState s,double time,bool motion,int selected=-1)
   {
-   r.Clear();r.Add(14,-.2,12,44,.35,40,.48);
-   r.Add(14,-.01,29,42,.04,3.5,.25);
-   for(int row=0;row<6;row++){if(s!=null&&s.Assets.Any(a=>a.Road&&a.Site/10==row))r.Add(15,.01,row*5.2-1.8,36,.025,.5,.28);for(int col=0;col<11;col++)r.Add(col*3.4-1.6,.015,row*5.2, .035,.02,3.5,.62);}
+   r.Clear();r.Add(14,-.25,12,180,.35,160,.24,roughness:1,red:.88,green:.95,blue:1);
+   r.Add(14,-.04,29,44,.04,3.5,.09,roughness:1);
+   for(int row=0;row<6;row++)if(s!=null&&s.Assets.Any(a=>a.Road&&a.Site/10==row)){
+    double end=s.Assets.Where(a=>a.Road&&a.Site/10==row).Max(a=>(a.Site%10+Content.Building[a.Kind].Width)*3.4)-1;
+    r.Add((end-2)/2,-.015,row*5.2-1.8,end+2,.035,.85,.07,roughness:.96);
+    r.Add((end-2)/2,.015,row*5.2-2.27,end+2,.12,.1,.4);
+    for(double k=-1;k<end;k+=1.8)r.Add(k,.01,row*5.2-1.8,.65,.02,.04,.6,red:1,green:.9,blue:.6);
+   }
    if(s==null){r.Add(0,.03,0,2.4,.08,2.4,.62);return;}
    foreach(var a in s.Assets){Position(a.Site,out double x,out double z);x+=(Content.Building[a.Kind].Width-1)*1.7;double w=Content.Building[a.Kind].Width*3.4-.5;
-    r.Add(x,.015,z,w,.05,2.6,a.Isolated?.25:.65);
+    r.Add(x,.015,z,w,.05,2.6,a.Isolated?.12:.3);
     if(a.Road)r.Add(x,.01,z-1.6,1,.03,1,.32);
     if(a.Construction>0){double h=Math.Max(0,1-a.Construction/Content.Building[a.Kind].Seconds);r.Add(x,.1+h*.6,z,w*.85,.2+h,1.8,.67);for(int k=0;k<4;k++)r.Add(x-w/2+(k%2)*w,1,z-.9+(k/2)*1.8,.05,2,.05,.8);continue;}
-    double cycle=motion&&a.Status=="running"?time*3:0;double shade=a.Fault!=""?.28:a.Stopped?.4:.78;
+    double cycle=motion&&a.Status=="running"?time*3:0;double shade=a.Fault!=""?.28:a.Stopped?.36:.54;
     if(a.Id==selected){r.Add(x,.1,z-1.4,w,.08,.06,1);r.Add(x,.1,z+1.4,w,.08,.06,1);r.Add(x-w/2,.1,z,.06,.08,2.8,1);r.Add(x+w/2,.1,z,.06,.08,2.8,1);}
     if(s.Phase>=5&&(a.Kind=="housing"||a.Kind=="shelter"||a.Kind=="services"))shade=.3;
-    if(a.Kind=="plot"){r.Add(x,.05,z,2.3,.1,2.3,.57);}
+    if(a.Kind=="plot"){r.Add(x,.05,z,2.3,.1,2.3,.22,roughness:1);}
     else if(a.Kind=="bench"){r.Add(x,.7,z,2,.13,1,.72);for(int k=0;k<4;k++)r.Add(x-.8+(k%2)*1.6,.35,z-.4+(k/2)*.8,.1,.7,.1,.4);r.Add(x,.9,z,.8,.15,.4,.9);}
     else if(a.Kind=="housing"||a.Kind=="shelter"||a.Kind=="services"||a.Kind=="training"||a.Kind=="compute"||a.Kind=="lab"||a.Kind=="school"||a.Kind=="college"||a.Kind=="university"){
      double height=a.Kind=="shelter"?.8:1.5;r.Add(x,height/2,z,w*.85,height,1.9,shade);r.Add(x,height+.1,z,w,.2,2.15,.36);for(int k=0;k<4;k++)r.Add(x-w*.32+k*w*.2,height*.65,z-1,.25,.35,.04,.2);r.Add(x,height*.35,z-1,.35,height*.7,.05,.3);
@@ -38,19 +43,20 @@ namespace UniversalPaperclipsXbox.Rendering
      r.Add(x,1,z,.9,.09,.1,.9,Math.Sin(cycle)*.5);
      if(s.InstalledTechnologies.Contains("excavators")){r.Add(x+1,.4,z,.8,.4,1.5,.4);r.Add(x+1,1,z,.6,.8,.8,.8);for(int k=0;k<5;k++)r.Add(x+1-k*.22,1.4+k*.06,z-.6,.3,.16,.2,.7);r.Add(x-.1,.9+Math.Sin(cycle)*.1,z-.6,.4,.35,.5,.3);}
     }else if(a.Kind=="smelter"||a.Kind=="steelworks"||EnergyCatalog.ByKind.ContainsKey(a.Kind)){
-     for(int k=0;k<8;k++){double t=k*Math.PI/4;r.Add(x+Math.Cos(t)*.65,.8,z+Math.Sin(t)*.65,.55,1.6,.4,shade,t);}
-     r.Add(x+.7,1.5,z+.5,.3,3,.3,.3);r.Add(x,.8,z-.8,.5,.5,.15,a.Status=="running"?.95:.2);
+     r.Cylinder(x,.8,z,1.5,1.6,shade,roughness:.48);r.Cylinder(x,1.62,z,1.62,.12,.24);
+     r.Cylinder(x+.7,1.5,z+.5,.3,3,.22);r.Add(x,.8,z-.8,.5,.5,.15,a.Status=="running"?.9:.1,red:1,green:.38,blue:.08,emission:a.Status=="running"?2:0);
      if(cycle>0)for(int k=0;k<3;k++)r.Add(x+.7,3+(time*.25+k*.5)%1.5,z+.5,.2+k*.07,.12,.2+k*.07,.48);
     }else if(a.Kind=="warehouse"){
-     r.Add(x,1.2,z+1,w,2.4,.12,.64);r.Add(x-w/2,1.2,z,.12,2.4,2.1,.55);r.Add(x+w/2,1.2,z,.12,2.4,2.1,.55);r.Add(x,2.5,z,w,.15,2.3,.4);
+     r.Add(x,1.2,z-1,w,2.4,.12,.5);r.Add(x-w/2,1.2,z,.12,2.4,2.1,.42);r.Add(x+w/2,.5,z,.12,1,2.1,.42);r.Add(x,2.5,z-.72,w,.15,.65,.4);
     }else{
      // Open-sided industrial hall: visible moving equipment, no opaque roof over the machines.
      if(Content.Building[a.Kind].Width>1){for(int k=0;k<4;k++)r.Add(x-w*.45+(k%2)*w*.9,1.2,z-1+(k/2)*2,.1,2.4,.1,.45);r.Add(x,2.4,z+.9,w,.2,.2,.6);}
      r.Add(x,.25,z,1.7,.5,1.1,.4);r.Add(x-.6,.9,z,.25,1.4,.9,shade);r.Add(x+.6,.9,z,.25,1.4,.9,shade);r.Add(x,1.6,z,1.6,.2,.8,shade);
-     if(a.Kind=="mill"||a.Kind=="drawing"||a.Kind=="lathe")for(int k=0;k<3;k++)r.Add(x-.5+k*.5,.75,z,.28,.3,.8,.88,cycle);
+     if(a.Kind=="mill"||a.Kind=="drawing"||a.Kind=="lathe")for(int k=0;k<3;k++)r.Cylinder(x-.5+k*.5,.75,z,.35,.85,.5,cycle,Math.PI/2,roughness:.2);
      else r.Add(x,1+Math.Sin(cycle)*.15,z,.7,.3,.6,.85);
      r.Add(x+1,.65,z+.4,.35,1.3,.3,.72); // Motor/control cabinet at each powered installation.
     }
+    SceneDetails.Installation(r,s,a,x,z,w,time,motion);
     int stock=Math.Min(12,(int)Math.Ceiling(Content.Mass(a.Stock)/8));for(int k=0;k<stock;k++)r.Add(x-w*.35+(k%3)*.38,.15+(k/6)*.3,z+.5+(k/3%2)*.35,.3,.28,.28,.55+(k%2)*.2);
     if(a.Robotic){r.Add(x+.7,.9,z-.8,.15,1.5,.15,.75);r.Add(x+.5,1.5,z-.8,.9,.15,.15,.85,Math.Sin(cycle));}
     if(a.Fault!=""){r.Add(x,2.7,z,.5,.5,.05,.95);r.Add(x,2.7,z-.04,.08,.35,.03,.1);}
@@ -64,7 +70,18 @@ namespace UniversalPaperclipsXbox.Rendering
    if(s.Phase>=5)for(int k=0;k<Math.Min(16,s.Assets.Count);k++){var a=s.Assets[k];Position(a.Site,out double x,out double z);Spider(r,x+Math.Sin((motion?time*.2:0)+k),z-1,time,motion);}
    for(int site=0;site<s.RemoteSites;site++){double x=43+site*10,z=8+site*8;r.Add(x,-.1,z,8,.2,8,.45);for(int k=0;k<5;k++){r.Add(x-2+(k%3)*2,1,z-2+(k/3)*3,1.4,2,1.5,.65);r.Add(x-2+(k%3)*2,2.6,z-2+(k/3)*3,.3,1.3,.3,.4);}if(s.Phase>=5)Spider(r,x,z,motion?time:0,motion);}
   }
-  static void Human(WorldRenderer r,double x,double z,double shade,double t){r.Add(x,.8,z,.18,.18,.18,shade);r.Add(x,.5,z,.2,.4,.15,shade*.65);for(int k=0;k<2;k++){r.Add(x-.09+k*.18,.18,z+Math.Sin(t*5+k*Math.PI)*.08,.08,.35,.1,.25);r.Add(x-.18+k*.36,.5,z+Math.Sin(t*5+k*Math.PI)*.1,.07,.3,.09,shade);}}
+  static void Human(WorldRenderer r,double x,double z,double shade,double t){
+   r.Cylinder(x,1.4,z,.23,.24,.48,red:1,green:.83,blue:.7,roughness:.9);
+   r.Cylinder(x,1.54,z,.29,.09,.62,red:1,green:.76,blue:.39,roughness:.55);
+   r.Add(x,1.04,z,.34,.49,.23,.4,red:.62,green:.79,blue:.86,roughness:.9);
+   r.Add(x,1.14,z+.13,.25,.06,.014,.68,red:1,green:.86,blue:.5);
+   for(int k=0;k<2;k++){
+    double swing=t==0?0:Math.Sin(t*4+k*Math.PI)*.2;
+    r.Cylinder(x-.1+k*.2,.46,z+swing*.35,.12,.67,.28,roughness:.9);
+    r.Add(x-.1+k*.2,.12,z+swing*.35+.055,.15,.13,.25,.16,roughness:.95);
+    r.Cylinder(x-.24+k*.48,.98,z-swing,.11,.46,.38,red:.62,green:.79,blue:.86,roughness:.9,tilt:swing);
+   }
+  }
   static void Spider(WorldRenderer r,double x,double z,double time,bool motion){r.Add(x,.45,z,.45,.2,.4,.8);for(int k=0;k<6;k++){double t=k*Math.PI/3+(motion?Math.Sin(time*5+k)*.12:0);r.Add(x+Math.Cos(t)*.4,.2,z+Math.Sin(t)*.4,.6,.06,.06,.55,t);}}
  }
 }

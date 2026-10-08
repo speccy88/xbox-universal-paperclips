@@ -47,7 +47,7 @@ if args.workflow:
     workflow = Path(args.workflow).resolve()
     for relative in ('SKILL.md', 'references/build-and-deploy.md', 'references/input-and-validation.md'):
         add('workflow/xbox-uwp-game/' + relative, (workflow / relative).read_bytes())
-    add('workflow/README.md', b'# Workflow snapshot\n\nThe included Xbox skill is the existing user-owned workflow used for this project. It is a reference snapshot; extraction does not install or modify a skill. Current project evidence is in docs/ASCENT_VALIDATION.md.\n')
+    add('workflow/README.md', b'# Workflow snapshot\n\nThe included Xbox skill is the existing user-owned workflow used for this project. It is a reference snapshot; extraction does not install or modify a skill. Current presentation evidence is in docs/NOIR_PRESENTATION_VALIDATION.md; previous campaign evidence is in docs/ASCENT_VALIDATION.md.\n')
 manifest = {
     'format': 'industrial-ascent-handoff-v1',
     'created_utc': datetime.now(timezone.utc).isoformat(),

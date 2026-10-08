@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-08T19:06:39.6611221Z",
+  "scene": "desktop-controls",
+  "version": "2.2.3",
+  "samples": 300,
+  "submit_mean_ms": 1.302,
+  "submit_p95_ms": 1.598,
+  "presentation_interval_mean_ms": 16.74,
+  "render_width": 1920,
+  "render_height": 1080,
+  "docked": false,
+  "instances": 43,
+  "assets": 1,
+  "app_memory_bytes": 122314752,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 401,
+  "phase": 0
+}

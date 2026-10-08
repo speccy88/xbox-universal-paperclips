@@ -1,6 +1,6 @@
 namespace UniversalPaperclipsXbox.Input
 {
- public enum GameAction { Make, Activate, Back, Pause, Diagnostics, Previous, Next, Left, Right, PreviousTab, NextTab, Details }
+ public enum GameAction { Make, Activate, Back, Pause, Diagnostics, Previous, Next, Left, Right, PreviousTab, NextTab, Details, FrameCamera }
  public static class ActionEdges
  {
   // A single sample can dispatch at most one edge. Closing/opening a modal must

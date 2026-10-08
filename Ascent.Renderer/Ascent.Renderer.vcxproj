@@ -14,10 +14,13 @@
   <Link><AdditionalDependencies>d3d11.lib;dxgi.lib;windowsapp.lib;%(AdditionalDependencies)</AdditionalDependencies><GenerateWindowsMetadata>false</GenerateWindowsMetadata></Link>
  </ItemDefinitionGroup>
  <ItemGroup><ClCompile Include="Renderer.cpp" /></ItemGroup>
- <Target Name="CompileShaders" BeforeTargets="ClCompile" Inputs="$(ProjectDir)World.hlsl" Outputs="$(IntDir)VertexShader.h;$(IntDir)PixelShader.h">
+ <Target Name="CompileShaders" BeforeTargets="ClCompile" Inputs="$(ProjectDir)World.hlsl;$(ProjectDir)Resolve.hlsl" Outputs="$(IntDir)VertexShader.h;$(IntDir)PixelShader.h;$(IntDir)ShadowShader.h;$(IntDir)ResolveVertex.h;$(IntDir)ResolvePixel.h">
   <MakeDir Directories="$(IntDir)" />
   <Exec Command="&quot;$(WindowsSdkDir)bin\$(WindowsTargetPlatformVersion)\x64\fxc.exe&quot; /nologo /T vs_4_0 /E VS /Fh &quot;$(IntDir)VertexShader.h&quot; /Vn WorldVS &quot;$(ProjectDir)World.hlsl&quot;" />
   <Exec Command="&quot;$(WindowsSdkDir)bin\$(WindowsTargetPlatformVersion)\x64\fxc.exe&quot; /nologo /T ps_4_0 /E PS /Fh &quot;$(IntDir)PixelShader.h&quot; /Vn WorldPS &quot;$(ProjectDir)World.hlsl&quot;" />
+  <Exec Command="&quot;$(WindowsSdkDir)bin\$(WindowsTargetPlatformVersion)\x64\fxc.exe&quot; /nologo /T vs_4_0 /E ShadowVS /Fh &quot;$(IntDir)ShadowShader.h&quot; /Vn ShadowVS &quot;$(ProjectDir)World.hlsl&quot;" />
+  <Exec Command="&quot;$(WindowsSdkDir)bin\$(WindowsTargetPlatformVersion)\x64\fxc.exe&quot; /nologo /T vs_4_0 /E ResolveVS /Fh &quot;$(IntDir)ResolveVertex.h&quot; /Vn ResolveVS &quot;$(ProjectDir)Resolve.hlsl&quot;" />
+  <Exec Command="&quot;$(WindowsSdkDir)bin\$(WindowsTargetPlatformVersion)\x64\fxc.exe&quot; /nologo /T ps_4_0 /E ResolvePS /Fh &quot;$(IntDir)ResolvePixel.h&quot; /Vn ResolvePS &quot;$(ProjectDir)Resolve.hlsl&quot;" />
  </Target>
  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

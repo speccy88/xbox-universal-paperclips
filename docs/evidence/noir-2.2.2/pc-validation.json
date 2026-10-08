@@ -1,0 +1,10 @@
+{
+  "version": "2.2.2.0",
+  "responding": true,
+  "existing_files_unchanged": {
+    "save.json": true,
+    "save.backup.json": true,
+    "ascent-v1.json": true,
+    "ascent-v1.backup.json": true
+  }
+}

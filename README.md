@@ -4,15 +4,15 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/active-play-2.1.4/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/noir-2.2.5/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with an animated isometric world and French management menus](docs/evidence/active-play-2.1.2/xbox-medium-fr.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/noir-2.2.5/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from development preview scenes (2.1.4 opening and 2.1.2 factory). English and French supported.*
+*Actual Xbox Series X captures from build 2.2.5, using save-disabled development scenes. English and French supported.*
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Historical automated policies reached the ending in approximately 5h01–5h57 of simulated active time; those full runs were not repeated for 2.1.4. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.1.4 active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**This is a connected development campaign, not the completed 8–12-hour release.** Historical automated policies reached the ending in approximately 5h01–5h57 of simulated active time; those full runs were not repeated for 2.2.5. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
 ## Your first workshop
 
@@ -26,7 +26,7 @@ Choose **New campaign**. An existing Industrial Ascent campaign is archived firs
 6. After the helper has worked four bench cycles, **Next invention** introduces the workshop capability. It requires $25 and the demonstrated work, personnel and sales shown in its details.
 7. **Shop & money** opens next. Buy 15 kg of metal stock, earn $90, and build the first workshop. Then discover deliveries, an operator and staples. Later inventions bring electricity, repairs and automation.
 
-The **Next step** window always explains the immediate goal. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
+The **Next step** window keeps the immediate goal visible at the right edge. Click its title, or tuck the management menu away with B and press Y, to expand the advice. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
 
 The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **541 seconds (9:01)** using **34 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
 
@@ -59,10 +59,12 @@ The wire supply remains just below these figures. Y/F1 help explains the units a
 | Navigate active menu | D-pad / left stick | Arrow keys, Tab; click |
 | Activate selected control | X | Enter; click |
 | Personal work during gameplay | A | Space |
-| Back / cancel | B | Back buttons; Escape opens/closes Options |
-| Explain selection | Y | F1 |
-| Pan world | Right stick | I / J / K / L |
-| Zoom | LT / RT | Numpad + / − |
+| Back / cancel; tuck away ordinary menu | B | Back buttons; title-bar −; Escape opens/closes Options |
+| Reopen tucked menu (does not activate a purchase) | X or B | Enter; click the side tab |
+| Explain selection; expand goal when tucked | Y | F1; click Next step |
+| Pan world (tucks management aside) | Right stick | I / J / K / L; drag the world |
+| Zoom | LT / RT | Mouse wheel; + / − buttons; numpad + / − |
+| Frame your factory | Click right stick | F; Frame button |
 | Pause / Options | Menu | Escape |
 | Rendering and memory diagnostics | View | F3 |
 
@@ -135,7 +137,13 @@ Real pause, Options, accessibility, language, statistics, save, checkpoint resto
 
 ## Saves and options
 
-Options include English/French, sound, animations, opaque panels, lower graphics quality, gradual/full management menus and easy-reading/all-pixel explanations. Staggered grayscale windows have crisp black title bars, double borders and approximately 94% opaque backgrounds; text stays fully opaque. The UI uses a 1920×1080 design surface, 40 px action text, 58 px values across four dashboard columns, 28 px readable explanations and TV safe margins. The world retains four-tone grayscale with finer one-pixel dithering and state-driven animation. Sharp graphics targets 1080p; the lower-quality option caps the world at 720p. This is not a claim of 4K rendering.
+Options include English/French, sound, animations, opaque panels, lower graphics quality, gradual/full management menus and easy-reading/all-pixel explanations. The retro windows retain crisp black title bars and pixel labels, with a subtle perspective tilt, restrained backing and approximately 91% opaque backgrounds. Text stays fully opaque. Opaque/reduced-motion modes remove the active window tilt; reduced motion also disables transitions and machinery movement.
+
+Production, stock, cash and cash flow remain visible across the top, including while browsing the technology tree. B or the title-bar − tucks the active menu into the left edge. Camera movement does this automatically. The first X/Enter or directional input reopens it without operating an unseen control. A still performs only personal work. The smaller next-step window remains at the right; ordinary management never pauses the factory.
+
+The world uses continuous noir tones with restrained amber and cool accents, rounded spools/rollers/furnaces, motor housings, cutaway halls, windows and workers. Real directional cast shadows, material highlights, floating-point lighting, subtle bloom and edge smoothing replace four-tone world quantization. Machinery animation follows actual running state and freezes during pause. The closer camera can zoom from the yard to the city; the pixel interface stays sharp over the 3D image.
+
+Normal quality renders at least a 1920-pixel-wide world target (up to 2560 depending on the host), with a 2048² shadow map. The tested Xbox output is **1920×1080**. Low quality uses a 1280-pixel-wide target, 1024² shadows, no bloom and a 30 Hz presentation cap. Lighting has HDR range internally and is tone-mapped to the existing **SDR** compositor; **HDR10 TV output has not been implemented or verified**. The current models remain stylized procedural art, not a finished photorealistic asset library.
 
 Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**, with optional guide/activity revision 1 fields; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity. Older campaigns retain their factories, money, inventory and partial work, entering the guide at the stage they have earned. Before returning a save with older guide/activity fields, the application preserves its exact original bytes in a permanent `pre-activity-…` archive. Previously created `pre-guided-…` archives remain. Guide progress and acknowledged discoveries are saved separately from the full-menu preference.
 

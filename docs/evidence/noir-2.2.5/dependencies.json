@@ -1,0 +1,66 @@
+{
+  "package": {
+    "file": "C:\\Users\\fred_\\OneDrive\\One Note\\ChatGPT\\XBOX Universal PaperClip\\UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.2.5.0_x64_Debug_Test\\UniversalPaperclipsXbox_2.2.5.0_x64_Debug.msix",
+    "identity": {
+      "Name": "PaperclipsXbox.Validation",
+      "Publisher": "CN=PaperclipsDevelopment",
+      "Version": "2.2.5.0",
+      "ProcessorArchitecture": "x64"
+    },
+    "signature_present": true,
+    "dependencies": [
+      {
+        "Name": "Microsoft.VCLibs.140.00.Debug",
+        "MinVersion": "14.0.33519.0",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      },
+      {
+        "Name": "Microsoft.NET.CoreRuntime.2.2",
+        "MinVersion": "2.2.31331.1",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      },
+      {
+        "Name": "Microsoft.NET.CoreFramework.Debug.2.2",
+        "MinVersion": "2.2.31327.1",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      }
+    ]
+  },
+  "bundled_dependencies": [
+    {
+      "file": "C:\\Users\\fred_\\OneDrive\\One Note\\ChatGPT\\XBOX Universal PaperClip\\UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.2.5.0_x64_Debug_Test\\Dependencies\\x64\\Microsoft.NET.CoreFramework.Debug.2.2.appx",
+      "identity": {
+        "Name": "Microsoft.NET.CoreFramework.Debug.2.2",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "2.2.31327.1"
+      },
+      "signature_present": true,
+      "dependencies": []
+    },
+    {
+      "file": "C:\\Users\\fred_\\OneDrive\\One Note\\ChatGPT\\XBOX Universal PaperClip\\UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.2.5.0_x64_Debug_Test\\Dependencies\\x64\\Microsoft.NET.CoreRuntime.2.2.appx",
+      "identity": {
+        "Name": "Microsoft.NET.CoreRuntime.2.2",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "2.2.31331.1"
+      },
+      "signature_present": true,
+      "dependencies": []
+    },
+    {
+      "file": "C:\\Users\\fred_\\OneDrive\\One Note\\ChatGPT\\XBOX Universal PaperClip\\UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.2.5.0_x64_Debug_Test\\Dependencies\\x64\\Microsoft.VCLibs.x64.Debug.14.00.appx",
+      "identity": {
+        "Name": "Microsoft.VCLibs.140.00.Debug",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "14.0.33519.0"
+      },
+      "signature_present": true,
+      "dependencies": []
+    }
+  ],
+  "unsatisfied_by_bundle": [],
+  "note": "Target-installed frameworks are not inspected. Signature presence is not signature validation."
+}

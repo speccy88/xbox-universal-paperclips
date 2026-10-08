@@ -9,3 +9,5 @@
 - Microsoft UWP/.NET/VCLibs frameworks and Windows/Visual Studio SDKs retain their respective Microsoft license terms. Toolchains are prerequisites, not bundled source. Packaged runtime dependencies are retained as provided by the existing build workflow.
 
 This private development handoff does not change the repository's visibility or grant rights to third-party names. No new blanket repository license is imposed.
+
+- The user supplied a Dead Space screenshot as a reference for floating interface depth. No Dead Space imagery, models, audio, fonts or UI artwork are included. The noir renderer, floating windows and new industrial details are project code/procedural geometry.

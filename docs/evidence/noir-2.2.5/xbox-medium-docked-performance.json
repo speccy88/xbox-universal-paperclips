@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-08T19:14:40.3151529Z",
+  "scene": "medium-docked",
+  "version": "2.2.5",
+  "samples": 300,
+  "submit_mean_ms": 1.556,
+  "submit_p95_ms": 1.701,
+  "presentation_interval_mean_ms": 17.796,
+  "render_width": 1920,
+  "render_height": 1080,
+  "docked": true,
+  "instances": 737,
+  "assets": 16,
+  "app_memory_bytes": 120283136,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 25556,
+  "phase": 0
+}

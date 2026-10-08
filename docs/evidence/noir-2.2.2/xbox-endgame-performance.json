@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-08T18:58:36.5070932Z",
+  "scene": "endgame",
+  "version": "2.2.2",
+  "samples": 300,
+  "submit_mean_ms": 1.6,
+  "submit_p95_ms": 1.798,
+  "presentation_interval_mean_ms": 16.851,
+  "render_width": 1920,
+  "render_height": 1080,
+  "docked": false,
+  "instances": 969,
+  "assets": 23,
+  "app_memory_bytes": 121356288,
+  "app_memory_limit_bytes": 1073741824,
+  "low_quality": false,
+  "ticks": 85764,
+  "phase": 6
+}

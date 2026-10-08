@@ -1,4 +1,4 @@
-<Page x:Class="UniversalPaperclipsXbox.CampaignPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontFamily="ms-appx:///Assets/VT323-Regular.ttf#VT323" RequestedTheme="Light" Background="#AAAAAA" XYFocusKeyboardNavigation="Disabled" UseLayoutRounding="True">
+<Page x:Class="UniversalPaperclipsXbox.CampaignPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontFamily="ms-appx:///Assets/VT323-Regular.ttf#VT323" RequestedTheme="Light" Background="#18212B" XYFocusKeyboardNavigation="Disabled" UseLayoutRounding="True">
  <Page.Resources>
   <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="ms-appx:///Assets/VT323-Regular.ttf#VT323"/><Setter Property="Foreground" Value="#111111"/><Setter Property="FontSize" Value="36"/></Style>
   <Style TargetType="Button">
@@ -15,54 +15,59 @@
   </Style>
  </Page.Resources>
  <Grid>
-  <SwapChainPanel x:Name="WorldPanel" IsHitTestVisible="False"/>
+  <Grid x:Name="WorldViewport" Background="Transparent" PointerPressed="WorldPressed" PointerMoved="WorldMoved" PointerReleased="WorldReleased" PointerCanceled="WorldReleased" PointerWheelChanged="WorldWheel"><SwapChainPanel x:Name="WorldPanel" IsHitTestVisible="False"/></Grid>
   <!-- Native 1080p design coordinates keep text large and borders aligned at the console's tested output. -->
   <Viewbox Stretch="Uniform"><Grid Width="1920" Height="1080"><Canvas x:Name="ScreenGrid" Width="1728" Height="972">
-   <Border Background="#111111" Padding="14,2"><TextBlock Text="PAPERCLIP.OS / INDUSTRIAL ASCENT" Foreground="White" FontSize="42"/></Border>
-   <Border Canvas.Left="8" Canvas.Top="84" Width="1100" Height="210" Background="#111111"/>
-   <Border Canvas.Left="0" Canvas.Top="76" Width="1100" Height="210" BorderBrush="#111111" BorderThickness="3" Background="#F4EEEEEE">
-    <Grid><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="44"/></Grid.RowDefinitions>
-     <Border Background="#111111" Padding="12,0"><TextBlock x:Name="StatsTitle" Text="YOUR FACTORY" FontSize="34" Foreground="White"/></Border>
-     <Grid Grid.Row="1" Margin="20,8,20,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <StackPanel><TextBlock x:Name="ProductionLabel" Text="CLIPS / MIN" FontSize="30"/><TextBlock x:Name="ProductionValue" Text="0" FontSize="58" LineHeight="64"/></StackPanel>
-      <StackPanel Grid.Column="1"><TextBlock x:Name="ClipsLabel" Text="STOCK · CLIPS" FontSize="30"/><TextBlock x:Name="ClipsValue" Text="0" FontSize="58" LineHeight="64"/></StackPanel>
-      <StackPanel Grid.Column="2"><TextBlock x:Name="CashLabel" Text="CASH" FontSize="30"/><TextBlock x:Name="CashValue" Text="$0.00" FontSize="58" LineHeight="64"/></StackPanel>
-      <StackPanel Grid.Column="3"><TextBlock x:Name="FlowLabel" Text="CASH FLOW / MIN" FontSize="30"/><TextBlock x:Name="FlowValue" Text="$0.00" FontSize="58" LineHeight="64"/></StackPanel>
+   <Border Background="#111111" Padding="14,2"><TextBlock Text="PAPERCLIP.OS / INDUSTRIAL ASCENT" Foreground="White" FontSize="30"/></Border>
+
+   <Border x:Name="MetricsWindow" Canvas.Left="0" Canvas.Top="46" Width="1728" Height="170" BorderBrush="#B8C3C5" BorderThickness="2" Background="#F2E5E7E5">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="34"/></Grid.RowDefinitions>
+     <Border Background="#111111" Padding="12,0"><TextBlock x:Name="StatsTitle" Text="YOUR FACTORY" FontSize="26" Foreground="White"/></Border>
+     <Grid Grid.Row="1" Margin="20,0,20,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock x:Name="ProductionLabel" Text="CLIPS / MIN" FontFamily="Segoe UI" FontSize="24"/><TextBlock x:Name="ProductionValue" Text="0" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="44"/></StackPanel>
+      <StackPanel Grid.Column="1"><TextBlock x:Name="ClipsLabel" Text="STOCK · CLIPS" FontFamily="Segoe UI" FontSize="24"/><TextBlock x:Name="ClipsValue" Text="0" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="44"/></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock x:Name="CashLabel" Text="CASH" FontFamily="Segoe UI" FontSize="24"/><TextBlock x:Name="CashValue" Text="$0.00" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="44"/></StackPanel>
+      <StackPanel Grid.Column="3"><TextBlock x:Name="FlowLabel" Text="CASH FLOW / MIN" FontFamily="Segoe UI" FontSize="24"/><TextBlock x:Name="FlowValue" Text="$0.00" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="44"/></StackPanel>
      </Grid>
      <TextBlock x:Name="StatusText" Grid.Row="2" Margin="20,0" Text="" FontSize="28" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
     </Grid>
    </Border>
-   <Border x:Name="MenuBacking" Canvas.Left="22" Canvas.Top="318" Width="994" Height="508" Background="#DDDDDD" BorderBrush="#111111" BorderThickness="3" IsHitTestVisible="False"><Border Background="#111111" Height="42" VerticalAlignment="Top"><TextBlock Text="WORK.ORDERS" Foreground="White" FontSize="34" Margin="12,0"/></Border></Border>
-   <Border x:Name="MenuWindow" Canvas.Left="48" Canvas.Top="350" Width="994" MaxHeight="526" Background="#F0EEEEEE" BorderBrush="#111111" BorderThickness="3" Padding="3">
+   <Border x:Name="MenuBacking" Canvas.Left="2" Canvas.Top="256" Width="742" Height="550" Background="#55111820" BorderBrush="#507F9298" BorderThickness="1" IsHitTestVisible="False"><Border.Projection><PlaneProjection RotationY="7" RotationX="-1"/></Border.Projection></Border>
+   <Button x:Name="DockedMenu" Canvas.Left="0" Canvas.Top="250" Width="208" Padding="14,20" Visibility="Collapsed" Background="#E3DDE4E3" BorderBrush="#A5BDC0" Click="RestoreMenu"><Button.Projection><PlaneProjection RotationY="10"/></Button.Projection><TextBlock x:Name="DockedLabel" Text="X · OPEN" Width="170" FontSize="32" TextWrapping="Wrap"/></Button>
+   <Border x:Name="MenuWindow" Canvas.Left="16" Canvas.Top="238" Width="738" MaxHeight="644" Background="#E8E3E7E5" BorderBrush="#C5D1CF" BorderThickness="3" Padding="3">
+    <Border.Projection><PlaneProjection x:Name="MenuProjection" RotationY="4" RotationX="-1"/></Border.Projection>
+    <Border.RenderTransform><TranslateTransform x:Name="MenuSlide"/></Border.RenderTransform>
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <Border Background="#111111" Padding="10,4"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Border Background="#111111" Padding="10,4"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Button x:Name="PreviousTabButton" Content="‹" IsTabStop="False" Foreground="White" Background="#111111" FontSize="40" Width="48" Click="PreviousMenu"/>
-      <TextBlock x:Name="MenuTitle" Grid.Column="1" Text="WELCOME" Foreground="White" FontSize="40" Margin="8,0" VerticalAlignment="Center"/>
+      <TextBlock x:Name="MenuTitle" Grid.Column="1" Text="WELCOME" Foreground="White" FontSize="36" TextTrimming="CharacterEllipsis" Margin="8,0" VerticalAlignment="Center"/>
       <Button x:Name="NextTabButton" Grid.Column="2" Content="›" IsTabStop="False" Foreground="White" Background="#111111" FontSize="40" Width="48" Click="NextMenu"/>
+      <Button x:Name="DockButton" Grid.Column="3" Content="−" IsTabStop="False" Foreground="White" Background="#111111" FontSize="38" Width="48" Click="DockMenu" AutomationProperties.Name="Tuck menu away / Réduire le menu"/>
      </Grid></Border>
-     <TextBlock x:Name="DescriptionText" Grid.Row="1" Margin="20,12" FontFamily="Segoe UI" FontSize="28" TextWrapping="Wrap"/>
-     <ScrollViewer x:Name="MenuScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" Grid.Row="2" MaxHeight="350" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ActionsPanel" Margin="20,0,20,16"/></ScrollViewer>
+     <TextBlock x:Name="DescriptionText" Grid.Row="1" Margin="16,10" FontFamily="Segoe UI" FontSize="28" TextWrapping="Wrap"/>
+     <ScrollViewer x:Name="MenuScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" Grid.Row="2" MaxHeight="392" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ActionsPanel" Margin="16,0,16,12"/></ScrollViewer>
     </Grid>
    </Border>
-   <Border x:Name="GoalWindow" Canvas.Left="1162" Canvas.Top="42" Width="558" Background="#F0EEEEEE" BorderBrush="#111111" BorderThickness="3" Padding="3">
+   <Border x:Name="GoalWindow" Canvas.Left="1326" Canvas.Top="238" Width="394" Background="#E8E3E7E5" BorderBrush="#C5D1CF" BorderThickness="3" Padding="3">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-     <Border Background="#111111" Padding="12,4"><TextBlock x:Name="GoalCaption" Text="NEXT STEP" Foreground="White" FontSize="36"/></Border>
-     <StackPanel Grid.Row="1" Margin="20,14,20,20">
-      <TextBlock x:Name="GoalTitle" FontSize="44" TextWrapping="Wrap"/>
-      <TextBlock x:Name="GoalBody" FontFamily="Segoe UI" FontSize="28" TextWrapping="Wrap" Margin="0,10,0,14"/>
+     <Button Background="#111111" Padding="10,3" HorizontalContentAlignment="Stretch" Click="ToggleGoal" IsTabStop="False"><TextBlock x:Name="GoalCaption" Text="+ NEXT STEP" Foreground="White" FontSize="30"/></Button>
+     <StackPanel Grid.Row="1" Margin="14,10,14,14">
+      <TextBlock x:Name="GoalTitle" FontSize="34" TextWrapping="Wrap"/>
+      <TextBlock x:Name="GoalBody" FontFamily="Segoe UI" FontSize="26" TextWrapping="Wrap" Margin="0,10,0,14"/>
       <StackPanel x:Name="GoalProgress"><TextBlock x:Name="GoalProgressText" FontSize="32"/><Border BorderBrush="#111111" BorderThickness="2" Height="18" Margin="0,8,0,0"><Border x:Name="GoalProgressFill" Width="0" Background="#111111" HorizontalAlignment="Left"/></Border></StackPanel>
      </StackPanel>
     </Grid>
    </Border>
-   <Border x:Name="TechnologyWindow" Canvas.Left="18" Canvas.Top="76" Width="1692" Height="800" Visibility="Collapsed" Background="#F0EEEEEE" BorderBrush="#111111" BorderThickness="3" Padding="12">
+   <Border x:Name="TechnologyWindow" Canvas.Left="18" Canvas.Top="238" Width="1692" Height="630" Visibility="Collapsed" Background="#F0EEEEEE" BorderBrush="#111111" BorderThickness="3" Padding="12">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <Border Background="#111111" Padding="12,4"><TextBlock x:Name="TreeHeading" Foreground="White" FontSize="38" TextWrapping="Wrap"/></Border>
-     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas x:Name="TreeCanvas" Width="1640" Height="590"/></ScrollViewer>
+     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas x:Name="TreeCanvas" Width="1640" Height="458"/></ScrollViewer>
      <TextBlock x:Name="TreeHelp" FontFamily="Segoe UI" Grid.Row="2" FontSize="26" TextWrapping="Wrap" Margin="0,10,0,0"/>
     </Grid>
    </Border>
+   <StackPanel x:Name="CameraTools" Canvas.Left="1070" Canvas.Top="810" Orientation="Horizontal" Spacing="10"><Button x:Name="FitButton" Content="F · FRAME" FontSize="30" Padding="12,6" Click="FrameWorld"/><Button Content="−" FontSize="36" Width="62" Click="ZoomOut" AutomationProperties.Name="Zoom out / Dézoomer"/><Button Content="+" FontSize="36" Width="62" Click="ZoomIn" AutomationProperties.Name="Zoom in / Zoomer"/></StackPanel>
   </Canvas>
-  <Border Width="1728" VerticalAlignment="Bottom" Margin="0,0,0,54" Background="#F0111111" Padding="16,8"><StackPanel><TextBlock x:Name="FeedbackText" Foreground="White" FontSize="27" TextWrapping="Wrap"/><TextBlock x:Name="HintText" Foreground="White" FontSize="28" TextWrapping="Wrap"/></StackPanel></Border>
+  <Border Width="1728" VerticalAlignment="Bottom" Margin="0,0,0,54" Background="#E011171C" BorderBrush="#6A8B9598" BorderThickness="1" Padding="16,8"><StackPanel><TextBlock x:Name="FeedbackText" Foreground="White" FontSize="27" TextWrapping="Wrap"/><TextBlock x:Name="HintText" Foreground="White" FontSize="28" TextWrapping="Wrap"/></StackPanel></Border>
   </Grid></Viewbox>
  </Grid>
 </Page>

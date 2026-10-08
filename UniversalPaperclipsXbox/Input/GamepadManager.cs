@@ -30,7 +30,7 @@ namespace UniversalPaperclipsXbox.Input
                 if (pad != value) return;
                 pad = null;
                 foreach (var candidate in Gamepad.Gamepads) if (candidate != value) { pad = candidate; break; }
-                primed = false;
+                primed = false; CameraX=CameraY=Zoom=0;
             }
         }
         public void Reset() { lock (sync) { primed = false; lastDirection = 0; navigation.Reset(); CameraX=CameraY=Zoom=0; } }
@@ -39,9 +39,9 @@ namespace UniversalPaperclipsXbox.Input
             GamepadReading reading;
             lock (sync)
             {
-                if (pad == null) return;
+                if (pad == null) { CameraX=CameraY=Zoom=0; return; }
                 try { reading = pad.GetCurrentReading(); }
-                catch (Exception) { primed = false; return; }
+                catch (Exception) { primed = false; CameraX=CameraY=Zoom=0; return; }
                 if (!primed) { previous = reading.Buttons; lastDirection = ReadDirection(reading); navigation.Prime(lastDirection, now); primed = true; return; }
             }
             var buttons = reading.Buttons;
@@ -56,6 +56,7 @@ namespace UniversalPaperclipsXbox.Input
                 (pressed&GamepadButtons.A)!=0,(pressed&GamepadButtons.X)!=0);
             if(edge.HasValue){Emit(edge.Value);return;}
 
+            if((pressed&GamepadButtons.RightThumbstick)!=0){Emit(GameAction.FrameCamera);return;}
             int direction = ReadDirection(reading);
             lastDirection = direction;
             if (navigation.Step(direction, now))

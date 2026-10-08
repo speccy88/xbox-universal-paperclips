@@ -11,26 +11,32 @@ namespace UniversalPaperclipsXbox
  {
   bool fullMenus,readable=true,customers;int presentedGuide=-1;
   bool SimpleMenus=>engine!=null&&CampaignGuide.Simple(engine.State,fullMenus);
-  FontFamily BodyFont=>new FontFamily(readable?"Segoe UI":"ms-appx:///Assets/VT323-Regular.ttf#VT323");
+  readonly FontFamily readableFont=new FontFamily("Segoe UI"),pixelFont=new FontFamily("ms-appx:///Assets/VT323-Regular.ttf#VT323");
+  FontFamily BodyFont=>readable?readableFont:pixelFont;
   string Count(decimal value)=>value.ToString("N0",CultureInfo.GetCultureInfo(french?"fr-CA":"en-US"));
   void RefreshDesktop()
   {
    var s=engine?.State;
    ProductionLabel.Text=T("CLIPS / MIN","TROMBONES / MIN");ClipsLabel.Text=T("STOCK · CLIPS","STOCK · TROMBONES");CashLabel.Text=T("CASH","ARGENT");FlowLabel.Text=T("CASH FLOW / MIN","FLUX / MIN");
-   ProductionValue.Text=Compact(engine?.ClipsLastMinute??0);ClipsValue.Text=Compact(engine?.ReadyClips??0);CashValue.Text=CompactMoney(s?.Cash??0);FlowValue.Text=(engine?.CashLastMinute>0?"+":"")+CompactMoney(engine?.CashLastMinute??0);
+   SetMetric(ProductionValue,Compact(engine?.ClipsLastMinute??0));SetMetric(ClipsValue,Compact(engine?.ReadyClips??0));SetMetric(CashValue,CompactMoney(s?.Cash??0));SetMetric(FlowValue,(engine?.CashLastMinute>0?"+":"")+CompactMoney(engine?.CashLastMinute??0));
    StatsTitle.Text=title?T("START SMALL. BUILD SOMETHING.","COMMENCEZ PETIT. CONSTRUISEZ."):store.ReadOnly?T("PREVIEW — PROGRESS IS NOT SAVED","APERÇU — PROGRESSION NON SAUVEGARDÉE"):T("YOUR FACTORY","VOTRE USINE");
    bool showGoal=!options&&!confirming&&!details&&!tree;GoalWindow.Visibility=showGoal?Visibility.Visible:Visibility.Collapsed;
-   GoalCaption.Text=T("NEXT STEP","PROCHAINE ÉTAPE");
    GoalTitle.Text=title?T("One clip. Then another.","Un trombone. Puis un autre."):SimpleMenus?CampaignGuide.Goal(engine,french):T("Your next invention","Votre prochaine invention");
    GoalBody.Text=title?T("Start with a little wire. Discover one new idea at a time. Your original factory is still here.","Commencez avec un peu de fil. Découvrez une idée à la fois. Votre usine d'origine est toujours là."):SimpleMenus&&s.GuideStage==0?OpeningAdvice():SimpleMenus?CampaignGuide.Help(engine,french):T("Next invention shows what to work toward. Y explains a choice. Menu pauses the game.","Prochaine invention indique votre objectif. Y explique un choix. Menu met le jeu en pause.");
    if(!title&&s?.Phase>=6)GoalBody.Text=T("Industry continues without your decisions. Menu opens your journey, the preserved checkpoint, Options and exit.","L'industrie poursuit son travail sans vos décisions. Menu ouvre le parcours, le point préservé, les options et la sortie.");
-   if(SimpleMenus&&s.GuideSeen<s.GuideStage)GoalCaption.Text=T("A NEW POSSIBILITY","UNE NOUVELLE POSSIBILITÉ");
    bool progress=!title&&SimpleMenus&&s.GuideStage==0;GoalProgress.Visibility=progress?Visibility.Visible:Visibility.Collapsed;
-   if(progress){decimal made=CampaignEngine.Get(s.Produced,"clips");GoalProgressText.Text=Count(Math.Min(CampaignGuide.FirstClips,made))+" / "+Count(CampaignGuide.FirstClips)+T(" made"," fabriqués");GoalProgressFill.Width=500*(double)Math.Min(1,made/CampaignGuide.FirstClips);}
+   if(progress){decimal made=CampaignEngine.Get(s.Produced,"clips");GoalProgressText.Text=Count(Math.Min(CampaignGuide.FirstClips,made))+" / "+Count(CampaignGuide.FirstClips)+T(" made"," fabriqués");GoalProgressFill.Width=352*(double)Math.Min(1,made/CampaignGuide.FirstClips);}
    DescriptionText.FontFamily=BodyFont;GoalBody.FontFamily=BodyFont;TreeHelp.FontFamily=BodyFont;
-   MenuBacking.Visibility=tree?Visibility.Collapsed:Visibility.Visible;
+   LayoutDesktop();
    bool arrows=engine!=null&&!title&&!options&&!confirming&&!details&&CampaignGuide.Tabs(s,fullMenus).Length>1;
    PreviousTabButton.Visibility=NextTabButton.Visibility=arrows?Visibility.Visible:Visibility.Collapsed;
+  }
+  // Replace the complete glyph run only when a metric changes. Important values
+  // must not depend on retention of an unchanged prefix between Xbox UI frames.
+  void SetMetric(TextBlock target,string value)
+  {
+   if((string)target.Tag==value)return;
+   target.Tag=value;target.Inlines.Clear();target.Inlines.Add(new Windows.UI.Xaml.Documents.Run{Text=value});
   }
   string Compact(decimal value)=>Math.Abs(value)<100000?Count(value):(value/(Math.Abs(value)>=1000000?1000000:1000)).ToString("0.#",CultureInfo.GetCultureInfo(french?"fr-CA":"en-US"))+(Math.Abs(value)>=1000000?"M":"k");
   string CompactMoney(decimal value)=>Math.Abs(value)<1000?Money(value):(french?Compact(value)+" $":"$"+Compact(value));
@@ -47,12 +53,12 @@ namespace UniversalPaperclipsXbox
   {
    if(engine==null||title)return;
    int stage=engine.State.GuideStage;
-   if(presentedGuide!=stage&&!options&&!confirming&&!details&&!tree){bool fresh=presentedGuide>=0;presentedGuide=stage;BuildMenu();if(fresh&&SimpleMenus){Sound("menu");pad.Reset();}}
+   if(presentedGuide!=stage&&!options&&!confirming&&!details&&!tree){bool fresh=presentedGuide>=0;presentedGuide=stage;BuildMenu();if(fresh&&SimpleMenus){goalNoticeUntil=clock.Elapsed.TotalSeconds+12;Sound("menu");pad.Reset();}}
   }
   void OpenTab(int value)
   {
    if(title||options||confirming||engine==null||!CampaignGuide.Tabs(engine.State,fullMenus).Contains(value))return;
-   scrolls[tab]=MenuScroll.VerticalOffset;tab=value;
+   SetDocked(false);scrolls[tab]=MenuScroll.VerticalOffset;tab=value;
    if(SimpleMenus&&engine.State.GuideStage<=4&&(tab==1||tab==3))assetId=engine.State.Assets.FirstOrDefault(a=>a.Kind=="bench")?.Id??0;
    CampaignGuide.Visit(engine.State,tab);BuildMenu();MenuScroll.ChangeView(null,scrolls[tab],null,true);Sound("menu");
   }
