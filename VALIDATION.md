@@ -1,5 +1,7 @@
 # Validation record
 
+Industrial Ascent 2.0.6 has a separate [fresh validation report](docs/ASCENT_VALIDATION.md). The historical entries below are preserved and are not evidence that the expansion's remaining acceptance checks passed.
+
 This is a chronological development record. Later version sections supersede earlier controls and styling. See README.md for the current player tutorial.
 
 Date: 2026-10-07. Target: Visual Studio Community 2026 18.10.3, SDK 10.0.26100.0, x64 UWP.

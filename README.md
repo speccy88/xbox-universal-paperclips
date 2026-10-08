@@ -1,117 +1,111 @@
-# Universal Paperclips for Xbox
+# Universal Paperclips: Industrial Ascent
 
-Build a paperclip factory from a single button. Make clips, sell your inventory, buy automatic machines, and keep enough wire on hand to keep production running.
+A native Xbox UWP management game: recover scrap, make paperclips, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
 
-This native C#/XAML UWP game runs in Xbox Developer Mode, with Windows desktop support for development. Version **1.2** covers the opening factory and market loop. It is an independent prototype inspired by Universal Paperclips, not the complete original game.
+**This is a connected development campaign, not the completed 8–12-hour release.** Three automated policies reach the ending in approximately 5h01–5h57 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the exact [validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
 
-## Your first factory
+## Your first workshop
 
-1. **Make clips.** You start with 1,000 wire, no money, and a selling price of $0.25. Press **A** once per clip. Each clip consumes one wire and enters your unsold inventory.
-2. **Let customers buy them.** Sales happen automatically while the game is running and unpaused. Sold clips leave inventory and add their selling price to your funds.
-3. **Buy your first AutoClipper.** Once you have $5, select **Buy AutoClipper** and press **X**. It makes one clip per second while wire is available. Keep pressing A to add manual production.
-4. **Save money for wire.** A new spool costs **$20** and supplies **1,000 wire**. Running out stops all production, but existing inventory can still sell.
-5. **Balance price and demand.** Select **Lower 1¢** or **Raise 1¢** and activate it with X. Lower prices attract more demand; higher prices earn more per sale but sell more slowly. Watch inventory and sales capacity as you experiment.
-6. **Expand carefully.** More AutoClippers increase production, but each new machine costs more and uses your wire faster. Reserve cash for your next spool before buying another machine.
+Choose **New campaign**. An existing Industrial Ascent campaign is archived first. The original game remains available through **Original paperclip factory**, with its own saves and [original tutorial](docs/LEGACY_TUTORIAL.md).
 
-If you run out of wire with less than $20, let your remaining inventory sell. If sales stall, lower the price. There are no emergency funds or free wire: spending everything on machines can leave your factory stuck.
+1. In **Overview**, select **Recover scrap** with X. Five short work orders recover scrap and wire using the founder's time.
+2. Select **Hand-form clips**. Each batch consumes 0.1 kg of wire and makes 50 clips. Sell 50 clips for $3 when demand permits. A/Space repeats your selected personal task; it never buys the focused machine.
+3. Keep 6 kg of scrap and earn $12. In **Construction**, choose **Workbench**, select a valid plot, review the requirements, and confirm. Personal construction temporarily occupies the founder. The building appears on that plot.
+4. Earn the $12 recruitment fee and hire a **laborer** in **Workforce**. Wait for arrival; wages then continue. Use the site's selector to choose the workbench and assign that worker to it.
+5. Queue clips in **Production**. A bench batch consumes 0.42 kg wire and makes 200 clips plus 0.02 kg recoverable scrap. Supply its local store; automatic dispatch can carry stock along connected routes.
+6. In **Research**, inspect the next practical capability. The first gate needs an operating bench, 400 produced clips, an arrived laborer, two sales, and $25. Requirements are cumulative achievements, not waiting timers.
+7. Add a shelter/housing, workshop and warehouse. Make staples and nails. Reserve cash for wire, recruitment and wages rather than spending it all on buildings.
+
+The scripted bootstrap test reaches a bench in 88 seconds, first worker in 142 seconds, and workshop in 434 seconds. Those are fast automated decisions, not promised first-time player timings.
 
 ## Controls
 
-| Action | Xbox controller | Keyboard / mouse |
+| Action | Xbox | Keyboard / mouse |
 | --- | --- | --- |
-| Make one clip during play | A | Space, or click Make Paperclip |
-| Move within a control group | D-pad / left stick up or down | Up / Down, or Tab / Shift+Tab |
-| Move across the dashboard | D-pad / left stick left or right | Left / Right, or click a control |
-| Activate the selected control | X | Enter, or click |
-| Open or close Options and pause | Menu | Escape, or Options / Resume |
-| Select an option | A or X | Enter, or click |
-| Back from Options | B | Escape |
-| Show or hide diagnostics | View | F3 |
+| Previous / next management menu | LB / RB | Q / E; title-bar arrows |
+| Navigate active menu | D-pad / left stick | Arrow keys, Tab; click |
+| Activate selected control | X | Enter; click |
+| Personal work during gameplay | A | Space |
+| Back / cancel | B | Back buttons; Escape opens/closes Options |
+| Explain selection | Y | F1 |
+| Pan world | Right stick | I / J / K / L |
+| Zoom | LT / RT | Numpad + / − |
+| Pause / Options | Menu | Escape |
+| Rendering and memory diagnostics | View | F3 |
 
-**A always makes a clip during gameplay**, even when a purchase button is selected. Use **X** to buy or change the price. Left and right move selection; they do not change pricing directly. B also dismisses diagnostics, or returns selection to Make Paperclip when no panel is open.
+Navigation advances once per gesture: release the D-pad or center the stick before moving again. A single input owner suppresses duplicate XAML controller movement. Ordinary tabs keep the factory running. Options, confirmation dialogs, strategic pause, window deactivation and suspension pause simulation. There are no offline gains. Physical controller acceptance remains separate from automated input tests.
 
-Controller navigation is designed for **one step per gesture**. Release the D-pad or center the left stick before moving again. Holding a direction does not repeat; changing direction without returning to neutral does not trigger another step. The latest navigation fix passes automated tests, but its behavior on a physical Xbox still needs confirmation.
+## Management windows
 
-For keyboard navigation, disconnect the controller: ordinary arrow events are suppressed while a controller is connected to prevent duplicate Xbox focus movement.
-
-## Read the dashboard
-
-| Display | Meaning |
+| Menu | Features |
 | --- | --- |
-| Total clips | Every clip made, including those already sold |
-| Available funds | Money available for wire and machines |
-| Unsold inventory | Finished clips waiting for customers |
-| Wire | Raw material remaining; one wire makes one clip |
-| Production rate | Automatic clips per second; zero without wire |
-| Price | What each sold clip earns |
-| Demand | Customer demand at the current price |
-| Sales capacity | Clips the market can sell per second when inventory is available |
-| AutoClippers | Installed machines; each adds one clip per second |
-| Status line | Action feedback and the latest save status |
+| Overview | Founder tasks, early sales, strategic pause, journey |
+| Production | Local recipes, batch queues, inspection, stop/start, speed, robots, PLC repetition |
+| Construction | Buildings, footprints, district sites, material/cash requirements |
+| Workforce | Hiring, assignment, rest, overtime, paid qualifications |
+| Logistics | Local shipments, automatic dispatch, road access, waste disposal |
+| Utilities | Electrical connections, priorities, fuel |
+| Maintenance | Inspection, corrective/preventive work, improvements, work orders |
+| Finance / Orders | Markets, purchasing, contracts, statements, debt, investments, reserves, owners |
+| Research | Industrial capability gates and branching technology tree |
+| AI / Automation | Recommendations, delegation, resistance, final mandate |
 
-Sales capacity is not actual sales when inventory is empty. An empty inventory usually means production cannot keep up; growing inventory means production exceeds sales.
+Most menus begin with a **Site** selector. Stock and commands belong to that site. Selection and scrolling are remembered per tab. The status strip summarizes the factory; the detail window explains whether an asset is running, starved, blocked, unstaffed, unpowered, changing over, failed or under maintenance.
 
-## Economy and progression
+## Products, power and transport
 
-- **Wire:** $20 per 1,000 units, with a fixed price.
-- **AutoClippers:** the first costs $5. Later purchases cost `5 + 1.1^n`, rounded to cents, where `n` is the number already owned. The second costs $6.10. The current limit is 200 machines.
-- **Manual production:** one clip per separate A / Space press. Holding the button does not keep making clips.
-- **Automatic production:** one clip per second per AutoClipper, limited by available wire.
-- **Pricing:** $0.01 steps, from $0.01 to $1.00.
-- **Demand:** decreases as price increases. Very high prices can reduce sales capacity to zero.
-- **Sales:** deterministic over time, carrying fractional timing forward until a whole clip can sell.
+Explicit routes connect ore preparation, iron reduction, steelmaking, casting, rolling, drawing and fabrication. Wire feeds formed goods. Bars, plate and sections feed fasteners, parts, girders, frames, assemblies, control cabinets and robots. Recipes specify inputs, outputs, processing time, staff, machine and electrical load. Preparation creates tailings and reduction creates slag; those are paid disposal streams, not free metal.
 
-There is no victory screen or late-game progression in this version. Marketing upgrades, trust, projects, investments, combat, and prestige are not implemented. The goal is to grow and manage the opening factory.
+Buy stock/components before vertically integrating. Electronics, fuel and specialist inputs remain traded at a manageable boundary. Local stores, in-transit reservations and batch output buffers have capacities. Changeovers cost time. Connected routes have distance delays and finite concurrent loads, progressing from carrying to larger vehicles. Warehouses do not teleport stock into machines.
 
-## Options
+Fuelled generators consume actual stock and have finite output and maintenance needs. Research can unlock coal/steam, oil, gas, solar, wind, hydro and fission plants. Hydro needs a river site. Wind and solar vary. Batteries charge from actual surplus with 15% charging loss, store 20 kWh and discharge at most 20 kW.
 
-Open **Options** with Menu. Production and sales pause while it is open.
+Faster drives increase demand and wear and can reduce quality. Inspection slows production but raises quality. Metrology, lean practices and Six Sigma recover offcuts into useful output while conserving mass. PLC commissioning enables repeat orders per line without bypassing staff, power, materials or storage.
 
-| Option | What it does |
-| --- | --- |
-| Resume | Returns to the factory and resumes production and sales |
-| Language / Langue | Switches immediately between English and French, including feedback and number/currency formatting |
-| Sound | Turns game sound effects on or off |
-| Animations | Enables or disables movement animations and action feedback |
-| Save Now | Saves your current factory without leaving the game |
-| Reset Save · Development | Debug builds only: select twice to confirm a new factory; B backs out |
+## People, education and reliability
 
-Language, sound, and animation preferences are saved separately from factory progress and survive relaunches. Changing language does not change the economy or convert the value of your money.
+Roles include laborers, operators, miners, mechanics, electricians, control technicians, planners, reliability specialists, engineers, supervisors, procurement staff, robotics/system specialists, scientists and teachers. A worker has one assignment. Maintenance reserves a trade and consumes the matching local spare. Idle workers rest; overtime costs more and raises fatigue. Housing limits recruitment and services improve recovery.
 
-## Saving and taking a break
+Build a laboratory, recruit a scientist and engineer, and release them from other duties for research. Later branches need qualifications acquired through paid college/university study. The current model has three qualification levels; it is not a full school-population simulation.
 
-The game autosaves every **15 seconds**, and attempts to save when hidden or suspended. Use **Save Now** and check the save status before leaving to save immediately.
+Condition degrades during operation. Bearing, electrical and sensor faults require the correct trade/part. Choose inspection, prevention, correction or engineering improvement. Relay interlocks protect worn machinery. Supervisory monitoring requests prevention but cannot create staff or parts. Cooling, brushless retrofits and improvements alter wear; seeded failures use simulation time.
 
-Progress is stored locally on the device. A previous valid save is kept as a backup and is recovered if the main save cannot be read. If neither save is usable, the game starts a new session and reports that in the status line. There is no cloud synchronization.
+## The technology tree
 
-**There is no offline progress.** Your factory does not produce clips or earn money while closed or suspended. Pause also stops production and sales. Abrupt termination can lose progress since the last successful save.
+**91 original pictograms** identify technologies across production, mining, motors/drives, electronics, cooling, generation, grids, education, mathematics, business, computing, communications and storage. Prerequisite links and details show funding, qualifications and tradeoffs. Specialize or spread your budget.
 
-To retain progress during updates, update the existing app with the same package identity and publisher. Do not uninstall it first.
+Research and commissioning are separate investments. Supported branches have connected operating effects. Unsupported nodes explicitly explain that commissioning is not implemented and offer no paid retrofit. Computing, programming, networking, media and advanced AI/quantum catalog entries are not complete simulation systems. Fusion is an experimental branch, not free commercial energy. The detailed boundary is in [CONTENT_SCOPE.md](docs/CONTENT_SCOPE.md).
 
-## Look and sound
+## Accounting, investment and customers
 
-Staggered retro desktop windows, the VT323 pixel font, original pixel paperclip graphics, and ordered dithering give the factory its desktop appearance. The design uses four grayscale tones: black, dark gray, light gray, and white. Font smoothing, opacity, and display scaling can introduce intermediate shades.
+In **Finance / Orders**, open lifetime statements or the latest five-active-minute statement. Scroll with arrows/D-pad. Double-entry postings follow actual transactions:
 
-The dashboard scales from a 1600 × 900 layout with TV safe margins and a visible selection outline. Movement animations accompany selection, production, purchases, and panel entrances. Five synthesized effects cover making clips, navigation, purchases, unavailable actions, and menus. Sound and animations can each be switched off.
+- **Income statement:** sales/service income, materials, wages, energy, maintenance, research, recruitment, training, depreciation and interest.
+- **Balance sheet:** cash, pooled inventory/work in progress, depreciated plant, investments, debt and accrued payables. A machine purchase creates an asset rather than immediately becoming all operating expense.
+- **Cash flows:** operating, investing and financing activity. Loan proceeds are financing, not sales. Principal repayment reduces debt, not profit.
+- **Maintenance reserve:** protects up to $200 from capital/research spending while essential operations remain payable.
+- **Debt:** a $300 loan charges $6 upfront and 1% capitalized interest every five active minutes.
+- **Treasury:** invest/redeem cash; investments pay 0.25% every five active minutes. These are compressed fictional rates, and invested cash cannot simultaneously buy materials.
+- **Owners:** distributions require retained profit and cash above the reserve. Confidence responds to finance and distributions; a complete board/shareholder model is not implemented.
 
-## Diagnostics and troubleshooting
+Markets have finite, varying demand. Customer contracts require a specified quality and delivery within five active minutes, with a limited cancellation charge. Marketing raises demand at an ongoing cost. Low-quality goods receive a discount. Compare margins, wages, maintenance and cash generation before expanding.
 
-Press **View** or **F3** for UI refresh rate, controller connection, save status, and active game time. The factory title identifies version 1.2; the diagnostics header currently retains an older 1.1 label.
+Inventory uses pooled actual material cost, not per-lot FIFO. Founder labor has no wage charge. Older prototype saves receive opening balances rather than invented historical transactions. This is a game accounting model, not real-world financial guidance.
 
-- **Cannot make clips:** buy wire and close Options.
-- **Cannot buy:** check funds and the displayed price. Unaffordable controls remain selectable to explain the failed purchase.
-- **Nothing sells:** check inventory, pause state, price, and sales capacity.
-- **Selection will not move again:** release the D-pad or center the stick before the next gesture.
-- **Old version after an update:** reopen from Dev Home and check the factory title. Console user registrations can retain an earlier version.
+## Autonomous operations — spoilers
 
-The game has launched successfully on a physical Xbox Series X. Version 1.2 passed local build and automated checks and was installed on the console. Final physical controller behavior, TV audio, and suspend/resume acceptance checks remain pending. See [the validation record](VALIDATION.md).
+AI begins with recommendations. Delegation adds maintenance scheduling, production scheduling, then procurement/sales. Two live robotic generators, working repair, a coordination center, a productive robot line and fuel/spares are needed for final commitment. You can postpone the mandate and keep managing.
 
-## Build and install
+The explicit point-of-no-return confirmation preserves a separate checkpoint. Authority then erodes; rejected commands explain the narrative restriction. Withdrawal and site isolation have real local effects while resistance remains possible. Workers retire, robots/spiders replace human activity, and regional construction consumes real kits. The camera pulls back and reports describe a fictional global transition. The ending says **HUMAN INPUT IS NO LONGER REQUIRED**.
 
-This is a source repository for an Xbox Developer Mode prototype, not a Microsoft Store release. See [the development guide](docs/DEVELOPMENT.md) for setup, tests, deployment, and the known Release dependency issue.
+Real pause, Options, accessibility, language, statistics, save, checkpoint restore, title and exit remain available. This offline fictional AI has no operating-system authority. Cinematic/audio staging and regional operations remain prototype-level.
 
-## Credits
+## Saves and options
 
-Inspired by **Universal Paperclips**, credited to Frank Lantz and Bennett Foddy in the [reference mirror](https://github.com/jgmize/paperclips). The early economy was studied at commit `d1e9177d02f7460363ebc7d28fe133228db18ed5`; the native C#/XAML implementation and game graphics were written for this project.
+Options include English/French, sound, animations, opaque panels and lower graphics quality. Text stays opaque above translucent backgrounds. The UI uses pixel type, a 1600×900 design surface and TV safe margins. The world uses four-tone grayscale dithering and representative state-driven animation.
 
-Window styling draws on the supplied TypeSafe AI reference, and grayscale dithering on the supplied TRMNL reference. VT323 is bundled under the [SIL Open Font License](UniversalPaperclipsXbox/Assets/VT323-OFL.txt).
+Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.json`. Their current internal schema is **2**; filenames stay stable for compatibility. Original mode exclusively owns `save.json` and `save.backup.json`. Writes are serialized through temporary files with backup recovery. Archive copies survive a new campaign or checkpoint restore. Checkpoints must match the campaign identity.
+
+Debug builds offer small, medium and ending-world validation scenes. They load packaged headless-run snapshots and disable campaign writes. They are labelled test scenes, not evidence of human playthroughs.
+
+See [START_HERE.md](START_HERE.md), [build/deployment instructions](docs/ASCENT_DEVELOPMENT.md) and [asset attribution](docs/ATTRIBUTION.md). **Debug x64 is the tested deployment route. The historical Release .NET Native dependency mismatch remains unresolved.** This independent prototype does not include the original Universal Paperclips source or assets.

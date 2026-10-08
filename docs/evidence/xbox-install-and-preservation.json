@@ -1,0 +1,26 @@
+{
+  "version": {
+    "Build": 6,
+    "Major": 2,
+    "Minor": 0,
+    "Revision": 0
+  },
+  "package": "PaperclipsXbox.Validation_2.0.6.0_x64__g12f79srcpmaj",
+  "original_saves_unchanged": {
+    "save.json": true,
+    "save.backup.json": true,
+    "last-error.txt": true
+  },
+  "running": [
+    {
+      "ImageName": "UniversalPaperclipsXbox.exe",
+      "IsRunning": true,
+      "Version": {
+        "Build": 6,
+        "Major": 2,
+        "Minor": 0,
+        "Revision": 0
+      }
+    }
+  ]
+}
