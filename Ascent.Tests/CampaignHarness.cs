@@ -72,6 +72,7 @@ partial class Program
   {
    if(Content.Role[role].Tech>S.Tech)return;
    if(at!=null&&E.Staffed(at,role))return;
+   if(at!=null&&S.Workers.Any(w=>w.Role==role&&w.Assignment==at.Id&&!w.Retired&&w.Commute>0&&w.Fatigue<80))return;
    var free=S.Workers.FirstOrDefault(w=>w.Role==role&&w.Assignment==-1&&w.Arrival==0&&!w.Retired&&w.Fatigue<50&&!S.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working"));
    if(free!=null){if(at!=null)C(CommandKind.Assign,at.Id,other:free.Id);return;}
    if(S.Workers.Any(w=>w.Role==role&&(w.Arrival>0||(w.Assignment==-1&&w.Fatigue>=50))))return;
@@ -85,7 +86,8 @@ partial class Program
    if(UsePlans){
     if(a.Pending!=""&&a.Recipe!=recipe)return;
     if(a.Recipe!=recipe)C(CommandKind.Queue,a.Id,recipe,1);
-    if(E.PlanFor(a.Id)?.Enabled!=true||E.PlanFor(a.Id)?.Recipe!=recipe)C(CommandKind.Plan,a.Id,recipe,5,policy=="precision"&&(recipe=="hooks"||recipe=="screws")?1:2);
+    bool retain=policy=="precision"&&(recipe=="hooks"||recipe=="screws")||policy=="integrated"&&new[]{"mine","prepare","reduce","steel","cast","rod","wire"}.Contains(recipe);
+    if(E.PlanFor(a.Id)?.Enabled!=true||E.PlanFor(a.Id)?.Recipe!=recipe)C(CommandKind.Plan,a.Id,recipe,5,retain?1:2);
     if(E.PlanFor(a.Id).Budget<Math.Min(100,r.Input.Sum(x=>Content.Item[x.Key].Buy*x.Value)*2))C(CommandKind.PlanBudget,a.Id);
     return;
    }
@@ -118,12 +120,15 @@ partial class Program
    Build("warehouse");
    var shop=Build("workshop");if(Ready(shop))Operate(shop,CampaignEngine.Get(S.MarketSold,"staples")<E.MarketDemand(Content.Item["staples"])-500?"staples":"nails");
    if(policy=="import"&&S.Tech>=2&&S.Debt==0&&S.Cash<200&&S.Income<1500)C(CommandKind.Investor);
-   if(S.Tech>=2){var generator=Build("generator");if(Ready(generator)){Recruit("electrician",generator);Supply(generator,"fuel",8);}if(policy=="integrated")Upstream();}
+   if(S.Tech>=2){var generator=Build("generator");if(Ready(generator)){Recruit("electrician",generator);Supply(generator,"fuel",8);}if(UsePlans)Build("maintenance");if(policy=="integrated")Upstream();}
    double designLoad=S.Assets.Where(a=>a.Recipe!=""&&Content.Recipe.ContainsKey(a.Recipe)).Sum(a=>Content.Recipe[a.Recipe].KW);
    if(S.Tech>=3&&S.Assets.Count(a=>a.Kind=="generator")<Math.Max(S.Tech>=5?2:1,(int)Math.Ceiling(designLoad/32))){var g=Build("generator",true);if(Ready(g)){Recruit("electrician",g);Supply(g,"fuel",8);}}
    foreach(var g in S.Assets.Where(a=>a.Kind=="generator"&&Ready(a)).ToArray()){Recruit("electrician",g);Supply(g,"fuel",8);}
    if(S.Tech<EraLimit){var goal=Content.Technologies[S.Tech];var installation=Build(goal.Installation);Recruit(goal.Role);string recipe=goal.Product=="wire"?"wire":goal.Product;var r=Content.Recipes.FirstOrDefault(r=>r.Id==recipe&&r.Machine!="plot");if(r!=null){var machine=Build(r.Machine);if((CampaignEngine.Get(S.Produced,goal.Product)<goal.Quantity||S.Tech==2&&E.WireCommissioning<3)&&Ready(machine)){if(machine.Priority!=2)C(CommandKind.Priority,machine.Id);Operate(machine,r.Id);}}if(E.CanResearch)C(CommandKind.Research);}
-   if(UsePlans&&policy=="precision"&&S.Tech>=3){var lathe=Build("lathe");if(Ready(lathe)){if(!lathe.InspectQuality)C(CommandKind.InspectQuality,lathe.Id);Operate(lathe,"screws");}}
+   // Commissioning and customer work share a lathe. Finish the parts proof
+   // before resuming screws, instead of cancelling its setup every second.
+   bool partsProof=S.Tech<EraLimit&&Content.Technologies[S.Tech].Product=="parts"&&CampaignEngine.Get(S.Produced,"parts")<Content.Technologies[S.Tech].Quantity;
+   if(UsePlans&&policy=="precision"&&S.Tech>=3&&!partsProof){var lathe=Build("lathe");if(Ready(lathe)){if(!lathe.InspectQuality)C(CommandKind.InspectQuality,lathe.Id);Operate(lathe,"screws");}}
    if(S.Tech>=8)PrepareAutonomy();
   }
   void Upstream()

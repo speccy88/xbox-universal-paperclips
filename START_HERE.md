@@ -1,50 +1,46 @@
-# Industrial Ascent — development checkpoint 2.3.0
+# Industrial Ascent 2.3.4 — start here
 
-This is an incremental, playable expansion of the existing native Xbox UWP game. It is **not the completed 8–12-hour campaign** described in the implementation request. It preserves the original game and saves, adds an independent campaign, and has been installed and launched on the user's Xbox Series X.
+This is the existing native Xbox UWP game, improved through all six playability engineering milestones and delivered for **structured human playtesting**. It is not certified release acceptance or proof of an enjoyable eight-hour campaign.
 
-## Play
+## Play on the Xbox
 
-The tested Debug package is version **2.3.0.0**, with the existing `PaperclipsXbox.Validation` identity and `CN=PaperclipsDevelopment` publisher. On the title screen choose **New campaign** to begin with no cash, staff or factory, or **Original paperclip factory** for the preserved game. **Continue campaign** opens the separate campaign save. Debug validation scenes are labeled unsaved and never replace a campaign.
+The current tested build is **2.3.4.0 Release x64 .NET Native with validation scenes**, using the unchanged PaperclipsXbox.Validation identity and CN=PaperclipsDevelopment publisher. Start Universal Paperclips from Dev Home. Choose **New campaign** for the empty plot, **Continue campaign** for the separate campaign save, or **Original paperclip factory** for the preserved original game.
 
-Read [README.md](README.md) for the controls, first workshop, research, technology pictograms, accounting, finance, maintenance and takeover tutorial. LB/RB changes tabs; X operates the selected control; A performs personal work. Menu always opens real pause/options, including during the ending.
+A new campaign archives an existing campaign first. Nothing silently converts or deletes the original game. Temporary preview scenes say **progress is not saved**. Leave them via Menu → Return to title before normal play. Creating a real campaign is a separate explicit action. The pre-takeover checkpoint remains accessible from real Options.
 
-## What changed in 2.3.0
+X chooses a management action; A repeats personal work and never buys the selected machine. LB/RB changes available menus. B backs out or tucks a window away. Y explains; Menu always pauses and opens real options, even during the ending. Production, stock, cash and cashflow remain visible. Read the illustrated [game tutorial](README.md).
 
-Causal bottleneck explanations, saved stock/purchasing/sales plans, protected line buffers, reputation-linked demand, precision and supply contracts, simpler decision finance and a real powered-commissioning requirement. The small opening and floating noir interface remain intact.
+## What improved
 
-Read [PLAYABILITY_VALIDATION.md](docs/PLAYABILITY_VALIDATION.md) for the 118 passing checks, three first-hour policies, three connected campaign runs and actual PC/Xbox evidence. [PLAYABILITY_PROGRESS.md](docs/PLAYABILITY_PROGRESS.md) tracks the still-active six-milestone goal. This checkpoint is not the final playtest delivery.
+- A small guided opening and production-based discovery, with useful work plans, selling and plain EN/FR objectives.
+- Actual bottleneck explanations, bounded reputation-linked customers, volume/precision/integrated production choices and practical powered commissioning.
+- Stock/purchasing/sales plans, saved shifts, maintenance priorities/caps, cash protection, decision finance and paid recovery work.
+- Persistent named workers, earned skills/contributions, actual commuting/deliveries, distinctive machinery, original audio and state-driven activity in the floating noir world.
+- Useful validated AI proposals, explicit delegated domains/history, gradual displacement, real isolation/recall/withdrawal, protected checkpoint, finite regional expansion and always-accessible real controls.
+- Corrected Release dependency metadata, isolated save/recovery/relaunch checks, device recreation, final regression/policy evidence and a reproducible playtest procedure.
 
-## What is delivered
+## Install from this ZIP elsewhere
 
-- C#/XAML UWP game plus native D3D11 orthographic renderer, procedural noir industrial world and state-driven activity.
-- Connected early production, construction, workforce, local transport, power, metallurgy, maintenance, research, contracts and deterministic autonomy.
-- A 91-node technology tree with unique original pictograms; 48 commissioned technologies have operating effects. Other nodes currently provide prerequisite knowledge/catalog content, not finished computing or communications simulations.
-- Management accounts, income statement, balance sheet, operating/investing/financing cash flows, wages payable, material costs, depreciation, loans/interest, treasury investments, maintenance reserves and owner distributions.
-- English/French menus, options, separate versioned saves, backup recovery and preserved pre-takeover checkpoint.
-- Tests, zero-start campaign policies, generators, build/deployment scripts, source, implementation prompt and candid validation evidence.
+The root `package/` contains the signed Release MSIX and its Microsoft x64 dependencies. On an authorized Xbox in Developer Mode, open its Device Portal → Apps → install/update and select the MSIX plus the three files under `package/Dependencies/x64`. Preserve existing saves; update the same identity, do not uninstall. Keep the console's existing authentication. A deployment-accepted response is not success: verify installed version, launch and the screen.
 
-## Read before treating this as a release
+For Windows development, enable Developer Mode and use the supplied `scripts/Install-Local.ps1 -Configuration Release` from PowerShell. It extracts a fresh layout with Windows SDK MakeAppx, registers it and uses existing/supplied frameworks. `scripts/Launch-Local.ps1` activates the package identity. The current developer certificate is not a globally trusted distribution certificate; no key is provided and no script changes global trust. Keep the app visible for desktop validation. See the exact current desktop limitation in the validation report.
 
-1. [NOIR_PRESENTATION_VALIDATION.md](docs/NOIR_PRESENTATION_VALIDATION.md): historical 2.2.5 checks and limitations. [ACTIVE_PLAY_VALIDATION.md](docs/ACTIVE_PLAY_VALIDATION.md) records 2.1.4. [ONBOARDING_VALIDATION.md](docs/ONBOARDING_VALIDATION.md) and [ASCENT_VALIDATION.md](docs/ASCENT_VALIDATION.md) preserve earlier evidence.
-2. [HANDOFF.md](docs/HANDOFF.md): milestone status and exact remaining work.
-3. [CONTENT_SCOPE.md](docs/CONTENT_SCOPE.md): implemented effects and simplifications.
-4. [ASCENT_DEVELOPMENT.md](docs/ASCENT_DEVELOPMENT.md): toolchain, package signing, save-safe deployment and validation commands.
-5. [IMPLEMENTATION_REQUEST.md](docs/IMPLEMENTATION_REQUEST.md): the full campaign request and subsequent steers.
-6. [ATTRIBUTION.md](docs/ATTRIBUTION.md): asset provenance and licenses.
+`package/debug-fallback/` includes the signed, freshly compiled Debug package and dependencies. The Debug route was executed on PC/Xbox in the prior 2.3.2 increment; final 2.3.4 Debug is compilation evidence only. Release is the final console-tested package. Do not install both simultaneously or treat the fallback as retail certification.
 
-The original validation/development records remain available separately. Release .NET Native deployment remains unresolved. Do not equate a Debug build, installed package, short console sample or accelerated campaign with physical-controller acceptance or a human-tested eight-hour campaign.
+## Evidence and next step
 
-## Source history and ZIP contents
+Read [PLAYTEST_VALIDATION.md](docs/PLAYTEST_VALIDATION.md) for exact builds, 137 passing core checks, three first-hour strategies, six complete seeded campaigns with autonomous continuation, packaged observations, performance and remaining limits. Automated times are not human pacing. The broad 8–12-hour target remains unproven. Physical controller/reconnect, TV/audio, desktop foreground/resize and newcomer/full-campaign observations remain separate acceptance work.
 
-Starting commit: `7a22917a86bc06176b4a1a5edc43dd497c40718f`.
-Onboarding update starting commit: `75e535f5d2952276717ef3bb25c5ca35bef79dde`.
-Validated 2.1.1 implementation commit: `208db5a73dde32dd42c85d35ae1044a08ff56657`.
-Active-play update starting commit: `27b63f1972b84c9ff0488e718ced569f3988c0b7`.
-Active-play core commit: `9c44b178ca445db64432c3ac6f4639e45c426e3b`.
-Validated 2.1.4 UI/package implementation commit: `d8d2474d57da8a0bd7b64548e7a324bb93a64b8f`.
-Noir presentation starting commit: `bd3ee15` (full hash in the validation record).
-Historical 2.2.5 implementation commit: `4cce34f3ceae7738dfb909c6e02a74679f15df7e`.
-The exact ending commit is recorded in the ZIP manifest; the earlier 2.0.6 implementation remains in Git history.
-Branch: `codex/industrial-ascent` in the existing private repository. Later commits add handoff evidence/scripts/documentation; the ZIP's `HANDOFF_MANIFEST.json` records its exact ending commit and file checksums.
+Use [PLAYTEST_GUIDE.md](docs/PLAYTEST_GUIDE.md) and its blank notes CSV. Nobody has been recruited or contacted; no human feedback is claimed. The next step is several observed newcomer sessions and physical input/display checks, then revisions based on what actually confuses or tires players.
 
-The self-contained handoff ZIP contains this source tree, a reproducible binary patch from the baseline, validation reports/screenshots, the signed Debug MSIX with its x64 runtime dependencies, and the reusable Xbox workflow. Build toolchains and NuGet restore remain external prerequisites. No private signing key, personal game save, access cookie, credential or unrelated attachment is included. The package can be installed on an authorized Developer Mode console; rebuilding/signing elsewhere requires an appropriate development certificate.
+## Contents and reproduction
+
+- [HANDOFF.md](docs/HANDOFF.md): milestone results, known limitations and exact next work.
+- [CONTENT_SCOPE.md](docs/CONTENT_SCOPE.md): supported technologies and deliberate abstractions.
+- [ASCENT_DEVELOPMENT.md](docs/ASCENT_DEVELOPMENT.md): builds, save-safe deployment, validation and packaging.
+- [IMPLEMENTATION_REQUEST.md](docs/IMPLEMENTATION_REQUEST.md), [PLAYABILITY_REQUEST.md](docs/PLAYABILITY_REQUEST.md), AGENTS.md and `workflow/`: original campaign request, current six-milestone scope, standing screenshot rule and the user-owned Xbox skill snapshot.
+- [ATTRIBUTION.md](docs/ATTRIBUTION.md): permitted assets and provenance.
+
+Source/content/scripts/tests and current/historical evidence are included. `reproduce/from-baseline.patch` and `reproduce/commits.txt` reproduce changes from **5b3e7469d35402e366beda3572a8ff9882ac9cd8**. `HANDOFF_MANIFEST.json` records the exact ending commit, private feature branch, package configuration and checksums of every other entry. Historical earlier baselines remain documented in Git and their reports.
+
+The ZIP contains no private signing keys, credentials or personal saves. Original procedural/packaged test fixtures are labeled and not personal progress. Rebuilding requires Visual Studio/UWP tools, Windows SDK and NuGet restore; toolchains are not bundled. Development signing elsewhere requires your own authorized matching-publisher certificate.

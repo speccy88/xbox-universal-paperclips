@@ -1,0 +1,12 @@
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+17,volume,24010,8,6,28.29,1172,0,2319,5,22659,156,0,True,438/854/1682/2463/3418/6408/9466/14960
+next=All capabilities acquired; stopped:2/running:5/idle:2/staff:6
+  autonomous hour passed, cash=460.24
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+29,precision,39210,8,6,19.16,1467,30,3439,32,37668,104,0,True,438/973/1800/3063/4302/7072/10070/15560
+next=All capabilities acquired; stopped:3/running:5/idle:2/staff:5
+  autonomous hour passed, cash=19.36
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+103,integrated,18030,8,6,47.28,3516,0,329,28,14602,177,0,True,438/854/1914/3332/6411/8815/11866/17356
+next=All capabilities acquired; stopped:11/running:5/idle:3/staff:4
+  autonomous hour passed, cash=3908.27

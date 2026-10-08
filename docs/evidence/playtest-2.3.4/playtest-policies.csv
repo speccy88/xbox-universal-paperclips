@@ -1,0 +1,4 @@
+seed,policy,seconds,era,phase,cash,manual_commands,cash_below_one_seconds,longest_policy_action_gap_seconds,no_running_line_seconds,productive_without_policy_action_seconds,delivered_customers,missed_customers,setback_recovered,chapter_seconds
+17,volume,24010,8,6,28.29,1172,0,2319,5,22659,156,0,True,438/854/1682/2463/3418/6408/9466/14960
+29,precision,39210,8,6,19.16,1467,30,3439,32,37668,104,0,True,438/973/1800/3063/4302/7072/10070/15560
+103,integrated,18030,8,6,47.28,3516,0,329,28,14602,177,0,True,438/854/1914/3332/6411/8815/11866/17356

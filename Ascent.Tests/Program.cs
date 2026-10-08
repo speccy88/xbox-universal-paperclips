@@ -15,6 +15,7 @@ partial class Program
  static void Conservation(CampaignEngine e){Check(Math.Abs(e.State.ExternalMass-CampaignCodec.AccountedMass(e.State))<.000001m);Check(e.State.Cash==e.State.Income-e.State.Expense);CampaignCodec.Validate(e.State);}
  static void Main(string[] args)
  {
+  if(args.Contains("--playtest-policies")){PlaytestHarness(args.Length>1?args[1]:"artifacts/playtest-policies");return;}
   if(args.Contains("--first-hour")){FirstHour(args.Length>1?args[1]:"artifacts/first-hour");return;}
   if(args.Contains("--active-opening")){ActiveOpening(17,args.Length>1?args[1]:"artifacts/active-opening");return;}
   if(args.Contains("--campaign")){CampaignHarness(args.Length>1?args[1]:"artifacts/campaign-harness");return;}

@@ -1,0 +1,49 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The 6.2.15 dependency packages declare 60521 in MSBuild metadata but
+       contain Microsoft-signed APPX identities at 60518. Read the supplied
+       archive; never edit NuGet cache, signed dependencies or final manifests.
+       Fail for any other mismatch so a future SDK cannot silently lower a floor. -->
+  <UsingTask TaskName="ReadAscentNativeIdentities" TaskFactory="CodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Packages ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Verified ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="System.IO.Compression" />
+      <Reference Include="System.IO.Compression.FileSystem" />
+      <Reference Include="System.Xml.Linq" /><Reference Include="System.Xml" />
+      <Using Namespace="System" /><Using Namespace="System.IO" /><Using Namespace="System.IO.Compression" /><Using Namespace="System.Xml.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var result = new System.Collections.Generic.List<Microsoft.Build.Framework.ITaskItem>();
+        foreach (var item in Packages) {
+          var copy = new Microsoft.Build.Utilities.TaskItem(item);
+          if (item.ItemSpec.IndexOf("Microsoft.NET.Native.", StringComparison.OrdinalIgnoreCase) >= 0) {
+            using (var zip = ZipFile.OpenRead(item.ItemSpec))
+            using (var stream = zip.GetEntry("AppxManifest.xml").Open()) {
+              var identity = XDocument.Load(stream).Root.Element(XName.Get("Identity", "http://schemas.microsoft.com/appx/manifest/foundation/windows10"));
+              var actual = (string)identity.Attribute("Version");
+              var declared = item.GetMetadata("Version");
+              if (actual != declared) {
+                bool known = declared == "2.3.60521.0" && actual == "2.3.60518.0" && item.ItemSpec.Contains("15-rel-2605-2102");
+                if (!known) { Log.LogError("Unrecognized .NET Native identity mismatch: {0} declares {1}, archive {2}", item.ItemSpec, declared, actual); return false; }
+                copy.SetMetadata("Version", actual);
+                Log.LogMessage(Microsoft.Build.Framework.MessageImportance.High, "Verified supplied .NET Native identity: {0}, metadata {1} -> archive {2}", Path.GetFileName(item.ItemSpec), declared, actual);
+              }
+            }
+          }
+          result.Add(copy);
+        }
+        Verified = result.ToArray();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="VerifyAscentNativePackageIdentities" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' == 'Release' and '$(UseDotNetNativeToolchain)' == 'true'">
+    <ReadAscentNativeIdentities Packages="@(AppxPackageRegistration)">
+      <Output TaskParameter="Verified" ItemName="AscentVerifiedRegistration" />
+    </ReadAscentNativeIdentities>
+    <ItemGroup>
+      <AppxPackageRegistration Remove="@(AppxPackageRegistration)" />
+      <AppxPackageRegistration Include="@(AscentVerifiedRegistration)" />
+    </ItemGroup>
+  </Target>
+</Project>

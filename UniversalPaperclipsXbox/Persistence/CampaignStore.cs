@@ -7,7 +7,9 @@ namespace UniversalPaperclipsXbox.Persistence
 {
  public sealed class CampaignStore
  {
-  readonly StorageFolder folder=ApplicationData.Current.LocalFolder;readonly SemaphoreSlim gate=new SemaphoreSlim(1,1);
+  readonly StorageFolder folder;
+  public CampaignStore(StorageFolder testFolder=null){folder=testFolder??ApplicationData.Current.LocalFolder;}
+  readonly SemaphoreSlim gate=new SemaphoreSlim(1,1);
   public string Status="";
   public bool ReadOnly;
   public async Task<CampaignState> LoadAsync(bool checkpoint=false)

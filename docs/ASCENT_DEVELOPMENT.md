@@ -1,3 +1,5 @@
+> Current build: 2.3.4. See PLAYTEST_VALIDATION.md for fresh results. Versioned sections below retain earlier history; the Release correction and lifecycle checks supersede their old limitations.
+
 # Industrial Ascent build and validation
 
 The original [development guide](DEVELOPMENT.md) and [historical validation](../VALIDATION.md) remain intact. This supplement describes the expansion.
@@ -69,7 +71,7 @@ After committing the intended source and evidence, run `scripts/Package-Handoff.
 
 ## Release limitation
 
-The historical Release package requested .NET Native Framework/Runtime 2.3.60521.0 while the 6.2.15 NuGet bundle supplied 2.3.60518.0. This expansion has not resolved or validated that route. Debug package generation, installation and launch are separate verified results. Do not describe a Release build or deployment as passed on the basis of Debug.
+The historical mismatch (targets 2.3.60521.0 versus bundled signed identities 2.3.60518.0) is corrected for the exact installed 6.2.15 packages by Build/NativePackageIdentity.targets. It verifies archive identities and fails for unknown mismatches. See PLAYTEST_VALIDATION.md for actual Release .NET Native installation/launch evidence and retained warnings; do not generalize this fix to another toolchain.
 
 ## Architecture map
 
@@ -119,3 +121,17 @@ Additional read-only Debug scenes: `medium-docked`, `medium-low`, `medium-opaque
 Official API references used for the implementation: [XAML 3D projection](https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/3-d-perspective-effects), [D3D shadow mapping/PCF](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/cascaded-shadow-maps), [Microsoft tone mapping guidance](https://github.com/microsoft/DirectXTK/wiki/ToneMapPostProcess). No DirectXTK library was added. HDR10 output requires separate display/color-space integration and is not claimed here.
 
 Periodic XAML updates run on a 250 ms DispatcherTimer, separately from CompositionTarget rendering. Reuse cached FontFamily instances. `SetMetric` replaces a complete numeric Run only on a changed value; the metrics use native readable typography while management controls retain VT323. Do not reintroduce per-refresh font allocation or rely solely on tiny fixed line heights for the live figures.
+
+## Current reproducible playtest validation (2.3.4)
+
+Build Debug normally with `scripts/Build.ps1 -Configuration Debug`. Build the delivered native Release configuration with `scripts/Build.ps1 -Configuration Release -ValidationScenes`; omitting ValidationScenes disables those entry points in ordinary Release. Neither command changes package identity or the publisher. Sign using an authorized certificate already in your store; no signing key is included in the handoff.
+
+`Install-Local.ps1 -Configuration Release` extracts and registers a fresh layout, installing only missing/older required frameworks. It does not close unrelated apps to force a framework update. `Launch-Local.ps1` activates the package identity through Windows ApplicationActivationManager. A suspended/background process or stale telemetry is not launch acceptance. If the desktop is occluded, keep its window visible before running `Validate-PC.ps1`; the script refuses to stop a personal campaign.
+
+Run `scripts/Test.ps1`, then the Ascent.Tests modes `--first-hour`, `--playtest-policies` and `--campaign`, each followed by an explicit output directory. They use normal simulation time accelerated only by headless execution, real commands and no injected starting resources. Policy runs differ from test fixtures and packaged read-only preview scenes.
+
+After a save-safe signed console update, run `python scripts/Validate-XboxSuite.py --host <console-ip>` for actual captures, in-app route tests and isolated persistence/renderer checks. Run the same command with `--performance` for short small/medium/low samples, ten minutes of late-world measurement, then suspend/resume. It takes about twenty minutes. Do not operate the game or launch another preview during collection. All scene requests are fixed allowlisted tokens; no user path is opened.
+
+`Measure-Xbox.py` samples a running preview only. It subtracts cumulative histograms after initial warmup and rejects stale telemetry/restarts. One-millisecond callback interval and quarter-millisecond CPU bins provide approximate upper-bound percentiles. They are not GPU timestamps, scanout measurements or a human controller test. Quality, dimensions, memory and process/session/configuration are recorded. Save-tests deliberately corrupt only their own AscentValidation folder.
+
+Create the ZIP only from a clean committed tree with `Package-Handoff.py --baseline 5b3e7469d35402e366beda3572a8ff9882ac9cd8 --configuration "Release x64 UWP .NET Native with validation scenes" --package <signed-msix> --dependencies <x64-folder> --output <new-zip> --workflow <skill-folder>`. Optional `--fallback-package` and `--fallback-dependencies` add the compiled Debug package; its execution status must remain separately labeled. The script archives tracked source/history/binary patch and permitted selected packages, excludes private key extensions and LocalState, and verifies every SHA-256 entry.

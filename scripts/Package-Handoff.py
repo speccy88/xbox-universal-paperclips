@@ -1,5 +1,5 @@
 """Create one self-contained, checksummed handoff from a clean committed tree.
-Includes only tracked source, a baseline patch, explicitly selected Debug runtime
+Includes only tracked source, a baseline patch, explicitly selected runtime
 files, and an optional Xbox workflow snapshot. Never crawls private app data.
 """
 import argparse, hashlib, io, json, subprocess, zipfile
@@ -13,6 +13,9 @@ parser.add_argument('--output', required=True)
 parser.add_argument('--package', required=True)
 parser.add_argument('--dependencies', required=True)
 parser.add_argument('--workflow')
+parser.add_argument('--configuration',choices=['Debug x64 UWP','Release x64 UWP .NET Native with validation scenes'],default='Debug x64 UWP')
+parser.add_argument('--fallback-package')
+parser.add_argument('--fallback-dependencies')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 def git(*args):
@@ -43,17 +46,22 @@ add('package/' + package.name, package.read_bytes())
 dependencies = sorted(Path(args.dependencies).resolve().glob('*.appx'))
 if not dependencies: raise ValueError('Expected explicit x64 dependency APPX files')
 for dep in dependencies: add('package/Dependencies/x64/' + dep.name, dep.read_bytes())
+if args.fallback_package:
+    fallback=Path(args.fallback_package).resolve()
+    if fallback.suffix.lower()!='.msix' or not args.fallback_dependencies:raise ValueError('Explicit fallback MSIX and dependencies required')
+    add('package/debug-fallback/'+fallback.name,fallback.read_bytes())
+    for dep in sorted(Path(args.fallback_dependencies).glob('*.appx')):add('package/debug-fallback/Dependencies/x64/'+dep.name,dep.read_bytes())
 if args.workflow:
     workflow = Path(args.workflow).resolve()
     for relative in ('SKILL.md', 'references/build-and-deploy.md', 'references/input-and-validation.md'):
         add('workflow/xbox-uwp-game/' + relative, (workflow / relative).read_bytes())
-    add('workflow/README.md', b'# Workflow snapshot\n\nThe included Xbox skill is the existing user-owned workflow used for this project. It is a reference snapshot; extraction does not install or modify a skill. Current presentation evidence is in docs/NOIR_PRESENTATION_VALIDATION.md; previous campaign evidence is in docs/ASCENT_VALIDATION.md.\n')
+    add('workflow/README.md', b'# Workflow snapshot\n\nExisting user-owned Xbox workflow used for this project. Extraction does not install or modify a skill. Its earlier Release limitation is historical: see docs/PLAYTEST_VALIDATION.md for the scoped dependency correction and actual current evidence.\n')
 manifest = {
     'format': 'industrial-ascent-handoff-v1',
     'created_utc': datetime.now(timezone.utc).isoformat(),
     'starting_commit': baseline, 'ending_commit': head, 'branch': branch,
-    'package_version': package_version, 'configuration': 'Debug x64 UWP',
-    'acceptance': 'Playable development checkpoint; full requested campaign acceptance incomplete',
+    'package_version': package_version, 'configuration': args.configuration,
+    'acceptance': 'Engineering build for structured human playtesting; human enjoyment, physical input and full release acceptance unverified. See docs/PLAYTEST_VALIDATION.md for available evidence and limits.',
     'checksums_scope': 'Every ZIP file except this manifest; SHA-256 of uncompressed bytes',
     'files': {name: {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for name, data in sorted(entries.items())}
 }

@@ -47,7 +47,7 @@
     <Compile Include="Ascent\*.cs" /><Compile Include="Rendering\*.cs" />
     <Content Include="Assets\Tech\*.svg" />
     <Compile Include="CampaignPage.Technology.cs" />
-    <Compile Include="CampaignPage.Validation.cs" />
+    <Compile Include="CampaignPage.Validation.cs" /><Compile Include="CampaignPage.PersistenceValidation.cs" />
     <Compile Include="CampaignPage.Presentation.cs" />
     <Compile Include="CampaignPage.Desktop.cs" /><Compile Include="CampaignPage.Operations.cs" /><Compile Include="CampaignPage.Feedback.cs" />
     <Content Include="Assets\Validation\*.json" />
@@ -61,4 +61,6 @@
     <Page Include="MainPage.xaml"><Generator>MSBuild:Compile</Generator></Page>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+  <Import Project="Build\NativePackageIdentity.targets" />
+  <PropertyGroup Condition="'$(EnableValidationScenes)' == 'true'"><DefineConstants>$(DefineConstants);ASCENT_VALIDATION</DefineConstants></PropertyGroup>
 </Project>

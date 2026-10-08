@@ -1,0 +1,1 @@
+2.3.3 under the neighboring evidence folder was an intermediate validation build. Its report-scroll result prompted the 2.3.4 fix. The 2.3.4 folder is authoritative for the final package, but captured scenes are fixtures loaded into the current build, not newly played human campaigns. Their saved historical factory times are not new human pacing evidence.

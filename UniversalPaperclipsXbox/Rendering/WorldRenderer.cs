@@ -12,6 +12,7 @@ namespace UniversalPaperclipsXbox.Rendering
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern void TrimRenderer(IntPtr renderer);
         [DllImport("Ascent.Renderer.dll", CallingConvention=CallingConvention.Cdecl)] static extern void DestroyRenderer(IntPtr renderer);
         private IntPtr handle;
+        bool disposed;int attempts;DateTime retryAfter;
         private readonly SwapChainPanel panel;
         public readonly Box[] Boxes = new Box[8192];
         public int Count { get; private set; }
@@ -23,6 +24,11 @@ namespace UniversalPaperclipsXbox.Rendering
         public WorldRenderer(SwapChainPanel panel)
         {
             this.panel=panel;
+            Create();
+        }
+        void Create()
+        {
+            attempts++;retryAfter=DateTime.UtcNow.AddSeconds(2);
             try {
                 var p=Marshal.GetIUnknownForObject(panel);
                 try { Marshal.ThrowExceptionForHR(CreateRenderer(p,out handle)); }
@@ -40,6 +46,8 @@ namespace UniversalPaperclipsXbox.Rendering
             =>Add(x,y,z,diameter,height,diameter,gray,yaw,red,green,blue,roughness,emission,1,tilt);
         public void Draw(bool lowQuality)
         {
+            if(disposed)return;
+            if(!Ready&&attempts<3&&DateTime.UtcNow>=retryAfter)Create();
             if(!Ready||panel.ActualWidth<1||panel.ActualHeight<1)return;
             // Render the world at a full 1080p minimum in normal quality even when
             // the XAML host reports a 720p logical viewport. Honor higher DPI up to 1440p.
@@ -47,9 +55,11 @@ namespace UniversalPaperclipsXbox.Rendering
             int height=Math.Max(16,(int)(width*panel.ActualHeight/panel.ActualWidth));
             RenderWidth=width;RenderHeight=height;
             int hr=RenderWorld(handle,Boxes,Count,width,height,CameraX,CameraZ,Zoom,(float)panel.ActualWidth,(float)panel.ActualHeight,lowQuality?1:0);
-            if(hr<0){ Status="Graphics device interrupted: 0x"+hr.ToString("X"); Dispose(); }
+            if(hr<0){ Status="Graphics device interrupted: 0x"+hr.ToString("X");ReleaseDevice();retryAfter=DateTime.UtcNow.AddSeconds(2); }
         }
         public void Trim(){if(Ready)TrimRenderer(handle);}
-        public void Dispose(){if(Ready){DestroyRenderer(handle);handle=IntPtr.Zero;}}
+        void ReleaseDevice(){if(Ready){DestroyRenderer(handle);handle=IntPtr.Zero;}}
+        public void Recreate(){if(disposed)return;ReleaseDevice();attempts=0;Create();}
+        public void Dispose(){disposed=true;ReleaseDevice();}
     }
 }

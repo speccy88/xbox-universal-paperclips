@@ -1,0 +1,13 @@
+{
+  "console": {
+    "model": "Xbox Series X",
+    "mode": "UWP Dev Mode",
+    "os": "26100.9438.amd64fre.xb_flt_2608ge.260902-1030",
+    "source": "Device Portal /api/os/info on 2026-10-08"
+  },
+  "pc": {
+    "os": "Windows 11 Pro 10.0.26300 x64",
+    "source": "Win32_OperatingSystem on 2026-10-08"
+  },
+  "display_acceptance": "Console captures are 1920x1080 SDR; physical TV/controller/audio observations not collected."
+}

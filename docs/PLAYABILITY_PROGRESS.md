@@ -54,3 +54,15 @@ Added validated/costed AI proposals, exception routing, bounded delegated-decisi
 Regression runs exposed an unacceptable hours-long observer tail from optional retrofit spending. Regional expansion now precedes optional retrofits; optional robotics retain $100 or the protected reserve after purchase. Latest three normal-speed policies reach phase 6 at 5:02:50 / 6:20:50 / 5:10:50 and pass an additional autonomous hour. This is evidence about simulation behavior, not human pacing. New tests and packaged validation are underway.
 
 Release investigation: local 6.2.15 NuGet targets declare .NET Native Runtime/Framework 2.3.60521.0; the APPX identities bundled in those exact packages are 2.3.60518.0. No cache or manifest has been changed and no Release success claimed. Next: reproducible metadata correction validated against these exact supplied artifacts, then actual install/launch; keep Debug intact.
+
+## Final engineering gate — 2.3.4 in validation
+
+Prior increments 2.3.0/2.3.1/2.3.2 are committed and pushed. All six areas have integrated changes. Current priorities: finish sustained console measurements, inspect fresh final captures, reconcile evidence and produce the single handoff ZIP. No additional technology catalog expansion.
+
+Final fresh tests: 34 legacy + 103 campaign checks. Three first-hour paths, three full paths using stock plans and deliberate dispatch/generator outages, and three retained full campaign policies all pass conservation and ending continuation. Found and fixed local regional-kit resale/import duplication; preserved ordinary reservations and logistics. Corrected scripted precision changeover conflict, waiting for commuting staff, and retention of upstream materials. No rewards/costs were changed merely to extend completion time.
+
+Debug and instrumented Release .NET Native 2.3.4 compile. The exact known dependency metadata mismatch is resolved without changing vendor binaries/cache; final manifest matches signed supplied identities. Xbox Release is installed, launched and passing real-page checks. Intermediate 2.3.3 records remain labeled separately. PC Release installs/registers but Windows suspends its background process; current desktop foreground evidence is pending and must not be claimed from stale 2.2.5 telemetry. Earlier PC in-app results remain historical. User was asked to observe/foreground it while independent console work continues.
+
+Prepared PLAYTEST_GUIDE.md and a blank notes CSV; contacted nobody. Current scope/implementation request and reports are being reconciled. Human enjoyment, physical input/TV/audio and 8–12-hour pacing remain unobserved. Next useful step after packaging: collect the structured observations and revise from actual confusion/chores.
+
+Final Xbox 2.3.4 UI suite passed and fresh opening/developed README captures inspected. Small (120s) and medium (180s) measurements completed; low/late and lifecycle remain in collection. No game logic edits are pending after the 137 checks and all seeded reruns. Preparing an incremental implementation commit before final evidence/ZIP.

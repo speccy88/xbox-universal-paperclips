@@ -1,0 +1,22 @@
+[
+  {
+    "file": "UniversalPaperclipsXbox_2.3.4.0_x64.msix",
+    "bytes": 4682924,
+    "sha256": "d6a66b607d1a6d1f7cdb37ddd25e13f11b816c25d90b915e312455818feac097",
+    "signature_present": true,
+    "native_renderer": true,
+    "validation_assets": 9,
+    "key_entries": [],
+    "config": "Release .NET Native + ASCENT_VALIDATION"
+  },
+  {
+    "file": "UniversalPaperclipsXbox_2.3.4.0_x64_Debug.msix",
+    "bytes": 3685642,
+    "sha256": "b7a26d013cc7034a17a26d13f758e08e7220d5a73a0b7eb07f2186b461f9b5b6",
+    "signature_present": true,
+    "native_renderer": true,
+    "validation_assets": 9,
+    "key_entries": [],
+    "config": "Debug"
+  }
+]

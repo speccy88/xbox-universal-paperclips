@@ -1,0 +1,6 @@
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+17,volume,3600,3,1945.54,123,18,0,624,2,438/854/1682
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+29,precision,3600,3,1358.88,134,15,0,1243.5,4,438/973/1800
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+103,integrated,3600,3,304.95,220,6,0,1430,2,438/854/1914

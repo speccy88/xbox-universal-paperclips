@@ -4,15 +4,15 @@ A native Xbox UWP management game: recover scrap, make paperclips, employ people
 
 **Start with scrap. Make your first sale.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/authority-2.3.2/xbox-active-work.png)
+![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playtest-2.3.4/xbox-active-work.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/authority-2.3.2/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playtest-2.3.4/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.3.2, using save-disabled development scenes. English and French supported.*
+*Actual Xbox Series X captures from build 2.3.4, Release .NET Native with save-disabled validation scenes (1920×1080 SDR). English and French supported.*
 
-**This is a connected development campaign, not the completed 8–12-hour release.** Fresh automated policies reached the ending in approximately 5h03–6h21 of simulated active time. No full human campaign has been playtested. Some advanced technologies are research catalog entries without operational installations. Read the [2.3.2 authority checkpoint](docs/AUTHORITY_VALIDATION.md), [2.3.1 people and policy checkpoint](docs/PEOPLE_VALIDATION.md), [2.3.0 playability checkpoint](docs/PLAYABILITY_VALIDATION.md), [active progress record](docs/PLAYABILITY_PROGRESS.md), historical [2.2.5 visual/input checks](docs/NOIR_PRESENTATION_VALIDATION.md), [active-play checks](docs/ACTIVE_PLAY_VALIDATION.md), earlier [onboarding checks](docs/ONBOARDING_VALIDATION.md), [campaign validation record](docs/ASCENT_VALIDATION.md) and [remaining work](docs/HANDOFF.md).
+**Ready for structured human playtesting; enjoyment and full release acceptance remain unverified.** All six improvement areas are connected in the playable campaign. The final automated checks pass, with different seeded strategies reaching the ending in about 4h56–10h54 of simulated time and surviving another autonomous hour. This does not establish an enjoyable 8–12-hour human campaign. Some advanced technologies remain clearly labeled catalog content. Read the [current engineering evidence](docs/PLAYTEST_VALIDATION.md), [playtest guide](docs/PLAYTEST_GUIDE.md), [content boundary](docs/CONTENT_SCOPE.md) and [handoff](docs/HANDOFF.md). Earlier [2.3.2](docs/AUTHORITY_VALIDATION.md), [2.3.1](docs/PEOPLE_VALIDATION.md), [2.3.0](docs/PLAYABILITY_VALIDATION.md) and [2.2.5](docs/NOIR_PRESENTATION_VALIDATION.md) reports remain historical evidence.
 
 ## Less repetition, clearer decisions
 
@@ -173,4 +173,4 @@ Campaign files: `ascent-v1.json`, `ascent-v1.backup.json`, `ascent-pre-takeover.
 
 Debug builds offer small, medium and ending-world validation scenes, plus explicit developer requests for the opening, first discovery, workshop and enlarged technology tree in English/French. They load packaged headless-run snapshots and disable campaign writes. They are labelled test scenes, not evidence of human playthroughs.
 
-See [START_HERE.md](START_HERE.md), [build/deployment instructions](docs/ASCENT_DEVELOPMENT.md) and [asset attribution](docs/ATTRIBUTION.md). **Debug x64 is the tested deployment route. The historical Release .NET Native dependency mismatch remains unresolved.** This independent prototype does not include the original Universal Paperclips source or assets.
+See [START_HERE.md](START_HERE.md), [build/deployment instructions](docs/ASCENT_DEVELOPMENT.md) and [asset attribution](docs/ATTRIBUTION.md). **The delivered Release x64 .NET Native build with validation scenes has been installed and launched on Xbox.** Its scoped dependency correction and PC/physical acceptance limits are recorded in the current validation report. The Debug build route remains available. This independent prototype does not include the original Universal Paperclips source or assets.

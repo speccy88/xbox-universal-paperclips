@@ -5,6 +5,16 @@ partial class Program
 {
  static void AuthorityTests()
  {
+  Test("Autonomous expansion protects delivered kits even with duplicate warehouse stock",()=>{
+   var e=AutonomousFixture();var warehouse=Asset(e,"warehouse",10);Stock(e,warehouse,"robot",1);Stock(e,e.Depot,"robot",1);Stock(e,e.Depot,"assembly",1);
+   e.State.Phase=5;e.State.Delegated=3;Run(e,12);Check(e.State.RemoteSites>=1);Conservation(e);
+  });
+  Test("Autonomous procurement can dispatch a single robot held in a warehouse",()=>{
+   var e=AutonomousFixture();e.State.AutomaticShipping=false;var warehouse=Asset(e,"warehouse",10);Stock(e,warehouse,"robot",1);Stock(e,e.Depot,"assembly",1);e.State.Phase=5;e.State.Delegated=3;
+   bool shipped=false;for(int t=0;t<240&&!shipped;t++){e.Tick();shipped=e.State.Decisions.Any(d=>d.Asset==warehouse.Id&&d.Action=="Transfer"&&d.Key=="robot");}
+   if(!shipped)Console.WriteLine("  robot dispatch decisions: "+string.Join("/",e.State.Decisions.Select(d=>d.Action+":"+d.Asset+":"+d.Key)));
+   Check(shipped);Conservation(e);
+  });
   Test("Advice previews a valid local purchase, preserves source state and revalidates",()=>{
    var e=Fixture();e.Depot.Queue=0;e.State.AutomaticShipping=false;Asset(e,"compute",4).Status="running";var a=Asset(e,"bench",1);a.Recipe="clips";a.Queue=1;a.Status="input";Staff(e,a,"laborer");
    string before=CampaignCodec.Encode(e.State);var advice=e.Recommendations().Single();Check(before==CampaignCodec.Encode(e.State)&&advice.Command.Kind==CommandKind.Buy&&advice.CashChange<0);

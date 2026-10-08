@@ -10,6 +10,14 @@ namespace UniversalPaperclipsXbox
 {
  public sealed partial class CampaignPage
  {
+  #if DEBUG
+  const string BuildConfiguration="Debug";
+#else
+  const string BuildConfiguration="Release .NET Native";
+#endif
+  readonly string telemetrySession=Guid.NewGuid().ToString("N");
+  readonly long[] intervalHistogram=new long[251],submitHistogram=new long[201];long measuredIntervals,slowIntervals;double intervalTotal,intervalMax;
+  void ResetMeasurements(){Array.Clear(intervalHistogram,0,intervalHistogram.Length);Array.Clear(submitHistogram,0,submitHistogram.Length);measuredIntervals=slowIntervals=0;intervalTotal=intervalMax=0;previousPresentation=0;}
   readonly Queue<double> submitSamples=new Queue<double>(),intervalSamples=new Queue<double>();
   double lastTelemetry,previousPresentation;bool telemetryWriting;string validationScene="";
   async Task StartValidationAsync(string scene)
@@ -17,6 +25,7 @@ namespace UniversalPaperclipsXbox
    string dataScene=scene.EndsWith("-fr")?scene.Substring(0,scene.Length-3):scene;
    if(dataScene.StartsWith("medium-"))dataScene="medium";
    if(dataScene=="technology")dataScene="medium";
+   if(dataScene.StartsWith("persistence-"))dataScene="medium";
    if(dataScene=="ending-controls")dataScene="endgame";if(dataScene=="exceptions")dataScene="medium";
    if(dataScene=="desktop-controls")dataScene="active-work";
    if(dataScene=="customers")dataScene="active-work";
@@ -26,7 +35,8 @@ namespace UniversalPaperclipsXbox
    french=scene.EndsWith("-fr");fullMenus=scene.StartsWith("advice")||scene=="erosion"||scene=="ending-controls";readable=true;lowQuality=scene=="medium-low";opaque=scene=="medium-opaque";motion=scene!="medium-opaque";ConfigurePanels();
    store.ReadOnly=true;validationScene=scene;engine=new CampaignEngine(state);title=false;options=false;tab=0;assetId=0;
    FitWorld();
-   diagnostics=false;presentedGuide=-1;submitSamples.Clear();intervalSamples.Clear();simulationClock.Reset();BuildMenu();if(scene.StartsWith("technology"))ShowTree();if(scene.StartsWith("customers"))ShowCustomers();if(scene=="medium-docked"){SetDocked(true);FitWorld();}if(scene=="desktop-controls")await ValidateDesktopInputsAsync();
+   diagnostics=false;presentedGuide=-1;submitSamples.Clear();intervalSamples.Clear();ResetMeasurements();simulationClock.Reset();BuildMenu();if(scene.StartsWith("technology"))ShowTree();if(scene.StartsWith("customers"))ShowCustomers();if(scene=="medium-docked"){SetDocked(true);FitWorld();}if(scene=="desktop-controls")await ValidateDesktopInputsAsync();
+   if(scene.StartsWith("persistence-"))await ValidatePersistenceAsync(scene=="persistence-reopen");
    if(scene=="operations-controls")await ValidateOperationsAsync();
    if(scene.StartsWith("advice")){tab=9;BuildMenu();ShowAdvice();}
    if(scene=="erosion"){tab=9;BuildMenu();SetDocked(true);}
@@ -43,9 +53,9 @@ namespace UniversalPaperclipsXbox
    string[] actions={"save","checkpoint","title","exit","language","motion","readable"};bool controls=actions.All(id=>entries.Any(e=>e.Action==id));
    await Task.Delay(450);bool pause=engine.State.Ticks==tick&&options;
    selected=0;Input(UniversalPaperclipsXbox.Input.GameAction.Make);bool isolation=!options&&engine.State.Ticks==tick;
-   ShowReport(engine.EndingReport(french));bool reportVisible=report&&details;
-   var results=new[]{locked,controls,pause,isolation,reportVisible};string[] names={"fictional_command_rejected","real_controls_available","ending_pause","modal_accept_isolated","journey_and_credits"};
-   string json="{\"version\":\"2.3.2\",\"in_app_routing_only\":true,"+string.Join(",",names.Select((name,i)=>"\""+name+"\":"+results[i].ToString().ToLowerInvariant()))+"}";
+   ShowReport(engine.EndingReport(french));await Task.Delay(250);bool reportVisible=report&&details;bool reportStart=MenuScroll.VerticalOffset<1;
+   var results=new[]{locked,controls,pause,isolation,reportVisible,reportStart};string[] names={"fictional_command_rejected","real_controls_available","ending_pause","modal_accept_isolated","journey_and_credits","report_opens_at_start"};
+   string json="{\"version\":\"2.3.4\",\"in_app_routing_only\":true,"+string.Join(",",names.Select((name,i)=>"\""+name+"\":"+results[i].ToString().ToLowerInvariant()))+"}";
    var file=await ApplicationData.Current.LocalFolder.CreateFileAsync("ascent-ending-checks.json",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
    feedback=results.All(x=>x)?"Ending routing checks passed. Physical input untested.":"Ending routing failed.";
   }
@@ -64,7 +74,7 @@ namespace UniversalPaperclipsXbox
    Input(UniversalPaperclipsXbox.Input.GameAction.Pause);ShowPolicy("staff");
    var checks=new[]{manualIsolated,plan,overrideWorks,coverage,repair,roundtrip,pause};
    string[] names={"A_does_not_order_under_panel","X_enables_plan","manual_order_suspends_plan","coverage_saves_without_hiring_or_spending","repair_policy_changes","state_roundtrip","options_pause"};
-   string json="{\"version\":\"2.3.2\",\"in_app_routing_only\":true,"+string.Join(",",names.Select((name,i)=>"\""+name+"\":"+checks[i].ToString().ToLowerInvariant()))+"}";
+   string json="{\"version\":\"2.3.4\",\"in_app_routing_only\":true,"+string.Join(",",names.Select((name,i)=>"\""+name+"\":"+checks[i].ToString().ToLowerInvariant()))+"}";
    var file=await ApplicationData.Current.LocalFolder.CreateFileAsync("ascent-operations-checks.json",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
    feedback=checks.All(x=>x)?"Operating-panel routing checks passed. Physical input untested.":"Operating-panel routing failed; inspect evidence.";
   }
@@ -81,20 +91,22 @@ namespace UniversalPaperclipsXbox
    before=CampaignCodec.Encode(engine.State);selected=0;Input(UniversalPaperclipsXbox.Input.GameAction.Make);
    bool isolated=!options&&before==CampaignCodec.Encode(engine.State);
    bool metrics=MetricsWindow.Visibility==Windows.UI.Xaml.Visibility.Visible;
-   string json="{\"version\":\"2.3.2\",\"in_app_routing_only\":true,\"reveal_consumes_activation\":"+reveal.ToString().ToLowerInvariant()+",\"reveal_preserves_selection\":"+navigation.ToString().ToLowerInvariant()+",\"modal_stays_visible\":"+modal.ToString().ToLowerInvariant()+",\"options_pause_simulation\":"+paused.ToString().ToLowerInvariant()+",\"modal_accept_isolated\":"+isolated.ToString().ToLowerInvariant()+",\"metrics_visible\":"+metrics.ToString().ToLowerInvariant()+"}";
+   string json="{\"version\":\"2.3.4\",\"in_app_routing_only\":true,\"reveal_consumes_activation\":"+reveal.ToString().ToLowerInvariant()+",\"reveal_preserves_selection\":"+navigation.ToString().ToLowerInvariant()+",\"modal_stays_visible\":"+modal.ToString().ToLowerInvariant()+",\"options_pause_simulation\":"+paused.ToString().ToLowerInvariant()+",\"modal_accept_isolated\":"+isolated.ToString().ToLowerInvariant()+",\"metrics_visible\":"+metrics.ToString().ToLowerInvariant()+"}";
    var file=await ApplicationData.Current.LocalFolder.CreateFileAsync("ascent-desktop-checks.json",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
    feedback=reveal&&navigation&&modal&&paused&&isolated&&metrics?"In-app routing checks passed (not a physical controller test).":"In-app routing check failed; inspect ascent-desktop-checks.json.";
   }
   async void RecordPresentation(double now,double milliseconds)
   {
    if(!active){previousPresentation=0;return;}
+   submitHistogram[Math.Min(200,Math.Max(0,(int)(milliseconds*4)))]++;
    submitSamples.Enqueue(milliseconds);if(submitSamples.Count>300)submitSamples.Dequeue();
-   if(previousPresentation>0){intervalSamples.Enqueue((now-previousPresentation)*1000);if(intervalSamples.Count>300)intervalSamples.Dequeue();}previousPresentation=now;
-   if(now-lastTelemetry<15||telemetryWriting||engine==null||submitSamples.Count<30)return;
+   if(previousPresentation>0){double interval=(now-previousPresentation)*1000;intervalHistogram[Math.Min(250,Math.Max(0,(int)interval))]++;measuredIntervals++;intervalTotal+=interval;intervalMax=Math.Max(intervalMax,interval);if(interval>33.34)slowIntervals++;intervalSamples.Enqueue(interval);if(intervalSamples.Count>300)intervalSamples.Dequeue();}previousPresentation=now;
+   if(now-lastTelemetry<15||telemetryWriting||submitSamples.Count<30)return;
    lastTelemetry=now;telemetryWriting=true;
    try{
     var values=submitSamples.OrderBy(x=>x).ToArray();Func<double,string> n=x=>x.ToString("0.###",CultureInfo.InvariantCulture);
-    string json="{\"utc\":\""+DateTime.UtcNow.ToString("o")+"\",\"scene\":\""+(store.ReadOnly?validationScene:"campaign")+"\",\"version\":\"2.3.2\",\"samples\":"+values.Length+",\"submit_mean_ms\":"+n(values.Average())+",\"submit_p95_ms\":"+n(values[(int)Math.Floor((values.Length-1)*.95)])+",\"presentation_interval_mean_ms\":"+n(intervalSamples.DefaultIfEmpty(0).Average())+",\"render_width\":"+renderer.RenderWidth+",\"render_height\":"+renderer.RenderHeight+",\"docked\":"+(dock.IsDocked?"true":"false")+",\"instances\":"+renderer.Count+",\"assets\":"+engine.State.Assets.Count+",\"app_memory_bytes\":"+MemoryManager.AppMemoryUsage+",\"app_memory_limit_bytes\":"+MemoryManager.AppMemoryUsageLimit+",\"low_quality\":"+(lowQuality?"true":"false")+",\"ticks\":"+engine.State.Ticks+",\"phase\":"+engine.State.Phase+"}";
+    var state=engine?.State;
+    string json="{\"configuration\":\""+BuildConfiguration+"\",\"session\":\""+telemetrySession+"\",\"renderer_ready\":"+renderer.Ready.ToString().ToLowerInvariant()+",\"measured_intervals\":"+measuredIntervals+",\"interval_total_ms\":"+n(intervalTotal)+",\"interval_max_ms\":"+n(intervalMax)+",\"intervals_over_33ms\":"+slowIntervals+",\"interval_histogram_1ms\":["+string.Join(",",intervalHistogram)+"],\"submit_histogram_quarter_ms\":["+string.Join(",",submitHistogram)+"],\"utc\":\""+DateTime.UtcNow.ToString("o")+"\",\"scene\":\""+(store.ReadOnly?validationScene:engine==null?"title":"campaign")+"\",\"version\":\"2.3.4\",\"samples\":"+values.Length+",\"submit_mean_ms\":"+n(values.Average())+",\"submit_p95_ms\":"+n(values[(int)Math.Floor((values.Length-1)*.95)])+",\"presentation_interval_mean_ms\":"+n(intervalSamples.DefaultIfEmpty(0).Average())+",\"render_width\":"+renderer.RenderWidth+",\"render_height\":"+renderer.RenderHeight+",\"docked\":"+(dock.IsDocked?"true":"false")+",\"instances\":"+renderer.Count+",\"assets\":"+(state?.Assets.Count??0)+",\"app_memory_bytes\":"+MemoryManager.AppMemoryUsage+",\"app_memory_limit_bytes\":"+MemoryManager.AppMemoryUsageLimit+",\"low_quality\":"+(lowQuality?"true":"false")+",\"ticks\":"+(state?.Ticks??0)+",\"phase\":"+(state?.Phase??0)+"}";
     var file=await ApplicationData.Current.LocalFolder.CreateFileAsync("ascent-performance.json",CreationCollisionOption.ReplaceExisting);await FileIO.WriteTextAsync(file,json);
    }catch(Exception ex){System.Diagnostics.Debug.WriteLine("Telemetry: "+ex.Message);}finally{telemetryWriting=false;}
   }

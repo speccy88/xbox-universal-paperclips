@@ -31,7 +31,7 @@ namespace UniversalPaperclipsXbox.Ascent
    // Never sell the production inputs, spares or regional expansion kits that sustain autonomy.
    var protectedItems=State.Assets.Where(a=>a.Recipe!=""&&Content.Recipe.ContainsKey(a.Recipe)).SelectMany(a=>Content.Recipe[a.Recipe].Input.Keys).Concat(new[]{"fuel","parts","bearing","sensor","robot","assembly","electronics","drive","cabinet"}).Distinct().ToArray();
    foreach(var a in State.Assets.Where(a=>a.Road&&!a.Isolated))foreach(var item in Content.Items.Where(i=>i.Sell>0)){decimal reserve=0;if(protectedItems.Contains(item.Id)){reserve=State.Assets.Where(x=>Content.Recipe.ContainsKey(x.Recipe)).Sum(x=>Get(Content.Recipe[x.Recipe].Input,item.Id)*4)+(item.Id=="parts"?6:item.Id=="bearing"?3:item.Id=="robot"||item.Id=="assembly"?1:0);}
-    decimal global=State.Assets.Sum(x=>Get(x.Stock,item.Id));decimal qty=Math.Min(Get(a.Stock,item.Id),Math.Min(Math.Max(0,global-reserve),Math.Max(0,MarketDemand(item)-Get(State.MarketSold,item.Id))));if(item.Unit=="pc")qty=Math.Floor(qty);if(qty>0)Execute(new Command{Kind=CommandKind.Sell,Target=a.Id,Key=item.Id,Amount=Math.Min(10000,qty),AI=true});}
+    decimal global=State.Assets.Sum(x=>Get(x.Stock,item.Id));decimal local=Math.Max(0,Get(a.Stock,item.Id)-LocalReserve(a,item.Id));decimal qty=Math.Min(local,Math.Min(Math.Max(0,global-reserve),Math.Max(0,MarketDemand(item)-Get(State.MarketSold,item.Id))));if(item.Unit=="pc")qty=Math.Floor(qty);if(qty>0)Execute(new Command{Kind=CommandKind.Sell,Target=a.Id,Key=item.Id,Amount=Math.Min(10000,qty),AI=true});}
    BalanceDispatchStore();Restock(Depot,"fuel",12);Restock(Depot,"parts",6);Restock(Depot,"bearing",3);
    if(State.Phase>=5&&State.RemoteSites<3){Restock(Depot,"assembly",1);Restock(Depot,"robot",1);}
    // Human displacement is recorded gradually by AdvanceDisplacement, never by a blanket wipe.
@@ -53,7 +53,7 @@ namespace UniversalPaperclipsXbox.Ascent
    if(shortage<=0||Content.Item[item].Buy<=0)return;
    if(Content.Item[item].Unit=="pc")shortage=Math.Ceiling(shortage);
    var source=State.Assets.Where(x=>x!=a&&x.Road&&!x.Isolated&&x.Construction==0&&Get(x.Stock,item)>LocalReserve(x,item)).OrderBy(x=>Distance(x.Site,a.Site)).FirstOrDefault();
-   if(source!=null){decimal transfer=Math.Min(shortage,Math.Min(Get(source.Stock,item)-LocalReserve(source,item),Math.Min(Free(a),80)/Content.Item[item].Mass));if(Content.Item[item].Unit=="pc")transfer=Math.Floor(transfer);if(transfer>0&&Execute(new Command{Kind=CommandKind.Transfer,Target=source.Id,Other=a.Id,Key=item,Amount=transfer,AI=true}).Ok)return;}
+   if(source!=null){decimal transfer=Math.Min(shortage,Math.Min(Get(source.Stock,item)-LocalReserve(source,item),Math.Min(Free(a),80)/Content.Item[item].Mass));if(Content.Item[item].Unit=="pc")transfer=Math.Floor(transfer);if(transfer>0)Execute(new Command{Kind=CommandKind.Transfer,Target=source.Id,Other=a.Id,Key=item,Amount=transfer,AI=true});return;}
    Execute(new Command{Kind=CommandKind.Buy,Target=a.Id,Key=item,Amount=shortage,AI=true});
   }
   decimal LocalReserve(Asset a,string item)
@@ -61,7 +61,9 @@ namespace UniversalPaperclipsXbox.Ascent
    if(a.Id==0){if(item=="fuel")return 12;if(item=="parts")return 6;if(item=="bearing")return 3;if(item=="assembly"||item=="robot")return 1;}
    if(EnergyCatalog.ByKind.TryGetValue(a.Kind,out var generator)&&generator.Fuel==item)return item=="nuclearfuel"?.01m:5;
    if(Content.Recipe.TryGetValue(a.Recipe,out var recipe))return Get(recipe.Input,item)*2;
-   return item=="robot"&&!a.Robotic?1:0;
+   // Storage and a robot-producing line hold distributable stock, not a
+   // privately reserved retrofit. Preserve a delivered robot at its installation.
+   return item=="robot"&&!a.Robotic&&a.Kind!="warehouse"&&a.Recipe!="robot"?1:0;
   }
  }
 }

@@ -10,7 +10,7 @@ from xbox_portal import Portal
 parser=argparse.ArgumentParser()
 parser.add_argument('--host',required=True)
 parser.add_argument('--version',default='2.2.5.0')
-parser.add_argument('--scene',choices=['small','medium','endgame','opening','opening-fr','workbench','workbench-fr','medium-fr','workshop','workshop-fr','technology','technology-fr','active-work','active-work-fr','customers','customers-fr','medium-docked','medium-low','medium-opaque','desktop-controls','plans','plans-fr','diagnosis','diagnosis-fr','people','people-fr','staff-policy','staff-policy-fr','repair-policy','operations-controls','advice','advice-fr','erosion','ending-controls','exceptions'],required=True)
+parser.add_argument('--scene',choices=['small','medium','endgame','opening','opening-fr','workbench','workbench-fr','medium-fr','workshop','workshop-fr','technology','technology-fr','active-work','active-work-fr','customers','customers-fr','medium-docked','medium-low','medium-opaque','desktop-controls','plans','plans-fr','diagnosis','diagnosis-fr','people','people-fr','staff-policy','staff-policy-fr','repair-policy','operations-controls','advice','advice-fr','erosion','ending-controls','exceptions','persistence-write','persistence-reopen'],required=True)
 parser.add_argument('--output',default='artifacts/xbox-validation')
 args=parser.parse_args()
 p=Portal(args.host)
