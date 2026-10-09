@@ -1,0 +1,24 @@
+Fresh Release scene, capture and save hashes: direct-controls
+Checks passed: direct
+Fresh Release scene, capture and save hashes: direct-start
+Fresh Release scene, capture and save hashes: direct-start-fr
+Fresh Release scene, capture and save hashes: direct-auto
+Fresh Release scene, capture and save hashes: direct-workshop
+Fresh Release scene, capture and save hashes: direct-workshop-fr
+Fresh Release scene, capture and save hashes: persistence-write
+Checks passed: storage
+Checks passed: renderer
+Fresh Release scene, capture and save hashes: persistence-reopen
+Checks passed: relaunch
+Fresh Release scene, capture and save hashes: desktop-controls
+Checks passed: desktop
+Fresh Release scene, capture and save hashes: operations-controls
+Checks passed: operations
+Fresh Release scene, capture and save hashes: ending-controls
+Checks passed: ending
+Fresh Release scene, capture and save hashes: active-work
+Fresh Release scene, capture and save hashes: active-work-fr
+Fresh Release scene, capture and save hashes: medium-fr
+Fresh Release scene, capture and save hashes: medium-opaque
+Fresh Release scene, capture and save hashes: medium-docked
+Fresh Release scene, capture and save hashes: advice-fr

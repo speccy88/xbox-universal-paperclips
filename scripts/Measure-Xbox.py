@@ -6,7 +6,7 @@ import argparse,json,time,math
 from datetime import datetime,timezone
 from pathlib import Path
 from xbox_portal import Portal
-p=argparse.ArgumentParser();p.add_argument('--host',required=True);p.add_argument('--seconds',type=int,default=600);p.add_argument('--output',required=True);p.add_argument('--scene',required=True);p.add_argument('--version',default='2.3.5')
+p=argparse.ArgumentParser();p.add_argument('--host',required=True);p.add_argument('--seconds',type=int,default=600);p.add_argument('--output',required=True);p.add_argument('--scene',required=True);p.add_argument('--version',default='2.4.2')
 a=p.parse_args();portal=Portal(a.host);app=portal.installed()[0];rows=[]
 def read():
     r=json.loads(portal.file(app,'ascent-performance.json'))

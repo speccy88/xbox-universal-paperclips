@@ -55,6 +55,7 @@ namespace UniversalPaperclipsXbox.Ascent
    var planResult=PlanCommand(c,a);if(planResult!=null)return planResult;
    switch(c.Kind)
    {
+    case CommandKind.Tactile:return DirectCommand(c);
     case CommandKind.FundResearch:
      if(!TechnologyTree.ById.TryGetValue(c.Key,out var node)||!TechnologyTree.Eligible(State,node)||State.Research!="")return Result.No("Prerequisites incomplete or a research project already active","Prérequis incomplets ou recherche déjà active");
      if(!Has("lab")||!State.Workers.Any(x=>x.Role=="scientist"&&x.Arrival==0&&x.Education>=node.Education)||!State.Workers.Any(x=>x.Role=="engineer"&&x.Arrival==0))return Result.No("Need lab, qualified scientist and engineer; release both from other jobs","Laboratoire, scientifique qualifié et ingénieur requis; libérez-les des autres tâches");
@@ -92,7 +93,7 @@ namespace UniversalPaperclipsXbox.Ascent
      CapitalPay(b.Cost);decimal capitalCost=b.Cost+MaterialToCapital(source,b.MaterialId,b.Material);State.UsedMass+=b.Material*Content.Item[b.MaterialId].Mass;
      // Construction time includes bounded manual haul trips from its reserved source.
      double haul=Math.Ceiling((double)b.Material/(State.Tech<2?8:30))*Distance(source.Site,c.Other)/3;
-     State.Assets.Add(new Asset{Id=State.NextId++,Kind=b.Id,Site=c.Other,Construction=b.Seconds*(Installed("project")?.85:1)+haul,Road=c.Other<10,AcquisitionCost=capitalCost,BookValue=capitalCost});Log("Build / Construction: "+b.Id);return Result.Yes();
+     State.Assets.Add(new Asset{Id=State.NextId++,Kind=b.Id,Site=c.Other,Contractor=State.Tactile,Construction=b.Seconds*(Installed("project")?.85:1)+haul,Road=c.Other<10,AcquisitionCost=capitalCost,BookValue=capitalCost});Log("Build / Construction: "+b.Id);return Result.Yes();
     case CommandKind.Connect:
      if(a==null||a.Road)return Result.No("Select an unconnected site","Choisissez un site non raccordé");if(!CapitalPay(8))return Result.No("Road access costs $8 above reserve","Accès routier : 8 $ au-delà de la réserve");a.Road=true;a.AcquisitionCost+=8;a.BookValue+=8;return Result.Yes();
     case CommandKind.Queue:
@@ -105,7 +106,7 @@ namespace UniversalPaperclipsXbox.Ascent
     case CommandKind.ToggleDispatch:State.AutomaticShipping=!State.AutomaticShipping;return Result.Yes();
     case CommandKind.Stop: if(a==null)return Result.No("No asset","Aucun équipement");a.Stopped=!a.Stopped;return Result.Yes();
     case CommandKind.Hire:
-     if(!Content.Role.TryGetValue(c.Key,out var role)||role.Tech>State.Tech||!Has("bench"))return Result.No("Build a workbench and unlock this trade","Construisez un établi et débloquez ce métier");
+     if(!Content.Role.TryGetValue(c.Key,out var role)||role.Tech>State.Tech||(!Has("bench")&&!State.Tactile))return Result.No("Build a workbench and unlock this trade","Construisez un établi et débloquez ce métier");
      if(State.Workers.Count>=Housing)return Result.No("Housing capacity reached","Capacité des logements atteinte");
      if(!Pay(role.Hire,"recruitment"))return Result.No("Cannot afford recruitment","Recrutement trop cher");var hire=new Worker{Id=State.NextId++,Role=c.Key,RecordedSince=State.Ticks,JoinedTick=State.Ticks,JoinedKnown=true};hire.Name=WorkerName(hire.Id);State.Workers.Add(hire);if(State.Workers.Count==1)RecordMilestone("helper",hire.Name+" joins you. You no longer work alone.",hire.Name+" vous rejoint. Vous ne travaillez plus seul.");return Result.Yes();
     case CommandKind.Assign:
@@ -207,7 +208,7 @@ namespace UniversalPaperclipsXbox.Ascent
     if(a.Fault!=""){a.Status="failed";a.DownSeconds+=Step;continue;}
     if((State.Tech>=4||Installed("relay"))&&a.Condition<15){a.Status="interlock";continue;}
     if(State.Maintenance.Any(m=>m.AssetId==a.Id&&m.Status=="working")){a.Status="maintenance";a.DownSeconds+=Step;continue;}
-    if(a.Id==0&&build!=null){a.Status="building";continue;}
+    if(a.Id==0&&build!=null&&!build.Contractor){a.Status="building";continue;}
     if(a.Id==0&&State.Personal=="contract"){a.Progress+=Step;a.Status="running";if(a.Progress>=20){a.Progress=0;Earn(2,"serviceincome");StartPlannedPersonal();}continue;}
     if(a.Queue<=0&&a.Pending==""&&a.RepeatOrders&&Installed("plc")&&Content.Recipe.ContainsKey(a.Recipe))a.Queue=1;
     if(a.Queue<=0&&a.Pending==""){a.Status="idle";continue;}
@@ -231,7 +232,7 @@ namespace UniversalPaperclipsXbox.Ascent
      if(State.Ticks%240==0&&a.Condition<75&&NextRandom()<(uint)((100-a.Condition)*2)){a.Fault=a.Kind=="controls"?"sensor":r.KW>0&&a.Failures%2==1?"electrical":"bearing";a.Failures++;Log("Fault / Panne: "+a.Id+" "+a.Fault);}}
     if(a.Progress>=r.Seconds){if(RobotOperating(a))State.RobotBatches++;CreditWork(a,r.Role,true);if(r.KW>0)RecordMilestone("powered","Powered production. Your city has a new heartbeat.","Production électrique. Votre ville bat à un nouveau rythme.");State.CommissioningBatches[r.Id]=State.CommissioningBatches.TryGetValue(r.Id,out var batches)?batches+1:1;FinishCost(a,r);foreach(var output in a.PendingOutputs??r.Output){PutStock(a,output.Key,output.Value,a.PendingQuality);Add(State.Produced,output.Key,output.Value);RecordOutput(output.Key,output.Value);}a.Pending="";a.PendingOutputs=null;a.Progress=0;a.Queue--;if(a.Id==0)StartPlannedPersonal();}
    }
-   AdvanceCustomers();FinishPower();
+   AdvanceDirect();AdvanceCustomers();FinishPower();
    if(State.Ticks%40==0)AdvanceOperatingRules();
    if(State.Ticks%8==0)AdvancePlans();
    if(State.Ticks%8==0&&State.AutomaticShipping)AutoShip();

@@ -40,8 +40,9 @@ namespace UniversalPaperclipsXbox
    GoalCaption.Text=(expanded?"− ":"+ ")+T("NEXT STEP","PROCHAINE ÉTAPE");
    CameraTools.Visibility=CameraAvailable?Visibility.Visible:Visibility.Collapsed;
    FitButton.Content=T("RS / F · FRAME","RS / F · CADRER");
-   if(!ManagementModal)HintText.Text=hidden?T("X · Open menu   A · Repeat work   Y · Next step   Right stick / drag · Pan   LT/RT / wheel · Zoom   Menu · Pause","X · Ouvrir   A · Répéter   Y · Objectif   Stick droit / glisser · Caméra   LT/RT / molette · Zoom   Menu · Pause"):
+   if(!ManagementModal)HintText.Text=hidden?T("X · Open menu   A · Repeat   Y · Next step   Right stick / drag · Pan   LT/RT / wheel · Zoom   Menu · Pause","X · Ouvrir   A · Répéter   Y · Objectif   Stick droit / glisser · Caméra   LT/RT / molette · Zoom   Menu · Pause"):
     (engine!=null&&CampaignGuide.Tabs(engine.State,fullMenus).Length>1?"LB/RB · Menus   ":"")+T("X · Choose   A · Repeat   B · Tuck away   Y · Details   Menu · Pause","X · Choisir   A · Répéter   B · Réduire   Y · Détails   Menu · Pause");
+   if(DirectScreen)HintText.Text=HintText.Text.Replace("A · Repeat","A · Make +1").Replace("A · Répéter","A · Créer +1");
   }
   void SetDocked(bool value)
   {
@@ -58,7 +59,7 @@ namespace UniversalPaperclipsXbox
   }
   void DockMenu(object sender,RoutedEventArgs e){SetDocked(true);}
   void RestoreMenu(object sender,RoutedEventArgs e){SetDocked(false);Focus();}
-  void ToggleGoal(object sender,RoutedEventArgs e){goalExpanded=!goalExpanded;goalNoticeUntil=0;LayoutDesktop();}
+  void ToggleGoal(object sender,RoutedEventArgs e){if(DirectScreen)return;goalExpanded=!goalExpanded;goalNoticeUntil=0;LayoutDesktop();}
   void FitWorld()
   {
    if(renderer==null)return;

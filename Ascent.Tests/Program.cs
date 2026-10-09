@@ -15,12 +15,13 @@ partial class Program
  static void Conservation(CampaignEngine e){Check(Math.Abs(e.State.ExternalMass-CampaignCodec.AccountedMass(e.State))<.000001m);Check(e.State.Cash==e.State.Income-e.State.Expense);CampaignCodec.Validate(e.State);}
  static void Main(string[] args)
  {
+  if(args.Contains("--direct-opening")){DirectRoute(41,args.Length>1?args[1]:"artifacts/direct-opening");return;}
   if(args.Contains("--playtest-policies")){PlaytestHarness(args.Length>1?args[1]:"artifacts/playtest-policies");return;}
   if(args.Contains("--first-hour")){FirstHour(args.Length>1?args[1]:"artifacts/first-hour");return;}
   if(args.Contains("--active-opening")){ActiveOpening(17,args.Length>1?args[1]:"artifacts/active-opening");return;}
   if(args.Contains("--campaign")){CampaignHarness(args.Length>1?args[1]:"artifacts/campaign-harness");return;}
   if(args.Contains("--onboarding")){GuidedWorkshop(args.Length>1?args[1]:"artifacts/onboarding");return;}
-  DesktopTests();
+  DirectTests();DesktopTests();
   Test("Empty renewable start, no established factory",()=>{var e=new CampaignEngine(CampaignState.New());Check(e.State.Cash==0&&e.State.Workers.Count==0&&e.State.Assets.Count==1);Run(e,8);Check(e.Depot.Stock["wire"]==.5m);Conservation(e);});
   Test("Recipe mass cannot create material except extraction",()=>{foreach(var r in Content.Recipes.Where(r=>r.Input.Count>0))Check(Content.Mass(r.Output)<=Content.Mass(r.Input));});
   Test("Manual batches conserve cash and materials",()=>{var e=new CampaignEngine(CampaignState.New());Run(e,8);Check(Cmd(e,CommandKind.Work,key:"handclips",amount:5));Run(e,50);Check(Cmd(e,CommandKind.Sell,key:"clips",amount:250));Check(e.State.Cash==15);Conservation(e);});

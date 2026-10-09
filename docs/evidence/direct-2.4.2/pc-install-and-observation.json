@@ -1,0 +1,14 @@
+{
+  "installed_version": "2.4.2.0",
+  "activation_pid": 16880,
+  "telemetry_version": "2.3.5",
+  "telemetry_scene": "campaign",
+  "fresh_validation_passed": false,
+  "existing_save_files_unchanged": {
+    "save.json": true,
+    "ascent-v1.json": true,
+    "ascent-v1.backup.json": true,
+    "save.backup.json": true
+  },
+  "reason": "Fresh scene/version check failed; current PC foreground launch is unconfirmed"
+}

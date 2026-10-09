@@ -5,7 +5,7 @@ namespace UniversalPaperclipsXbox.Ascent
 {
  public sealed class MenuEntry
  {
-  public string En,Fr,DetailEn="",DetailFr="",Action="";public Command Command;
+  public string En,Fr,DetailEn="",DetailFr="",Action="",Icon="";public Command Command;
   public MenuEntry(string en,string fr,string action="",Command command=null){En=en;Fr=fr;Action=action;Command=command;}
  }
  public static partial class CampaignMenus
@@ -15,6 +15,7 @@ namespace UniversalPaperclipsXbox.Ascent
   static MenuEntry C(string en,string fr,CommandKind k,int target=0,string key="",decimal amount=1,int other=0)=>new MenuEntry(en,fr,"",new Command{Kind=k,Target=target,Key=key,Amount=amount,Other=other});
   public static List<MenuEntry> Rows(CampaignEngine e,int tab,int selected,bool full=false)
   {
+   if(e.State.Tactile&&tab==0)return DirectMenu.Rows(e);
    var rows=new List<MenuEntry>();var s=e.State;var a=e.Find(selected)??e.Depot;
    if(tab!=0&&tab!=2&&tab!=8&&tab!=9)rows.Add(new MenuEntry("Site: "+a.Site+" / "+Content.Building[a.Kind].En+" · choose next","Site : "+a.Site+" / "+Content.Building[a.Kind].Fr+" · suivant","asset"));
    switch(tab){

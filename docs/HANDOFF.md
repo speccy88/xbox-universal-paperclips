@@ -1,3 +1,13 @@
+# Opening update — 2.4.2
+
+Current request starts at ddf3bb27341c5822517aa598e498cb33e813f014, private feature branch codex/industrial-ascent. The final ending commit is in the handoff ZIP manifest. New campaigns use immediate make/buy-wire/automatic-sales/autoclipper rules; old saves keep the old rules. See [DIRECT_OPENING_VALIDATION.md](DIRECT_OPENING_VALIDATION.md) and [DIRECT_OPENING_REQUEST.md](DIRECT_OPENING_REQUEST.md). No personal campaign was replaced during deployment/validation.
+
+Next useful observation: start a **New campaign** (archives existing), try immediate A presses, buy wire, buy an autoclipper, then see whether the workshop hire’s visible output makes sense. Observe this without explaining the intended steps. Physical input and enjoyment are not inferred from the automated route.
+
+The earlier handoff below is preserved as history. Its counts and completion claims refer to 2.3.5, not fresh full-campaign testing of 2.4.2.
+
+---
+
 # Industrial Ascent — 2.3.5 handoff
 
 Continue the existing private `codex/industrial-ascent` branch. Starting commit for this request: **5b3e7469d35402e366beda3572a8ff9882ac9cd8**. Incremental pushed game commits: 1c1f441 (guided decisions/plans/customers), 530df75 (people/policies/world/audio), c5b3dad (AI/resistance/ending), 8bebc3c (native Release, regional-kit protection, final engineering checks). The final source/evidence commit is recorded in the ZIP manifest. No framework migration, identity change, repository publication, default-branch merge or force-push occurred.

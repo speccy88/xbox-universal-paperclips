@@ -1,0 +1,8 @@
+{
+  "installed_version": "2.4.2.0",
+  "activation_pid": 25948,
+  "telemetry_version": "2.3.5",
+  "telemetry_scene": "campaign",
+  "fresh_validation_passed": false,
+  "reason": "Build/scene/renderer mismatch; foreground launch unconfirmed"
+}

@@ -29,6 +29,7 @@ namespace UniversalPaperclipsXbox.Ascent
   static void Need(bool ok){if(!ok)throw new SerializationException("Invalid or unsupported Industrial Ascent save. Original retained.");}
   public static void Validate(CampaignState s)
   {
+   Need(s!=null&&s.Clippers>=0&&s.Clippers<=4&&s.ClipperFraction>=0&&s.ClipperFraction<1&&s.CounterUtility>=0&&s.CounterUtility<.02m);
    Need(s!=null&&s.Format=="industrial-ascent"&&s.Version==2&&!string.IsNullOrEmpty(s.RunId)&&s.Tech>=0&&s.Tech<=8&&s.Phase>=0&&s.Phase<=6&&s.Ticks>=0&&s.Random!=0);
    Need(s.Cash>=0&&s.Income>=0&&s.Expense>=0&&s.Cash==s.Income-s.Expense);
    Need(s.GuideRevision==1&&s.GuideStage>=0&&s.GuideStage<=9&&s.GuideSeen>=0&&s.GuideSeen<=s.GuideStage);

@@ -16,6 +16,18 @@ namespace UniversalPaperclipsXbox.Rendering
     r.Add(x-.45,.23,z-.3,.27,.03,.025,.75,yaw:.3,roughness:.2);
     for(int k=0;k<Math.Min(9,(int)Math.Ceiling(CampaignEngine.Get(a.Stock,"scrap")*2));k++)r.Add(x+.45+(k%3)*.12,.13+(k/3)*.06,z-.2,.25,.055,.18,.3,yaw:k*.8,roughness:.85);
     if(CampaignEngine.Get(a.Stock,"wire")>0)Spool(r,x+.6,z+.4,.28,t);
+    for(int k=0;k<s.Clippers;k++){
+     double px=x-.72+(k%2)*1.0,pz=z-.55+(k/2)*1.02;
+     r.Add(px,.4,pz,.66,.58,.52,.23,red:.72,green:.84,blue:.88);
+     r.Add(px,.72,pz,.74,.06,.58,.6,roughness:.22);
+     r.Add(px-.26,1.01,pz-.14,.08,.55,.12,.31);r.Add(px+.26,1.01,pz-.14,.08,.55,.12,.31);
+     r.Add(px,1.26,pz-.14,.62,.08,.14,.5,roughness:.2);
+     double press=running&&motion?.05*Math.Sin(t*Math.PI*2):0;
+     r.Add(px,1.04+press,pz-.08,.12,.36,.12,.78,roughness:.16);
+     r.Add(px,.77+press,pz,.3,.06,.28,.52,roughness:.25);
+     if(CampaignEngine.Get(a.Stock,"wire")>0)Spool(r,px+.38,pz,.21,t);
+     r.Add(px-.2,.5,pz+.275,.08,.07,.025,.8,red:.48,green:.75,blue:.68,emission:running?.7:0);
+    }
     for(int k=0;k<4;k++){r.Add(x-1.3+(k%2)*2.6,.25,z-1.2+(k/2)*2.4,.055,.5,.055,.42);}
     return;
    }

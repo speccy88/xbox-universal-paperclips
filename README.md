@@ -1,18 +1,20 @@
 # Universal Paperclips: Industrial Ascent
 
-A native Xbox UWP management game: recover scrap, make paperclips, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
+A native Xbox UWP management game: make paperclips, buy wire, install autoclippers, employ people, build connected industrial plants, and eventually hand authority to an autonomous system. C# simulation and XAML management windows sit over a real Direct3D 11 isometric world. Windows remains supported for development.
 
-**Start with scrap. Make your first sale.**
+**One press. One paperclip.**
 
-![Early gameplay on Xbox: a small plot, paperclip work orders, and clear production, stock, cash, and cashflow displays](docs/evidence/playtest-2.3.5/xbox-active-work.png)
+![Opening on Xbox: immediate paperclip production, buy wire, and autoclippers with live quantities](docs/evidence/direct-2.4.2/xbox-direct-start.png)
 
 **Build an industry. Keep it running. Decide how much control to give away.**
 
-![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/playtest-2.3.5/xbox-medium-docked.png)
+![A growing industrial factory on Xbox, with noir lighting, detailed machinery and management windows tucked away](docs/evidence/direct-2.4.2/xbox-medium-docked.png)
 
-*Actual Xbox Series X captures from build 2.3.5, Release .NET Native with save-disabled validation scenes (1920×1080 SDR). English and French supported.*
+*Actual Xbox Series X captures from build 2.4.2, Release .NET Native with save-disabled validation scenes (1920×1080 SDR). English and French supported.*
 
-**Ready for structured human playtesting; enjoyment and full release acceptance remain unverified.** All six improvement areas are connected in the playable campaign. The final automated checks pass, with different seeded strategies reaching the ending in about 4h56–10h54 of simulated time and surviving another autonomous hour. This does not establish an enjoyable 8–12-hour human campaign. Some advanced technologies remain clearly labeled catalog content. Read the [current engineering evidence](docs/PLAYTEST_VALIDATION.md), [playtest guide](docs/PLAYTEST_GUIDE.md), [content boundary](docs/CONTENT_SCOPE.md) and [handoff](docs/HANDOFF.md). Earlier [2.3.2](docs/AUTHORITY_VALIDATION.md), [2.3.1](docs/PEOPLE_VALIDATION.md), [2.3.0](docs/PLAYABILITY_VALIDATION.md) and [2.2.5](docs/NOIR_PRESENTATION_VALIDATION.md) reports remain historical evidence.
+**2.4.2 responds to player feedback about confusing work orders, wire recovery and staff.** New campaigns use the immediate opening below. Existing campaigns retain their rules and progress; **New campaign** archives them before starting the new loop. The original paperclip factory remains available separately.
+
+Read [2.4.2 checks and limitations](docs/DIRECT_OPENING_VALIDATION.md). The prior six-milestone engineering work and full seeded campaign results in [2.3.5 validation](docs/PLAYTEST_VALIDATION.md) remain historical evidence, not proof that the revised game is enjoyable or takes 8–12 hours. [Content scope](docs/CONTENT_SCOPE.md), [playtest guide](docs/PLAYTEST_GUIDE.md) and [handoff](docs/HANDOFF.md) describe what still needs observation.
 
 ## Less repetition, clearer decisions
 
@@ -38,31 +40,21 @@ Ratification preserves a separate checkpoint. Human posts then disappear as auto
 
 Real pause and exit always remain. During autonomous expansion, Options offers **Observer playback: 1x / 4x / 16x**; this accelerates the same simulation, with rates labeled per factory minute. Journey/statistics and the pre-takeover checkpoint remain accessible.
 
-## Your first workshop
+## Make → sell → automate
 
-Choose **New campaign**. An existing Industrial Ascent campaign is archived first. The original game remains available through **Original paperclip factory**, with its own saves and [original tutorial](docs/LEGACY_TUTORIAL.md).
+1. Choose **New campaign**. The previous campaign is archived. You start with no cash, no staff, and one starter spool: **1,000 clips’ worth of wire**.
+2. Press **A / Space**, or select **Make paperclip** with X/click. Every press makes **one clip immediately**. There is no cooldown or personal work-order timer. Paperclips sell automatically for **$0.06 each**, subject to finite demand. Watch stock become cash.
+3. **Buy wire: $4 / 1,000** replenishes the counter immediately. You do not have to collect it. One spool is 2 kg; a clip uses 0.002 kg.
+4. Buy an **Autoclipper** for **$5**: it appears on your plot and makes **1 clip/second** from that same wire. You can keep making clips yourself. Additional units cost $8, $11 and $14; the counter has four outlets. Each consumes 0.05 kW from a small retail supply, charged $0.01 per active minute. This connection cannot run industrial equipment.
+5. After owning an autoclipper and making 500 clips, a **Workshop** kit becomes available for **$152.50**, including materials and installation. Construction continues while you make clips.
+6. **Hire operator: $20 → 500 staples/batch** places a named employee directly in that workshop. Their arrival, work status and $18/hour wage are visible. They use delivered wire to make 500 staples per batch; finished goods return through actual transport and sell automatically. **Workshop production** opens controls for the line and its repeating plan. Hiring now has an immediate, specific purpose.
+7. A later engineer and demonstrated staple production unlock electricity. Existing industrial production, specialization, research, maintenance, finance and the AI campaign continue from there.
 
-1. Start in **Make & sell** with just three choices: **Collect wire**, **Make paperclips**, and **Sell / customers**. X/Enter starts a work order. Choose your next job while working: the current small batch finishes before switching, with no lost materials or progress. A/Space repeats the last personal plan; it never buys the highlighted machine. There is no need to mash buttons.
-2. Make **1,250 paperclips** and complete a sale. The **Build** menu appears with a clear new-feature notice. Waiting alone does not unlock it. There is no price control or engineering dashboard to learn first.
-3. Choose **Workbench**. Keep $12 and 6 kg of recovered metal. The game offers an available nearby plot and asks you to confirm before spending anything. Construction occupies your personal labor briefly.
-4. When the workbench is finished, **People** opens. Hire a helper for $12, wait for arrival, and send them to the bench. Keep money aside for wages ($12 per active hour).
-5. **Production** then opens with **Make 1,000 paperclips** as the first choice. Collect wire while the helper works. Deliveries to the connected bench and finished clips returning to your yard are automatic.
-6. After the helper has worked four bench cycles, **Next invention** introduces the workshop capability. It requires $25 and the demonstrated work, personnel and sales shown in its details.
-7. **Shop & money** opens next. Buy 15 kg of metal stock, earn $90, and build the first workshop. Then discover deliveries, an operator and staples. Later inventions bring electricity, repairs and automation.
+The opening has three large icon buttons and live quantities. Y/F1 provides optional explanations; no paragraph must be read to make the first clip. Production, local stock, cash and cashflow stay visible. Options pauses; ordinary controls keep the factory running.
 
-The **Next step** window keeps the immediate goal visible at the right edge. Click its title, or tuck the management menu away with B and press Y, to expand the advice. Each newly earned menu must be visited before another is introduced. The first production lesson focuses on clips; other products, financial reports, drive controls, research branches and specialist systems appear later. Options → **Management menus: show all** restores the detailed view whenever you want it.
+Automatic sales protect promised clip orders and obey market limits. Later you can turn clip sales off and handle customers manually. A completely depleted, cashless counter can explicitly borrow **$4 for wire**, with 1% interest per five active minutes; repay before borrowing again. This is debt, not free material. Purchases cannot exceed storage or cash.
 
-The guided-menu automated run opens the first feature after **298 active seconds (4:58)** and completes a workshop after **561 seconds (9:21)** using **35 management choices**, without injected cash/materials or hidden commands. These are efficient scripted decisions, not a human playtest or a compulsory five-minute timer. Read instructions at your own pace; Menu/Escape pauses.
-
-## Keep work moving
-
-Each recovery trip takes **8 seconds** and finds 0.5 kg wire plus 1.5 kg reusable metal. Each hand-production batch takes **10 seconds**, using 0.1 kg wire for 50 clips. You can leave a five-batch order running, or plan a different task after the current batch. One founder still performs one task at a time, including construction. Planning replaces unstarted work; it does not cancel a half-made batch or duplicate labor.
-
-While a job runs, open **Sell / customers**. Take immediate cash from finished stock, or book a better-paying order. The nearby shop pays **$6.48 for 100 clips within 60 active seconds**, with another offer at most once per minute. The distributor pays **$34.50 for 500 clips within five active minutes**, once per market window. Review the deadline before accepting; there is no upfront payment. Missed deadlines cost 5% of the order price (limited to available cash) and reputation. In the opening, handle one clip customer at a time. These are finite customers, not an unlimited premium-price outlet.
-
-The quick-sale option keeps enough stock for accepted clip orders and sells only the surplus. Choose **Deliver** when the order is ready to receive payment. More detailed site sales later let you override that stock preference deliberately. Reading sales choices does not pause production; acceptance confirmations and Options do.
-
-The next-step window points out ready deliveries, available sales and wire shortages. In three seeded automated opening runs, choosing when to recover, produce, book customers and sell unlocked Build in **4:50**, with **34 decisions** and a **17.75-second longest gap between decisions**. This measures one scripted policy, not human enjoyment or a guarantee that every part of the campaign is free of waiting.
+Older campaign saves retain the collecting/work-order opening and their existing assignments. Their prior tutorial and validation history remain in Git and the historical reports. They are never silently reset or converted. **Original paperclip factory** has its own [tutorial](docs/LEGACY_TUTORIAL.md) and saves.
 
 ## Four numbers to watch
 
@@ -85,7 +77,7 @@ The wire supply remains just below these figures. Y/F1 help explains the units a
 | Personal work during gameplay | A | Space |
 | Back / cancel; tuck away ordinary menu | B | Back buttons; title-bar −; Escape opens/closes Options |
 | Reopen tucked menu (does not activate a purchase) | X or B | Enter; click the side tab |
-| Explain selection; expand goal when tucked | Y | F1; click Next step |
+| Explain selection; expand older campaign goal when tucked | Y | F1; click Next step |
 | Pan world (tucks management aside) | Right stick | I / J / K / L; drag the world |
 | Zoom | LT / RT | Mouse wheel; + / − buttons; numpad + / − |
 | Frame your factory | Click right stick | F; Frame button |

@@ -6,7 +6,7 @@ namespace UniversalPaperclipsXbox.Rendering
  public static class SceneBuilder
  {
   public static void Position(int site,out double x,out double z){x=(site%10)*3.4;z=(site/10)*5.2;}
-  public static void Build(WorldRenderer r,CampaignState s,double time,bool motion,int selected=-1)
+  public static void Build(WorldRenderer r,CampaignState s,double time,bool motion,int selected=-1,bool manualPulse=false)
   {
    r.Clear();r.Add(14,-.25,12,180,.35,160,.24,roughness:1,red:.88,green:.95,blue:1);
    r.Add(14,-.04,29,44,.04,3.5,.09,roughness:1);
@@ -64,7 +64,13 @@ namespace UniversalPaperclipsXbox.Rendering
     if(a.Fault!=""){r.Add(x,2.7,z,.5,.5,.05,.95);r.Add(x,2.7,z-.04,.08,.35,.03,.1);}
    }
    var building=s.Assets.FirstOrDefault(a=>a.Construction>0&&a.Road);
-   if(s.Phase<5&&(s.Assets[0].Status=="running"||building!=null)){Position(building?.Site??0,out double bx,out double bz);Human(r,bx-.6,bz-.8,.9,motion?time:0,true,building==null?"personal":"builder");}
+   if(s.Tactile&&s.Phase<5){
+    // Counter appliances work by themselves. Keep the founder beside the counter,
+    // with hand motion only for an actual manual input, not appliance activity.
+    Human(r,-1.55,.65,.9,motion&&manualPulse?time:0,manualPulse,"personal");
+    if(building!=null){Position(building.Site,out double cx,out double cz);Human(r,cx-.6,cz-.8,.9,motion?time:0,true,"builder");}
+   }
+   else if(s.Phase<5&&(s.Assets[0].Status=="running"||building!=null)){Position(building?.Site??0,out double bx,out double bz);Human(r,bx-.6,bz-.8,.9,motion?time:0,true,building==null?"personal":"builder");}
    foreach(var worker in s.Workers.Take(80).Where(w=>w.Arrival==0&&!w.Retired&&!s.Maintenance.Any(m=>m.Worker==w.Id&&m.Status=="working"))){
     var a=s.Assets.FirstOrDefault(asset=>asset.Id==worker.Assignment)??s.Assets.FirstOrDefault(asset=>asset.Kind=="housing"||asset.Kind=="shelter")??s.Assets[0];Position(a.Site,out double x,out double z);x+=(Content.Building[a.Kind].Width-1)*1.7;
     double facing=0;bool working=worker.Assignment>=0&&a.Status=="running"&&worker.Commute==0;

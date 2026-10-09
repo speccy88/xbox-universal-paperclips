@@ -1,0 +1,82 @@
+{
+  "limits": "Short preview snapshots, not sustained performance or GPU/scanout timing. Physical input untested.",
+  "rows": [
+    {
+      "scene": "direct-auto",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.745,
+      "cpu_submission_p95_ms": 1.711,
+      "memory_mib": 117.9
+    },
+    {
+      "scene": "direct-controls",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.685,
+      "cpu_submission_p95_ms": 1.691,
+      "memory_mib": 164.4
+    },
+    {
+      "scene": "direct-start-fr",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.739,
+      "cpu_submission_p95_ms": 1.714,
+      "memory_mib": 116.4
+    },
+    {
+      "scene": "direct-start",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.741,
+      "cpu_submission_p95_ms": 1.697,
+      "memory_mib": 115.5
+    },
+    {
+      "scene": "direct-workshop-fr",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.853,
+      "cpu_submission_p95_ms": 1.799,
+      "memory_mib": 118.7
+    },
+    {
+      "scene": "direct-workshop",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.746,
+      "cpu_submission_p95_ms": 1.858,
+      "memory_mib": 118.9
+    },
+    {
+      "scene": "medium-docked",
+      "version": "2.4.2",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mean_callback_ms": 17.739,
+      "cpu_submission_p95_ms": 1.904,
+      "memory_mib": 114.6
+    }
+  ]
+}

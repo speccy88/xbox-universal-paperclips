@@ -1,0 +1,162 @@
+PASS Manual clip consumes exactly one wire
+PASS Manual clip increments total and inventory
+PASS Rapid discrete presses produce one clip each
+PASS Empty wire cannot produce
+PASS AutoClippers generate one clip per second each
+PASS Automatic production stops at wire limit
+PASS Wire purchase deducts money and supplies wire
+PASS Insufficient funds rejects wire purchase
+PASS First AutoClipper costs $5, next $6.10
+PASS AutoClipper affordability uses current increasing cost
+PASS Price changes by one cent
+PASS Price is bounded at $0.01 and $1
+PASS Raising price lowers demand
+PASS Sales transfer inventory into exact funds
+PASS Sales never exceed inventory
+PASS No accumulated sales while inventory empty
+PASS Pause blocks progression and purchases
+PASS Long stall bounded to 250 ms
+PASS Invalid clock deltas ignored
+PASS Equivalent tick sizes conserve resources
+PASS Save roundtrip preserves every progression field
+PASS Restored fractional progress continues identically
+PASS Corrupt save rejected
+PASS Unsupported save version rejected
+PASS Negative resources rejected
+PASS Impossible inventory rejected
+PASS Invalid elapsed time rejected
+PASS Playable first automation purchase
+PASS Holding navigation never repeats
+PASS Navigation release permits next discrete press
+PASS Direction changes require neutral before another move
+PASS Priming held navigation ignores it until release
+PASS Stick drift and threshold chatter do not retrigger
+PASS Diagonal uses one axis and D-pad has priority
+
+34 passed, 0 failed.
+PASS Every manual press produces immediately, with no elapsed time
+PASS Retail sales and wire purchase exchange actual stock and cash immediately
+PASS Counter machines consume local wire, stop when empty, and retain partial cycles
+PASS Wire storage reservations and bounded retail demand still apply
+PASS Emergency wire credit is explicit, bounded, repayable and cannot create a refund profit
+PASS Old campaigns keep their original work and economy, direct flags are opt-in
+DIRECT route tech=2 time=1561 cash=4.12 clips=5643 staples=2500 wages=4.75368536 status=idle worked=120
+PASS Replacing an operator preserves the existing plan and reserved recipe
+DIRECT route tech=2 time=1561 cash=4.12 clips=5643 staples=2500 wages=4.75368536 status=idle worked=120
+PASS Direct route reaches workshop, assigned paid operator and electrification: 11
+DIRECT route tech=2 time=1561 cash=4.12 clips=5643 staples=2500 wages=4.75368536 status=idle worked=120
+PASS Direct route reaches workshop, assigned paid operator and electrification: 29
+DIRECT route tech=2 time=1561 cash=4.12 clips=5643 staples=2500 wages=4.75368536 status=idle worked=120
+PASS Direct route reaches workshop, assigned paid operator and electrification: 103
+PASS A hidden management panel consumes the first activation without purchasing
+PASS Dock reveal preserves manual work and consumes directional wake
+PASS Modal and real pause controls cannot be hidden by docking
+PASS Empty renewable start, no established factory
+PASS Recipe mass cannot create material except extraction
+PASS Manual batches conserve cash and materials
+PASS Local input cannot teleport from depot
+PASS Shipment reservations enforce destination capacity
+PASS Power shortage pauses reserved work and recovers
+PASS Partial batch and shipment resume exactly
+PASS Assignments move workers instead of duplicating them
+PASS Maintenance requires matching trade and local part
+PASS Seeded failures independent of rendering
+PASS Paused or invalid wall time cannot progress campaign
+PASS Legacy JSON is rejected without conversion
+PASS Research requires proof, personnel and commissioning
+PASS AI lock is central, isolated assets allow real resistance
+PASS Demolition cannot discard reserved resources
+PASS Market quota prevents unlimited premium sales
+  seed=11 bench=88s worker=142s workshop=437s cash=55.54
+PASS Bootstrap policy seed 11
+  seed=29 bench=88s worker=142s workshop=437s cash=55.54
+PASS Bootstrap policy seed 29
+  seed=103 bench=88s worker=142s workshop=437s cash=55.54
+PASS Bootstrap policy seed 103
+PASS Loan proceeds are a liability, not sales or profit
+PASS Purchased material costs follow partial work and the sale
+PASS Capital purchase, depreciation and resale reconcile
+PASS Cash reserve prevents capex, while treasury keeps equal assets
+PASS Study continues paid wages and persists qualifications
+PASS Research needs a lab, qualified staff, cash and prerequisites
+PASS Technology graph is acyclic and every node has a distinct pictogram
+PASS Campaign identities prevent reuse of another run's checkpoint
+PASS Version one campaign upgrades separately; original format stays rejected
+PASS Malformed finance balances cannot be saved
+PASS Modal input edges consume simultaneous purchase and manual buttons
+PASS Treasury transactions reject fractional cents without changing accounts
+PASS Corrupt partial output and overlapping footprints are rejected
+PASS Robotic generator maintenance preserves backup power and pauses during blackout
+PASS Every recipe role can be assigned before its research gate
+PASS Battery only charges from generated energy and cannot create power
+PASS Solar is variable and nuclear generation requires supplied fuel
+PASS Advanced mine retrofit introduces a real electricity dependency
+PASS Metrology reduces recoverable offcuts without creating mass
+PASS Whole components cannot be purchased or shipped as fractions
+PASS Ore waste is tailings, never fabricated metal scrap
+PASS Customer orders enforce quality and cannot be sold twice
+PASS Missed customer deadline charges limited cash and reputation
+PASS Large construction can use a real warehouse rather than overflowing the plot
+PASS Catalog-only technology cannot charge for a nonexistent retrofit
+PASS PLC repeat sequencing persists and stops at real input constraints
+PASS Supervisory monitoring requests one real maintenance order
+  autonomy phase=6 sites=3 clips=19000 cash=9452.58 depot=fuel:12.00000/parts:6/bearing:3/clips:0/scrap:0.00/assembly:0/robot:0
+PASS Autonomous operation consumes purchased inputs and survives without humans
+PASS New campaign presents three actions and one menu
+PASS Waiting and sales alone cannot unlock a feature
+PASS Discover one earned feature before the next, including after load
+PASS Existing saves adopt earned menus without changing the factory
+PASS Simple menus keep pause recovery and defer finance and drive controls
+PASS First production lesson selects clips before introducing other products
+PASS Sell-ready amount respects stock and finite customer demand
+PASS Visible sale quote matches actual money even for low quality clips
+  guided start: first feature=298s, workshop=561s, choices=35, cash=8.22
+PASS Guided UI path reaches a workshop without hidden commands or gifts
+PASS Replan replaces unstarted work and preserves reserved batch, money and materials
+PASS Subcontract switches only after earned labor time, including both directions
+PASS Planning during construction never creates a second personal worker
+PASS Dashboard uses completed output, shippable yard stock and actual net cash
+PASS Rolling figures expire exactly after 60 active seconds and survive pause and load
+PASS Cash flow includes capex and financing without calling loans profit
+PASS Activity buffer is bounded under wages, sales and long idle periods
+PASS Old campaign upgrade starts honest empty metrics without resetting any factory
+PASS Invalid activity history and impossible next work are rejected
+PASS Starter orders are finite, selectable while working and protect promised stock
+PASS Starter missed deadline is bounded and pause and authority rules still apply
+  active opening seed=17: unlock=290s, useful choices=34, longest decision gap=17.75s, cash=73.92, sold mass=2.400
+PASS Active opening policy has useful choices without waiting for full orders, seed 17
+  active opening seed=29: unlock=290s, useful choices=34, longest decision gap=17.75s, cash=73.92, sold mass=2.400
+PASS Active opening policy has useful choices without waiting for full orders, seed 29
+  active opening seed=103: unlock=290s, useful choices=34, longest decision gap=17.75s, cash=73.92, sold mass=2.400
+PASS Active opening policy has useful choices without waiting for full orders, seed 103
+PASS Recovered wire cannot masquerade as powered commissioning
+PASS Stock plan consumes local inputs, respects target and survives partial save
+PASS Plans purchase queued work, enforce spend caps and do not refresh cap on override
+PASS Plans reserve cash, honor pause, stop and manual product overrides
+PASS Plan sales protect promises, preserve market bounds and cannot bypass authority
+PASS Old saves gain disabled plans without inventing delivery history
+PASS Dispatch preserves another working line's input buffer
+PASS Diagnosis separates missing input, inbound delivery and transport congestion
+PASS Diagnosis never sends a beginner to a hidden management tab
+PASS Customer quality and deadline outcomes change bounded future business
+PASS Precision route rewards slower inspection and rejects ordinary finish
+PASS Named workers record actual work, batches, skill and training wages
+PASS Shift coverage rests tired operators and waits for travel without double booking
+PASS Saving an empty shift rejects without destroying the existing preset
+PASS Maintenance priorities reserve one trade for one job and consume real parts
+PASS Preventive policy spends within its saved cap and does not invent mechanics
+PASS Travel, policies and worker histories persist exactly with pause and resume
+PASS Old workforce gets a new record without fabricated tenure or labor
+PASS Setback opens paid personal recovery and investment estimate cannot alter state
+PASS Operating policies lose fictional authority while real simulation pause remains
+PASS Autonomous expansion protects delivered kits even with duplicate warehouse stock
+PASS Autonomous procurement can dispatch a single robot held in a warehouse
+PASS Advice previews a valid local purchase, preserves source state and revalidates
+PASS Advice does not purchase beyond protected cash or recruit unavailable staff
+PASS AI commands enforce delegated domains centrally and audit bounded decisions
+PASS Displacement follows real robot output and a recalled isolated crew can produce
+PASS Withdrawal postpones final authority and does not erase committed deliveries
+PASS Authority history and parked robots survive load with deterministic continuation
+PASS Observer playback preserves fixed-step results and cannot advance a paused factory
+PASS Ending retains explicit real-control guidance and pause halts the economy
+113 passed; 0 failed

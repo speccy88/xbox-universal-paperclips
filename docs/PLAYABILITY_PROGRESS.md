@@ -79,3 +79,22 @@ Final 2.3.5 checks: 137 core tests, Debug and .NET Native Release builds, signed
 Next useful step after ZIP delivery: foreground the Windows app and observe it; physically suspend/resume a saved Xbox campaign; then use the prepared newcomer guide to record comprehension, repeated chores, specialization choices, recovery and voluntary interest. Revisions should respond to those observations, not inflated costs or more catalog entries. Repository remains private on the feature branch; no default merge or paid service.
 
 Final lifecycle repeat confirmed termination/new title, not warm resume; no new managed exception. Xbox left at verified normal 2.3.5 title. All four pre-update console saves still match. Delivery includes signed Release and compiled Debug fallback, source/patch, definitions/assets, scripts/tests, exact evidence and newcomer materials. Final ZIP creation and byte-for-byte patch verification are enforced by Package-Handoff.py and Verify-Handoff.py; the ZIP manifest identifies its ending commit.
+
+
+## Opening reset — 2.4.0 in progress
+
+User feedback: the opening is confusing, requires too much reading, delays each click behind a work order, makes wire recovery strange, and does not explain staff value. Starting checkpoint: ddf3bb27341c5822517aa598e498cb33e813f014 (2.3.5), clean feature branch.
+
+Plan: (1) add an opt-in immediate make/buy/automatic-sale/autoclipper loop; (2) make first staffing a visible hire-and-assign action; (3) replace opening paragraphs with icons and live quantities, preserve old campaigns; (4) test, build, inspect EN/FR on Xbox, refresh README captures, commit/push and package.
+
+Implemented: separate NewDirect state with a mass-accounted starter spool, immediate one-clip commands, $4 spools, $5 first autoclipper (+1/s), finite retail demand, charged small-appliance energy, and a real workshop/operator connection into existing electrification. Existing campaigns retain their original mechanics. Explicit $4 emergency wire loan prevents a zero-stock/zero-cash trap, with interest and repayment. No personal saves changed by test fixtures.
+
+Fresh checks so far: 112 campaign checks pass (103 retained, nine new including three seeded direct routes). Each route uses 120 personal presses in the first minute, then purchases/sales/automation; reaches electricity at 26:01 with no injected resources. This policy intentionally stops manual work after one minute; it is not a human pacing result. Current priority: integrated Release capture and input routing, then resolve visual/functional regressions before delivery.
+
+Integrated check caught a first-press focus rebuild; fixed the initial guide observation. Added immediate access to the staffed workshop’s production/stop/plan controls. The Xbox rejected updating 2.4.0 with different same-version contents (0x80073CFB), so the final package is incremented to 2.4.1; no uninstall or save deletion. Earlier 2.4.0 initial capture and failed focus check remain labeled initial evidence.
+
+Xbox 2.4.1 passes all eight immediate-opening route checks. Visual inspection caught the previous founder animation overlapping the new autoclipper and implying that it needs an operator. Final 2.4.2 positions the founder beside the counter and animates personal work only for actual manual presses; automatic machines remain independent. Rebuilding and refreshing final captures. Core/economy remains unchanged from the 147 passing checks.
+
+Final visual follow-up also moves camera buttons clear of the taller French live-production card. Worker feedback shows actual completed batches and the employee’s current wage, with “stock target met” when the saved plan has sufficient output. The 2.4.1 full integrated suite passed 17 scenes plus 35 checks (8 direct, 19 retained routing, 8 storage/relaunch/renderer); final 2.4.2 capture pass follows these presentation corrections. No economy changes after 147 passing core checks.
+
+Final 2.4.2 check: 147 core checks pass; both configurations build; signed Release installs and launches on Xbox. Seven final preview scenes and eight immediate-control checks pass, with actual EN/FR and developed screenshots refreshed. Two-minute live-panel runtime measurement is in DIRECT_OPENING_VALIDATION.md. Windows registers 2.4.2 but fresh foreground telemetry remains unconfirmed. Packaging a clean committed checkpoint; next work requires the owner’s experience with the changed opening, not additional catalog content.

@@ -1,0 +1,9 @@
+{
+  "installed_version": "2.4.1.0",
+  "activation_pid": 18468,
+  "telemetry_version": "2.3.5",
+  "telemetry_scene": "campaign",
+  "telemetry_utc": "2026-10-09T01:02:46.0008832Z",
+  "fresh_validation_passed": false,
+  "reason": "Build/scene/renderer mismatch; foreground validation unconfirmed"
+}

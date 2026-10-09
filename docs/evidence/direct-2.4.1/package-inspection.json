@@ -1,0 +1,66 @@
+{
+  "package": {
+    "file": "UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.4.1.0_x64_Test\\UniversalPaperclipsXbox_2.4.1.0_x64.msix",
+    "identity": {
+      "Name": "PaperclipsXbox.Validation",
+      "Publisher": "CN=PaperclipsDevelopment",
+      "Version": "2.4.1.0",
+      "ProcessorArchitecture": "x64"
+    },
+    "signature_present": true,
+    "dependencies": [
+      {
+        "Name": "Microsoft.VCLibs.140.00",
+        "MinVersion": "14.0.22929.0",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      },
+      {
+        "Name": "Microsoft.NET.Native.Framework.2.3",
+        "MinVersion": "2.3.60518.0",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      },
+      {
+        "Name": "Microsoft.NET.Native.Runtime.2.3",
+        "MinVersion": "2.3.60518.0",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+      }
+    ]
+  },
+  "bundled_dependencies": [
+    {
+      "file": "UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.4.1.0_x64_Test\\Dependencies\\x64\\Microsoft.NET.Native.Framework.2.3.appx",
+      "identity": {
+        "Name": "Microsoft.NET.Native.Framework.2.3",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "2.3.60518.0"
+      },
+      "signature_present": true,
+      "dependencies": []
+    },
+    {
+      "file": "UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.4.1.0_x64_Test\\Dependencies\\x64\\Microsoft.NET.Native.Runtime.2.3.appx",
+      "identity": {
+        "Name": "Microsoft.NET.Native.Runtime.2.3",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "2.3.60518.0"
+      },
+      "signature_present": true,
+      "dependencies": []
+    },
+    {
+      "file": "UniversalPaperclipsXbox\\AppPackages\\UniversalPaperclipsXbox_2.4.1.0_x64_Test\\Dependencies\\x64\\Microsoft.VCLibs.x64.14.00.appx",
+      "identity": {
+        "Name": "Microsoft.VCLibs.140.00",
+        "ProcessorArchitecture": "x64",
+        "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "Version": "14.0.33519.0"
+      },
+      "signature_present": true,
+      "dependencies": []
+    }
+  ],
+  "unsatisfied_by_bundle": [],
+  "note": "Target-installed frameworks are not inspected. Signature presence is not signature validation."
+}

@@ -1,3 +1,7 @@
+## 2.4.2 opening boundary
+
+New campaigns opt into immediate one-piece personal production and finite automatic clip retail. Bought wire is a same-counter purchase; industrial suppliers still use shipment delays. A starter spool is explicit initial equipment, mass-accounted, not renewable free output. Up to four countertop autoclippers have local wire and paid small retail electricity; they are simple appliances, without the industrial wear/repair model. The workshop uses actual shipments, paid workers, queues and a saved operating plan. The new kit price includes existing unlock, building and purchased-stock costs. Old saves do not change economy.
+
 # Implemented content and boundaries
 
 This is the scope of the connected development build, not a promise that every item in the implementation request is finished. Authoritative definitions are in `Ascent/Definitions.cs`, `Energy.cs`, `TechnologyTree.cs`, `TechnologyExtensions.cs` and `Commerce.cs`. Rules live in the pure C# engine and partial system files, not in button handlers.

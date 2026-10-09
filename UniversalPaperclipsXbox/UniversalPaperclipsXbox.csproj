@@ -45,10 +45,10 @@
     <Compile Include="Game\*.cs" /><Compile Include="Input\*.cs" /><Compile Include="Persistence\*.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Ascent\*.cs" /><Compile Include="Rendering\*.cs" />
-    <Content Include="Assets\Tech\*.svg" />
+    <Content Include="Assets\Tech\*.svg" /><Content Include="Assets\Actions\*.svg" />
     <Compile Include="CampaignPage.Technology.cs" />
     <Compile Include="CampaignPage.Validation.cs" /><Compile Include="CampaignPage.PersistenceValidation.cs" />
-    <Compile Include="CampaignPage.Presentation.cs" />
+    <Compile Include="CampaignPage.Presentation.cs" /><Compile Include="CampaignPage.Direct.cs" />
     <Compile Include="CampaignPage.Desktop.cs" /><Compile Include="CampaignPage.Operations.cs" /><Compile Include="CampaignPage.Feedback.cs" />
     <Content Include="Assets\Validation\*.json" />
     <Compile Include="CampaignPage.xaml.cs"><DependentUpon>CampaignPage.xaml</DependentUpon></Compile>

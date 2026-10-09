@@ -28,7 +28,7 @@ namespace UniversalPaperclipsXbox
    bool progress=!title&&SimpleMenus&&s.GuideStage==0;GoalProgress.Visibility=progress?Visibility.Visible:Visibility.Collapsed;
    if(progress){decimal made=CampaignEngine.Get(s.Produced,"clips");GoalProgressText.Text=Count(Math.Min(CampaignGuide.FirstClips,made))+" / "+Count(CampaignGuide.FirstClips)+T(" made"," fabriqués");GoalProgressFill.Width=352*(double)Math.Min(1,made/CampaignGuide.FirstClips);}
    DescriptionText.FontFamily=BodyFont;GoalBody.FontFamily=BodyFont;TreeHelp.FontFamily=BodyFont;
-   LayoutDesktop();
+   LayoutDesktop();RefreshDirectCards();
    bool arrows=engine!=null&&!title&&!options&&!confirming&&!details&&CampaignGuide.Tabs(s,fullMenus).Length>1;
    PreviousTabButton.Visibility=NextTabButton.Visibility=arrows?Visibility.Visible:Visibility.Collapsed;
   }
@@ -54,13 +54,14 @@ namespace UniversalPaperclipsXbox
   {
    if(engine==null||title)return;
    int stage=engine.State.GuideStage;
+   if(presentedGuide<0){presentedGuide=stage;return;}
    if(presentedGuide!=stage&&!options&&!confirming&&!details&&!tree){bool fresh=presentedGuide>=0;presentedGuide=stage;BuildMenu();if(fresh&&SimpleMenus){goalNoticeUntil=clock.Elapsed.TotalSeconds+12;Sound("menu");pad.Reset();}}
   }
   void OpenTab(int value)
   {
    if(title||options||confirming||engine==null||!CampaignGuide.Tabs(engine.State,fullMenus).Contains(value))return;
    SetDocked(false);scrolls[tab]=MenuScroll.VerticalOffset;tab=value;
-   if(SimpleMenus&&engine.State.GuideStage<=4&&(tab==1||tab==3))assetId=engine.State.Assets.FirstOrDefault(a=>a.Kind=="bench")?.Id??0;
+   if(SimpleMenus&&engine.State.GuideStage<=4&&(tab==1||tab==3))assetId=engine.State.Assets.FirstOrDefault(a=>a.Kind==(engine.State.Tactile?"workshop":"bench"))?.Id??0;
    CampaignGuide.Visit(engine.State,tab);BuildMenu();MenuScroll.ChangeView(null,scrolls[tab],null,true);Sound("menu");
   }
   void RefreshSaleLabel()

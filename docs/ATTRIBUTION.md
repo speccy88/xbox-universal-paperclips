@@ -15,3 +15,5 @@ This private development handoff does not change the repository's visibility or 
 - Build 2.3.1 adds original synthesized `workshop`, `haul`, `people`, `milestone`, `delivery` and `build` WAV files. Reproduce them with `scripts/Generate-WorkAudio.py`; no samples, paid services or outside audio assets are used. New machinery and road geometry are original project code.
 
 - Builds 2.3.2–2.3.4 add original procedural android/repair-spider arrangements and world-state audio mixing, plus narrative/report text and generated validation fixtures. No outside character model, music, private save or new paid asset is bundled.
+
+- Build 2.4.2 action SVGs (clip, wire, machine, factory, worker, power, cash) and countertop autoclipper models are original project geometry; no third-party icons or models.

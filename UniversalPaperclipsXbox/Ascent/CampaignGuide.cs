@@ -10,7 +10,7 @@ namespace UniversalPaperclipsXbox.Ascent
   public const decimal FirstClips=1250;
   static readonly int[] TabOrder={0,2,3,1,8,7,4,5,6,9};
   public static bool Simple(CampaignState s,bool full)=>s.Guided&&!full;
-  public static int[] Tabs(CampaignState s,bool full=false)=>Simple(s,full)?TabOrder.Take(s.GuideStage+1).ToArray():Enumerable.Range(0,s.Tech>=8?10:9).ToArray();
+  public static int[] Tabs(CampaignState s,bool full=false)=>s.Tactile&&s.Tech<2&&!full?(s.Workers.Any(w=>!w.Retired&&s.Assets.Any(a=>a.Id==w.Assignment&&a.Kind=="workshop"))?new[]{0,1}:new[]{0}):Simple(s,full)?TabOrder.Take(s.GuideStage+1).ToArray():Enumerable.Range(0,s.Tech>=8?10:9).ToArray();
   public static int NewTab(CampaignState s)=>TabOrder[Math.Max(0,Math.Min(9,s.GuideStage))];
   public static int ExistingStage(CampaignState s)
   {
@@ -25,6 +25,8 @@ namespace UniversalPaperclipsXbox.Ascent
   }
   public static void Update(CampaignState s)
   {
+   if(s.Tactile&&s.Tech<2)return;
+   if(s.Tactile&&s.Tech>=2&&s.GuideStage<7){s.GuideStage=s.GuideSeen=7;}
    if(!s.Guided||s.GuideStage>=9||s.GuideSeen<s.GuideStage)return;
    bool ready=false;
    switch(s.GuideStage){
@@ -83,6 +85,7 @@ namespace UniversalPaperclipsXbox.Ascent
   {
    var s=e.State;if(!Simple(s,full))return rows;
    if(!Tabs(s).Contains(tab))return new List<MenuEntry>();
+   if(s.Tactile&&s.Tech<2&&tab==1)return rows.Where(r=>r.Command?.Kind==CommandKind.Queue||r.Command?.Kind==CommandKind.Stop||r.Action=="plans"||r.Action=="diagnosis").ToList();
    var visible=rows.Where(row=>{
     var c=row.Command;
     if(s.GuideStage<=4&&row.Action=="asset")return false;

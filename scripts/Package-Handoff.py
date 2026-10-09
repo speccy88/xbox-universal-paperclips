@@ -61,7 +61,7 @@ manifest = {
     'created_utc': datetime.now(timezone.utc).isoformat(),
     'starting_commit': baseline, 'ending_commit': head, 'branch': branch,
     'package_version': package_version, 'configuration': args.configuration,
-    'acceptance': 'Engineering build for structured human playtesting; human enjoyment, physical input and full release acceptance unverified. See docs/PLAYTEST_VALIDATION.md for available evidence and limits.',
+    'acceptance': 'Engineering build for structured human playtesting; human enjoyment, physical input and full release acceptance unverified. See docs/DIRECT_OPENING_VALIDATION.md for current evidence and limits; docs/PLAYTEST_VALIDATION.md is historical.',
     'checksums_scope': 'Every ZIP file except this manifest; SHA-256 of uncompressed bytes',
     'files': {name: {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for name, data in sorted(entries.items())}
 }
