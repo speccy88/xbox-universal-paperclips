@@ -1,4 +1,4 @@
-import {drawTraffic} from './traffic.js?v=22'
+import {drawTraffic} from './traffic.js?v=221'
 import {drawSkyline,stacks} from './skyline.js'
 
 // The last digit identifies a cell in an atlas, in reading order.

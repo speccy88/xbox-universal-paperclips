@@ -1,4 +1,4 @@
-import * as wiring from './circuit.js?v=22'
+import * as wiring from './circuit.js?v=221'
 // Paperclip Works. All cash stored in cents. The initial price and sales curve
 // follow the Xbox prototype, including integer sales with fractional carry.
 export const eras = [
@@ -108,18 +108,22 @@ export function turnTile(s,i){
  if(wiring.inspect(b).solved){
   s.relays=relayCount(s)+1
   delete s.board
-  log(s,s.relays===5?
-   "Five circuits online. Local control is available when dispatch connects.|Cinq circuits en service. La commande locale sera disponible à la connexion au réseau.":
-   "Circuit online. Assign a point in Circuits.|Circuit en service. Attribuez un point dans Circuits.")
+  applyBonuses(s)
+  log(s,s.relays===5?"Local control unlocked for the final sequence.|Commande locale débloquée pour la séquence finale.":s.link<0?rewardText[s.relays-1]:"Circuit online.|Circuit en service.")
  }
  return true
 }
-export function allocate(s,i,delta){
- if(!whole(i,2)||s.link>=0||(delta!==1&&delta!==-1))return false
- if(delta>0?unassigned(s)===0:points(s,i)===0)return false
+const rewards=[0,1,2,1,2,1,2]
+export const rewardText=rewards.map(kind=>[
+ "Manual press upgraded. You now make more clips per tap.|Presse améliorée. Chaque pression produit plus de trombones.",
+ "Automatic output increased by 12% of base output.|La cadence automatique augmente de 12 % du débit de base.",
+ "Sales capacity increased by 20% of base capacity.|La capacité de vente augmente de 20 % de la capacité de base."
+][kind])
+// Fill any unspent points from version 2.2 without changing assigned bonuses.
+export function applyBonuses(s){
+ if(s.link>=0||!unassigned(s))return
  s.power??=[0,0,0]
- s.power[i]+=delta
- return true
+ for(let i=relayCount(s)-unassigned(s);i<relayCount(s);i++)s.power[rewards[i]]++
 }
 export function isolate(s){
  if(s.stage!==projects.length||s.phase>=9||s.island||relayCount(s)<5)return false
