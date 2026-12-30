@@ -1,8 +1,14 @@
-# Paperclip Works 2.0
+# Paperclip Works 2.1
 
 [Play on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/)
 
 Paperclip Works is an English and French browser game adapted from the author's [Xbox UWP prototype](https://github.com/speccy88/xbox-universal-paperclips). This edition keeps the original artwork, five sound effects, progression from hand tools to automated factories, and the final network sequence. It runs locally and uses no external services.
+
+## Factory expansion and animation
+
+The workshop starts with a single bench. Each upgrade changes the installation or extends the surrounding factory. After the first hire, the view alternates between work areas every 5.6 seconds. The factory retains its buildings as the view changes. The network sequence adds a second shot to each dispatch, including animated quadrupeds, robotic spiders and cyborgs.
+
+Use **Stats → Factory preview** on a desktop or **Production → Stats → Factory preview** on a phone. The preview includes the ending. You can also open the [factory expansion](https://speccy88.github.io/xbox-universal-paperclips/#expansion) or [robot dog patrol](https://speccy88.github.io/xbox-universal-paperclips/#machines) directly. Space pauses playback. The left and right arrows change scenes and Escape returns to the current game. Viewing the preview does not advance production or spend funds. The motion setting controls automatic playback.
 
 ## First production run
 
@@ -36,7 +42,7 @@ The static entry point is `dist/index.html`. All media and scripts are included 
 
 ```sh
 node --test tests/*.mjs
-node bundle.mjs ../Paperclip-Works-2.0.html
+node bundle.mjs ../Paperclip-Works-2.1.html
 ```
 
 The standalone file embeds all scripts, images, audio, styling and the font. Open it directly in a modern browser. To serve the module-based version locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/dist/`. The test fixture at `/tests/phones.html` contains independent portrait and landscape frames. Use a separate browser profile for tests because frames served from the same address share storage.

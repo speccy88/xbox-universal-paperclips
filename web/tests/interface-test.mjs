@@ -13,7 +13,11 @@ function run(w,h,lang=0,start,storage=new Map()){
  class Target{
   style={setProperty(){}};dataset={};classList={toggle(){}};innerHTML='';textContent='';hidden=false
   addEventListener(key,fn){handlers[key]=fn}
-  getContext(){return {drawImage(...args){log.push(args.slice(1,5))}}}
+  getContext(){
+   const canvas={drawImage(...args){log.push(args.slice(1,5))},createRadialGradient(){return {addColorStop(){}}}}
+   canvas.createLinearGradient=canvas.createRadialGradient
+   return new Proxy(canvas,{get:(ctx,key)=>ctx[key]??(()=>{})})
+  }
   append(){}animate(){}remove(){}matches(){return false}contains(){return false}querySelector(){return null}
   closest(){return this}
   click(){if(this.download)downloads.push({name:this.download,blob})}
@@ -60,7 +64,7 @@ function run(w,h,lang=0,start,storage=new Map()){
 test('Offline build inlines scripts, art, audio and font',()=>{
  assert.equal(source.match(/<script/g).length,1)
  assert.ok(!source.includes('src="app.js"')&&!source.includes('href="style.css"'))
- for(const [key,count] of [['data:image/webp',4],['data:font/ttf',1],['data:audio/wav',5]])assert.equal(source.split(key).length-1,count)
+ for(const [key,count] of [['data:image/webp',9],['data:image/gif',3],['data:font/ttf',1],['data:audio/wav',5]])assert.equal(source.split(key).length-1,count)
  assert.ok(source.includes('height:100dvh')&&source.includes('overflow:hidden')&&!source.includes('overflow:auto'))
 })
 for(const [w,h,lang] of [[390,844,0],[844,390,0],[320,568,1],[932,430,1],[1440,900,0],[1280,720,1]]){
@@ -341,3 +345,45 @@ test('A log entry imported as plain text cannot inject markup into the workshop'
   assert.doesNotMatch(el.innerHTML,/<b>Shipment/)
  }
 })
+
+test('The preview can tour all installations and machines without advancing the save',()=>{
+ for(const [w,h,lang] of [[390,844,0],[1366,768,1]]){
+  const initial=Object.assign(game.fresh(),{stage:4,wire:50000})
+  const {state,tick,targets:t,click}=run(w,h,lang,initial)
+  if(w<980){click('supply');click('page2')}else click('metrics')
+  assert.match(t.dialog.innerHTML,/data-action="film"/)
+  const before=state()
+  click('film')
+  assert.equal(t.film.hidden,false)
+  assert.equal(t.image.dataset.stage,0)
+  tick(2.9)
+  assert.equal(t.image.dataset.stage,1)
+  click('filmPlay');tick(4)
+  assert.equal(t.image.dataset.stage,1)
+  click('filmPrev')
+  assert.equal(t.image.dataset.stage,0)
+  for(let i=1;i<36;i++){
+   click('filmNext')
+   assert.equal(t.image.dataset.stage,Math.min(22,i))
+   assert.doesNotMatch(t.filmTitle.innerHTML,/undefined|NaN|\|/)
+  }
+  click('filmJump');assert.equal(t.image.dataset.stage,0)
+  click('filmJump');assert.equal(t.image.dataset.room,'night1')
+  click('filmPlay');tick(4.5)
+  assert.equal(t.image.dataset.room,'night0')
+  assert.deepEqual(state(),before)
+  click('filmExit')
+  assert.equal(t.film.hidden,true);assert.equal(t.image.dataset.stage,4)
+  tick(.25);assert.ok(state().clips>before.clips)
+ }
+})
+test('Preview survives a finished game and leaves its ending intact',()=>{
+ const finished=Object.assign(game.fresh(),{stage:22,link:146,phase:14,plants:29})
+ const u=run(390,844,0,finished)
+ u.click('film')
+ assert.equal(u.targets.ending.hidden,true)
+ u.click('filmExit')
+ assert.equal(u.targets.ending.hidden,false)
+ assert.equal(u.state().phase,14)
+})
+

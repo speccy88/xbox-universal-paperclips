@@ -12,14 +12,16 @@ test('All entry points and runtime assets resolve below the Pages project path',
   ...Array.from(read('index.html').matchAll(/(?:href|src)="([^"]+)"/g),m=>m[1]),
   ...Array.from(read('style.css').matchAll(/url\(['"]?([^)'"]+)/g),m=>m[1]),
   ...Array.from(read('app.js').matchAll(/from '([^']+)'/g),m=>m[1]),
-  ...['bench','industry','late'].map(name=>name+'.webp'),
+  ...Array.from(read('cinema.js').matchAll(/from '([^']+)'/g),m=>m[1]),
+  ...['cyborg.gif','dog.gif','spider.gif'],
+  ...['bench','industry','late','works','drives','control','robotics','night'].map(name=>name+'.webp'),
   ...['clip','move','purchase','menu','error'].map(name=>name+'.wav')
  ]
  assert.ok(existsSync(join(root,'.nojekyll')))
- assert.ok(urls.includes('app.js')&&urls.includes('./engine.js')&&urls.includes('icons.webp'))
+ assert.ok(urls.some(u=>u.split('?')[0]==='app.js')&&urls.includes('./engine.js')&&urls.includes('icons.webp'))
  for (const url of urls) {
   const target=new URL(url,origin).href
   assert.ok(target.startsWith(origin),url)
-  assert.ok(readFileSync(join(root,target.slice(origin.length))).length>0,url)
+  assert.ok(readFileSync(join(root,target.slice(origin.length).split('?')[0])).length>0,url)
  }
 })

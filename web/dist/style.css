@@ -551,22 +551,7 @@ h2 i{margin-left:auto;width:29px;height:12px;opacity:.78;background:repeating-li
 }
 
 /* Production feedback is anchored to each illustrated conveyor. */
-#lineMotion{position:absolute;display:none;pointer-events:none}
-.running #image:not([data-scene="0"]) #lineMotion{display:block;left:38%;top:72%;width:30%;height:3%;transform:rotate(-26.565deg);transform-origin:left center;overflow:hidden;mix-blend-mode:screen}
-#lineMotion i{position:absolute;top:18%;width:9%;height:55%;border-radius:40%;opacity:0;background:#ffdf8e;box-shadow:0 0 7px #ffa930;animation:transfer 2.4s linear infinite}
-#lineMotion i:nth-child(2){animation-delay:-.8s}
-#lineMotion i:nth-child(3){animation-delay:-1.6s}
-.running #image[data-scene="1"] #lineMotion{left:39%;top:75%;width:28%}
-.running #image[data-scene="2"] #lineMotion{left:38%;top:76.5%;width:37%}
-.running #image[data-scene="3"] #lineMotion{left:41%;top:81%;width:45%}
-.running #image[data-scene="4"] #lineMotion{left:50%;top:78%;width:34%}
-.running #image:is([data-scene="5"],[data-scene="6"]) #lineMotion{left:51%;top:63%;width:40%;transform:rotate(26deg)}
-.running #image[data-scene="6"] #lineMotion i{background:#f33;box-shadow:0 0 9px #ff3524}
-@keyframes transfer{0%,100%{opacity:0}15%,85%{opacity:.48}from{left:0}to{left:91%}}
-#image[data-scene="0"] #lamp{width:50%;left:25%;top:2%;background:radial-gradient(ellipse,#ffd05a6b,transparent 65%)}
-#image[data-scene="2"] #lamp{width:37%;left:62%;top:25%;background:radial-gradient(#ff7f1aca,transparent 70%);animation-duration:1.3s}
-#image[data-scene="6"] #lamp{background:radial-gradient(#ff361699,transparent 66%);animation-duration:2s}
-.still #lineMotion,.still #dust{display:none!important}
+.still #dust{display:none!important}
 #floaters div{font-size:34px;color:#ffda77;text-shadow:2px 2px #000,-1px -1px #000,0 2px 4px #000}
 #floaters i{box-shadow:0 0 4px #ffa32a}
 @media(min-width:980px) and (min-height:651px){
@@ -798,3 +783,53 @@ h2 i{margin-left:auto;width:29px;height:12px;opacity:.78;background:repeating-li
  #dialog .material.bulk p,#dialog .material.bulk button{grid-column:1/-1;margin-top:7px}
  #dialog .material.bulk .track{margin:5px 0}
 }
+
+/* The plant uses a fixed plot, so each new building expands its silhouette. */
+#image{width:min(100cqw,149cqh);max-width:100%;overflow:hidden}
+#factory{mask-image:none;filter:drop-shadow(0 6px 5px #08090a80)}
+#effects,#cast{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cast img{position:absolute;left:0;top:0;max-width:none;will-change:transform;filter:drop-shadow(0 2px 3px #000a)}
+#cast .distant{filter:brightness(.66) saturate(.86)}
+#image[data-night=true]{box-shadow:0 13px 28px #0008,0 0 30px #ff050510;outline:1px solid #4d3b43;border-radius:4px}
+#image[data-night=true] :is(#dust,#lamp),#image[data-night=true]:before{display:none}
+#image[data-night=true]:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 46%,#0005 98%),repeating-linear-gradient(transparent 0 3px,#02040a18 3px 4px)}
+#image[data-stage="0"]:before,#image[data-stage="1"]:before{inset:27% 28% 23%}
+#app.still #lamp{animation:none}
+#app.late #field{background:radial-gradient(ellipse 61% 78% at 50% 48%,#561818,#171318 77%,#100e10)}
+#app.observer #field,#app.preview #field{display:flex;flex-direction:column;padding:0}
+#app:is(.observer,.preview) main{width:100%;display:flex;flex:1;min-height:0;justify-content:center;align-items:stretch;padding:6px var(--rim)}
+#app:is(.observer,.preview) :is(aside,#control,#mobileStats,#era){display:none}
+#app:is(.observer,.preview) #workshop{width:100%;padding:0;min-height:0}
+#app:is(.observer,.preview) #scene{max-height:none}
+#app.observer #mobileGoal{width:min(95%,720px);margin:0 auto 8px;min-height:0}
+#app.preview :is(#mobileGoal,#log,#mobileNav,header,#notice){display:none}
+#app.preview main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#app.preview #image{max-width:1060px}
+#app.preview #field:before{opacity:.65}
+.filmLinks{display:flex;gap:8px;margin:6px var(--pad) 15px}
+.filmLinks .routeLink{width:auto;flex:1;margin:0;gap:6px;min-height:44px;padding:4px}
+#film{display:grid;gap:clamp(8px,2vh,22px);padding:clamp(8px,2.5vh,30px) 0;place-items:center;width:100%;flex:none}
+#filmTitle{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;font:clamp(26px,4.1dvh,44px)/1 var(--display)}
+#filmTitle span{font:600 14px var(--mono);letter-spacing:.05em;color:var(--gold);white-space:nowrap}
+#filmKeys{display:flex;gap:8px}
+#filmKeys button{border:1px solid #494f5b;background:linear-gradient(#323841,#242a33);height:48px;min-width:48px;border-radius:5px;padding:0 15px;font-size:15px;font-weight:550}
+#filmKeys button:hover{border-color:var(--gold)}
+#filmKeys :is(#filmPrev,#filmNext){font:30px/1 var(--mono)}
+#filmKeys #filmPlay{color:#241609;background:#ffc14a;border-color:#ffda79}
+@media(max-width:480px),(max-height:480px){
+ #app:is(.preview,.observer) main{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ #filmKeys{gap:5px}
+ #filmKeys button{padding:0 9px;min-width:42px;height:44px;font-size:14px}
+ #filmTitle{font-size:24px;gap:10px;min-height:48px}
+ #filmTitle span{font-size:12px}
+ #film{gap:8px;padding:9px 0}
+ .filmLinks .routeLink{font-size:13px}
+}
+@media(max-height:480px) and (min-width:555px){
+ #app.preview #workshop{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,24%);grid-template-rows:minmax(0,1fr);gap:10px}
+ #app.preview #scene{height:100%}
+ #filmTitle{flex-direction:column}
+ #filmKeys{display:grid;grid-template-columns:repeat(3,1fr)}
+ #filmKeys #filmJump,#filmKeys #filmExit{grid-column:1/-1}
+}
+

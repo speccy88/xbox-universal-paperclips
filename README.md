@@ -6,7 +6,9 @@ This native C#/XAML UWP game runs in Xbox Developer Mode, with Windows desktop s
 
 ## Paperclip Works for the browser
 
-[Play Paperclip Works 2.0 on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/) or read the [web edition guide](web/README.md).
+[Play Paperclip Works 2.1 on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/) or read the [web edition guide](web/README.md).
+
+[Preview the factory expansion](https://speccy88.github.io/xbox-universal-paperclips/#expansion) or [preview the final patrols](https://speccy88.github.io/xbox-universal-paperclips/#machines). The preview pauses the current game and includes scenes from the ending.
 
 The browser edition supports touch, keyboard and gamepad controls in English and French. It includes bulk orders, industrial contracts, commissioning puzzles and a production history. Progress is stored in the current browser. Use **Settings / Save** to transfer a game between browsers. Xbox saves use a different format.
 

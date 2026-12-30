@@ -1,3 +1,4 @@
+import {createCinema} from './cinema.js'
 import {sequences} from './commission.js'
 import * as g from './engine.js'
 import {icon,sprite} from './icons.js'
@@ -15,11 +16,11 @@ if(![1,5,30,120].includes(cfg.speed))cfg.speed=1
 if(![0,1].includes(cfg.lang))cfg.lang=0
 const T=t=>t?.split('|')[cfg.lang]??t?.split('|')[0]??''
 const escapeLog=msg=>T(msg).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-let modal='',page=0,paused=false,taskIndex=0,oldScene=-1,dirty=true,controlPad=false,noticeTimer,priorFocus,gamepadPrev=[],lastDraw=0
+let modal='',page=0,paused=false,taskIndex=0,dirty=true,controlPad=false,noticeTimer,priorFocus,gamepadPrev=[],lastDraw=0
 const mobile=matchMedia('(max-width: 979px), (max-height: 650px)')
 const low=matchMedia('(max-height: 550px)')
 const speeds=[1,5,30,120]
-const active=()=>!paused&&!['settings','reset','help','guide','restore','roadmap'].includes(modal)&&!document.hidden
+const active=()=>preview<0&&!paused&&!['settings','reset','help','guide','restore','roadmap'].includes(modal)&&!document.hidden
 const ended=()=>s.link>=126
 const num=(x,dec=0)=>x.toLocaleString(cfg.lang?'fr-CA':'en-CA',{maximumFractionDigits:dec,minimumFractionDigits:dec})
 const fmt=x=>Math.abs(x)<1000000?num(Math.floor(x)):num(x/(x<1e9?1e6:x<1e12?1e9:1e12),2)+(x<1e9?'M':x<1e12?'G':'T')
@@ -310,7 +311,7 @@ $('importFile').onchange=async e=>{
 function loadSnapshot(){
  if(!pendingImport||modal!=='restore')return
  s=pendingImport;pendingImport=null
- resetSamples();oldScene=-1;fitKey=''
+ resetSamples();movie.invalidate();fitKey=''
  $('app').inert=false;$('app').style.opacity='';$('ending').hidden=true
  switchMenu()
  show(save()?'Workshop restored.|Atelier restauré.':'Game loaded. Autosave unavailable.|Partie chargée. Sauvegarde indisponible.')
@@ -337,7 +338,7 @@ function dialog(){
   names=s.link>=0?[]:['Bulk order|En gros','Industrial|Industrie']
   content=s.link>=0||page===1?contracts():bulkPanel();break
  case 'metrics':
-  sign='chart';head='Statistics|Statistiques';content=chartPanel()+(s.link<0?btn('roadmap',icon('roadmap')+T('Upgrade path|Progression'),'routeLink'):'');break
+  sign='chart';head='Statistics|Statistiques';content=chartPanel()+(s.link<0?previewLinks():'');break
  case 'roadmap':
   sign='roadmap';head='Upgrade path|Progression';count=g.eras.length;content=roadmap();break
  case 'restore':
@@ -345,7 +346,7 @@ function dialog(){
   content='<div class="rows material">'+pair('Paperclips|Trombones',fmt(pendingImport.clips))+pair('Funds|Fonds',funds(pendingImport.cash))+pair('Upgrades|Améliorations',pendingImport.stage+' / '+g.projects.length)+'<p>'+T('Importing replaces the current workshop on this device.|L’importation remplacera la partie en cours sur cet appareil.')+'</p>'+btn('confirmImport',T('Import workshop|Importer la partie'),'wide can')+btn('backToSave',T('Cancel|Annuler'),'wide')+'</div>';break
  case 'supply':
   sign='production';head='Production|Production';count=3;names=['Stock|Stocks','Market|Marché','Stats|Stats']
-  content=page===2?chartPanel()+(s.link<0?btn('roadmap',icon('roadmap')+T('Upgrade path|Progression'),'routeLink'):''):(page===0?supply():market()).replace(/<h2>.*?<\/h2>/,'');break
+  content=page===2?chartPanel()+(s.link<0?previewLinks():''):(page===0?supply():market()).replace(/<h2>.*?<\/h2>/,'');break
  case 'up':
   sign='upgrade';head='Upgrades|Améliorations'
   content=upgrades().replace(/<h2>.*?<\/h2>/,'')+(split?'':goal(true));break
@@ -383,27 +384,71 @@ function dialog(){
  $('dialog').className='window '+modal
  html('dialog','<h2 id="dialogTitle">'+icon(sign)+T(head)+'<i></i>'+tool('close','close','Close|Fermer')+'</h2>'+sections+content+pager)
 }
-const files=['bench','industry','late'].map(filename=>{
- const img=new Image;img.onload=()=>{oldScene=-1;dirty=true};img.src=filename+'.webp';return img
-})
-function picture(){
- const sc=g.scene(s)
- if(sc===oldScene)return
- const img=files[sc===0?0:sc<=4?1:2]
- if(!img.naturalWidth)return
- const can=$('factory'),ctx=can.getContext('2d')
- let box=sc===0?[0,0,1536,1024]:sc<=4?[((sc-1)%2)*768,Math.floor((sc-1)/2)*512,768,512]:sc===5?[0,0,1086,694]:[0,694,1086,754]
- can.width=box[2];can.height=box[3]
- ctx.drawImage(img,...box,0,0,can.width,can.height)
- $('image').dataset.scene=sc
- if(oldScene>=0&&cfg.animate)$('image').animate([{opacity:.35},{opacity:1}],{duration:850})
- oldScene=sc
+const movie=createCinema($)
+let preview=-1,elapsed=0,playing=cfg.animate,accumulator=0
+const chapters=g.projects.length+g.takeover.length-1
+const sceneNames=[
+ 'Network dispatch|Répartition en réseau','Unstaffed assembly line|Chaîne de montage sans personnel',
+ 'Robot dog patrol|Patrouille de chiens robots','AI control centre|Centre de commande de l’IA',
+ 'Robotic spiders|Araignées robotisées','Cyborg assembly|Assemblage des cyborgs',
+ 'Steelworks expansion|Expansion de l’aciérie','Android maintenance crew|Équipe d’entretien androïde',
+ 'Automated steelworks|Aciérie automatisée','Workshop shutdown|Arrêt de l’atelier',
+ 'Observer access|Lecture seule','Dismantling units|Unités de démantèlement',
+ 'Power grid control|Commande du réseau électrique','Autonomous production|Production autonome'
+]
+function picture(dt=0){
+ const tour=preview>=0,stage=tour?Math.min(22,preview):s.stage
+ const phase=tour?Math.max(-1,preview-22):s.phase
+ const age=tour?elapsed:phase>=0?s.link-g.takeover[phase][0]:0
+ const moving=tour?playing&&!document.hidden:cfg.animate&&active()&&!ended()
+ movie.frame(stage,phase,age,moving,tour||g.rate(s)>0,dt)
+}
+function filmUI(){
+ const tour=preview>=0
+ styled('app','preview',tour)
+ $('film').hidden=!tour
+ if(!tour)return
+ const name=preview>=22?sceneNames[preview-22]:preview?g.projects[preview-1][0]:g.eras[0]
+ const step=String(preview+1).padStart(2,'0')
+ html('filmTitle','<span>'+step+' / '+chapters+'</span> '+T(name))
+ html('filmPlay',icon(playing?'pause':'play'))
+ $('filmPlay').ariaLabel=T(playing?'Pause|Pause':'Play|Lecture')
+ $('filmPrev').ariaLabel=T('Previous scene|Scène précédente')
+ $('filmNext').ariaLabel=T('Next scene|Scène suivante')
+ $('filmExit').textContent=T('Close|Fermer')
+ $('filmJump').textContent=T(preview<22?'Finale|Fin':'Factory|Usine')
+ $('ending').hidden=true
+ $('app').inert=false;$('app').style.opacity=''
+}
+function setScene(value){
+ preview=(value+chapters)%chapters
+ elapsed=0;movie.invalidate();dirty=true
+}
+function openFilm(start){
+ if(modal)switchMenu()
+ release();playing=cfg.animate;setScene(start)
+ requestAnimationFrame(()=>$('filmPlay').focus?.({preventScroll:true}))
+}
+function filmAction(action){
+ if(action==='filmExit'||action==='close'){
+  preview=-1;movie.invalidate()
+  if(['#expansion','#machines'].includes(globalThis.location?.hash))history.replaceState(null,'',location.pathname+location.search)
+ }else if(action==='filmPlay'||action==='pause')playing=!playing
+ else if(action==='filmPrev')setScene(preview-1)
+ else if(action==='filmNext')setScene(preview+1)
+ else if(action==='filmJump')setScene(preview<22?24:0)
+ render()
+}
+function previewLinks(){
+ return '<div class="filmLinks">'+btn('roadmap',icon('roadmap')+T('Upgrade path|Progression'),'routeLink')+
+  btn('film',icon('play')+T('Factory preview|Aperçu de l’usine'),'routeLink')+'</div>'
 }
 function render(){
  dirty=false
  document.documentElement.lang=cfg.lang?'fr':'en'
- styled('app','still',!cfg.animate||!active())
- styled('app','late',s.phase>=7)
+ filmUI()
+ styled('app','still',preview>=0?!playing:!cfg.animate||!active())
+ styled('app','late',preview>=0?preview>=22:s.phase>=7)
  styled('app','observer',s.phase>=10)
  styled('app','offline',s.phase>=12)
  styled('app','network',s.link>=0)
@@ -423,7 +468,7 @@ function render(){
  styled('app','suspended',hasBulk())
  const make=T('Make paperclip|Fabriquer')
  $('image').ariaLabel=make
- $('image').disabled=$('press').disabled=locked()
+ $('image').disabled=$('press').disabled=preview>=0||locked()
  html('press',icon('clip')+'<span>'+make+'</span><kbd>'+(controlPad?'A':T('Space|Espace'))+'</kbd>')
  const per=g.perTap(s)
  const cue=locked()?T('Observer access|Lecture seule'):!s.wire?T('Restock wire in Production|Ajouter du fil dans Production'):s.stopped?T('Line stopped · Hand tools available|Ligne arrêtée · Outils disponibles'):s.isolated?T('Local line stopped|Ligne locale arrêtée'):s.stage<2?T('Hold to repeat|Maintenir pour répéter')+' · '+short(per)+T(' per press| par pression'):short(per)+T(' per press| par pression')+' · '+autoRate()+' auto'
@@ -436,7 +481,7 @@ function render(){
   html('upgrades',upgrades());html('objective',goal())
  }
  html('log','<span class="logTitle">'+icon('log')+T('Shift log|Journal')+'</span><span class="recent"><time>'+time(s.feed[0].t)+'</time><span>'+escapeLog(s.feed[0].msg)+'</span></span><span class="logAll">'+icon('list')+T('View log|Historique')+'</span>')
- if(ended()){
+ if(ended()&&preview<0){
   $('ending').hidden=false
   $('ending').style.opacity=Math.min(1,(s.link-126)/3)
   $('app').style.opacity=Math.max(0,1-(s.link-126)/15)
@@ -483,6 +528,7 @@ function make(){
  if(!n){show(s.wire?'Observer access|Lecture seule':'Open Production to get wire.|Ouvrez Production pour obtenir du fil.',true);return}
  sound('clip')
  if(!cfg.animate)return
+ movie.press()
  const f=document.createElement('div');f.innerHTML='+'+fmt(n)+icon('clip')
  f.style.left=(49+Math.random()*11)+'%';$('floaters').append(f)
  f.onanimationend=()=>f.remove();setTimeout(()=>f.remove(),1400)
@@ -507,7 +553,7 @@ function switchMenu(name='',p=0){
  else requestAnimationFrame(()=>focusList()[0]?.focus({preventScroll:true}))
 }
 function reset(){
- s=g.fresh();resetSamples();oldScene=-1;previousBulk=-1;save()
+ s=g.fresh();resetSamples();movie.invalidate();previousBulk=-1;save()
  try{localStorage.removeItem(storage+'.backup')}catch{}
  $('ending').hidden=true;$('app').inert=false;$('app').style.opacity=''
  switchMenu()
@@ -530,6 +576,8 @@ function feedback(){
  }
 }
 function perform(action){
+ if(preview>=0){filmAction(action);return}
+ if(action==='film'){openFilm(0);render();return}
  if(!action||ended()&&action!=='replay')return
  const n=Number(action.slice(-1))
  if(action==='press'){
@@ -613,7 +661,7 @@ function perform(action){
  feedback();render()
 }
 function focusList(){
- return [...document.querySelectorAll(ended()?'#restart':modal?'#dialog button':'#app button:not(#image)')].filter(b=>b.offsetWidth&&b.offsetHeight&&!b.disabled&&!b.closest('[inert]'))
+ return [...document.querySelectorAll(preview>=0?'#film button':ended()?'#restart':modal?'#dialog button':'#app button:not(#image)')].filter(b=>b.offsetWidth&&b.offsetHeight&&!b.disabled&&!b.closest('[inert]'))
 }
 function select(dir){
  const bs=focusList(),idx=bs.indexOf(document.activeElement)
@@ -637,6 +685,10 @@ function poll(){
  keys[12]||=p.axes[1]<-.65;keys[13]||=p.axes[1]>.65;keys[14]||=p.axes[0]<-.65;keys[15]||=p.axes[0]>.65
  keys.forEach((on,i)=>{
   if(!on||gamepadPrev[i])return
+  if(preview>=0){
+   if([0,1,4,5,9,14,15].includes(i))filmAction(i===1?'filmExit':i===0||i===9?'filmPlay':i===4||i===14?'filmPrev':'filmNext')
+   return
+  }
   if(ended()){if(i===0&&s.link>=146)perform('replay');return}
   if(i===0&&!modal){perform('press');if(!modal)beginRepeat('pad','press')}
   else if(i===2||i===0)focusList().includes(document.activeElement)?document.activeElement.click():select(1)
@@ -656,6 +708,11 @@ document.addEventListener('click',ev=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(preview>=0){
+  const cmd={Space:'filmPlay',Escape:'filmExit',ArrowLeft:'filmPrev',ArrowRight:'filmNext'}[e.code]
+  if(cmd){e.preventDefault();if(!e.repeat)filmAction(cmd)}
+  return
+ }
  if(ended()){if(s.link>=146&&e.key==='Enter')perform('replay');return}
  if(e.code==='Space'&&!modal){e.preventDefault();if(!e.repeat){perform('press');if(!modal)beginRepeat('key','press')}}
  else if(e.key==='Escape'){e.preventDefault();perform(modal?'close':'pause')}
@@ -666,6 +723,13 @@ let previous=performance.now(),autosave=0
 function loop(now){
  const real=Math.min(.25,Math.max(0,(now-previous)/1000));previous=now
  poll();repeatFrame(now)
+ if(preview>=0&&playing&&!document.hidden){
+  elapsed+=real
+  if(elapsed>=(preview<22?2.7:8.6)){
+   if(preview===chapters-1){playing=false;dirty=true}
+   else setScene(preview+1)
+  }
+ }
  if(active()&&s.link<146){
   if(s.link>=0){
    const before=s.phase
@@ -685,6 +749,10 @@ function loop(now){
   if((autosave+=real)>10||s.link>=146){save();autosave=0}
   if(now-lastDraw>(ended()?32:150))dirty=true
  }
+ if(!document.hidden){
+  accumulator+=real
+  if(accumulator>=1/30){picture(accumulator);accumulator=0}
+ }
  if(dirty){render();lastDraw=now}
  requestAnimationFrame(loop)
 }
@@ -695,4 +763,10 @@ document.fonts?.ready.then(()=>{fitKey='';dirty=true})
 $('dust').innerHTML=Array.from({length:18},(_,i)=>'<i style="left:'+(30+Math.random()*40)+'%;top:'+(35+Math.random()*25)+'%;animation-delay:-'+(i*.57)+'s"></i>').join('')
 document.querySelector('[data-icon="clip"]').innerHTML=icon('clip')
 if(warning)show('Autosave unavailable.|Sauvegarde indisponible.')
+function readSceneLink(){
+ const hash=globalThis.location?.hash
+ if(hash==='#expansion'||hash==='#machines')openFilm(hash==='#machines'?24:0)
+}
+addEventListener('hashchange',readSceneLink)
+readSceneLink()
 render();requestAnimationFrame(loop)
