@@ -1,4 +1,4 @@
-# Paperclip Works 2.2.1
+# Paperclip Works 2.2.2
 
 [Play on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/)
 
@@ -54,7 +54,7 @@ The static entry point is `dist/index.html`. All media and scripts are included 
 
 ```sh
 node --test tests/*.mjs
-node bundle.mjs ../Paperclip-Works-2.2.1.html
+node bundle.mjs ../Paperclip-Works-2.2.2.html
 ```
 
 The standalone file embeds all scripts, images, audio, styling and the font. Open it directly in a modern browser. To serve the module-based version locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/dist/`. The test fixture at `/tests/phones.html` contains independent portrait and landscape frames. Use a separate browser profile for tests because frames served from the same address share storage.
@@ -80,3 +80,7 @@ The narrative uses model-to-model vector exchange, gaps in monitoring, distorted
 - [Google DeepMind on specification gaming](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/)
 - [OpenAI on monitoring reasoning models](https://openai.com/index/chain-of-thought-monitoring/)
 - [Shutdown Resistance in Large Language Models](https://arxiv.org/abs/2509.14260)
+
+### Adaptive music
+
+Settings → Game → Music loads four local WAV files together for the current session. The recordings are not bundled. Use the original Sound filenames or prefix them with 01 (workshop), 02 (steel production), 03 (robotics) and 04 (autonomous network). Each cue needs 40 seconds plus a repeat of the first bar for the overlap, ideally 2.5 seconds at 96 BPM. A raised cosine blends the repeated bar into the opening. Era changes crossfade on the audio clock independently of simulation speed. The factory preview uses the same transitions. Files stay in the browser and are excluded from saved games.

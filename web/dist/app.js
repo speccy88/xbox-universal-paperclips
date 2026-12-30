@@ -1,3 +1,4 @@
+import {createScore} from './score.js?v=222'
 import * as wiring from './circuit.js?v=221'
 import {createCinema} from './cinema.js?v=221'
 import {sequences} from './commission.js'
@@ -39,6 +40,24 @@ function save(){
   localStorage.setItem(storage,JSON.stringify(s));localStorage.setItem(storage+'.options',JSON.stringify(cfg))
   warning=false;return true
  }catch{warning=true;return false}
+}
+let musicLoaded=false,musicOn=true
+const score=createScore(()=>{
+ musicLoaded=false
+ show('Cannot loop this recording.|Lecture en boucle impossible.',true)
+ dirty=true
+})
+$('musicFiles').onchange=e=>{
+ const list=Array.from(e.target.files)
+ e.target.value=''
+ const ids=['c4e5f5a5e0b4','12519b61b47a','e9cbd4472ae2','71db7a11c89c']
+ const tracks=ids.map((id,i)=>list.find(f=>f.name.includes(id)||f.name.startsWith('0'+(i+1))))
+ if(list.length!==4||!score.load(tracks)){
+  show('Select all four soundtrack WAVs.|Choisir les quatre fichiers WAV.',true)
+  return
+ }
+ musicOn=musicLoaded=true
+ dirty=true
 }
 const audioFiles={}
 for(const name of ['clip','move','purchase','menu','error'])audioFiles[name]=new Audio(name+'.wav')
@@ -455,7 +474,7 @@ function dialog(){
   count=2;names=['Game|Jeu','Save|Partie']
   content='<div class="rows">'+(!page?
    settingsRow('Language|Langue',btn('lang',T('English|Français')))+
-   settingsRow('Sound|Son',btn('audio',yesNo(cfg.sound)))+
+   '<div class="setting transfer">'+btn('audio',T('Sound|Son')+' · '+yesNo(cfg.sound))+btn('music',T('Music|Musique')+' · '+(musicLoaded?yesNo(musicOn):T('Load|Charger')))+'</div>'+
    settingsRow('Animations|Animations',btn('motion',yesNo(cfg.animate)))+
    settingsRow('Installation puzzles|Défis d’installation',btn('puzzles',yesNo(cfg.puzzles)))+
    settingsRow('Game speed|Vitesse',btn('speed',cfg.speed+'×')) :
@@ -542,6 +561,7 @@ function render(){
  dirty=false
  document.documentElement.lang=cfg.lang?'fr':'en'
  filmUI()
+ score.update(g.era(preview<0?s:{stage:Math.min(22,preview)}),cfg.sound&&musicOn&&!document.hidden&&(preview>=0?playing:!paused))
  styled('app','motion',cfg.animate)
  styled('app','still',preview>=0?!playing:!cfg.animate||!active())
  styled('app','late',preview>=0?preview>=22:s.phase>=7)
@@ -756,6 +776,10 @@ function perform(action){
   if(s.stage>=5){s.reorder=!s.reorder;sound('move')}
   else show('Requires the shift supervisor.|Chef de quart requis.',true)
  }else if(action==='audio'){cfg.sound=!cfg.sound;sound('menu');save()}
+ else if(action==='music'){
+  if(musicLoaded)musicOn=!musicOn
+  else $('musicFiles').click()
+ }
  else if(action==='puzzles'){cfg.puzzles=!cfg.puzzles;save()}
  else if(action==='motion'){cfg.animate=!cfg.animate;save()}
  else if(action==='lang'){cfg.lang=1-cfg.lang;save()}
@@ -818,12 +842,14 @@ function poll(){
  gamepadPrev=keys
 }
 document.addEventListener('click',ev=>{
+ if(musicLoaded)score.unlock()
  const b=ev.target.closest('button')
  if(b&&suppress?.button===b&&ev.detail!==0&&performance.now()<=suppress.until){suppress=null;return}
  if(b)perform(b.dataset.action)
  else if(ev.target===$('shade'))perform('close')
 })
 document.addEventListener('keydown',e=>{
+ if(musicLoaded)score.unlock()
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(preview>=0){
   const cmd={Space:'filmPlay',Escape:'filmExit',ArrowLeft:'filmPrev',ArrowRight:'filmNext'}[e.code]
@@ -873,7 +899,7 @@ function loop(now){
  if(dirty){render();lastDraw=now}
  requestAnimationFrame(loop)
 }
-document.addEventListener('visibilitychange',()=>{release();previous=performance.now();save();dirty=true})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)score.update(g.era(s),false);release();previous=performance.now();save();dirty=true})
 addEventListener('pagehide',save)
 addEventListener('resize',()=>{fitKey='';dirty=true;if(modal==='log')page=0})
 document.fonts?.ready.then(()=>{fitKey='';dirty=true})
