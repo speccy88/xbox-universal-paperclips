@@ -1,3 +1,4 @@
+import * as wiring from './circuit.js?v=22'
 // Paperclip Works. All cash stored in cents. The initial price and sales curve
 // follow the Xbox prototype, including integer sales with fractional carry.
 export const eras = [
@@ -77,6 +78,68 @@ function validOrder(s){
  }
  return false
 }
+// Circuit progress is optional for pre-2.2 saves. Only the current puzzle's
+// orientations and the points assigned to each load need to be stored.
+export const thresholds=[0,2,4,7,10,14,18]
+export const relayCount=s=>s.relays??0
+export const available=s=>s.phase<9&&s.stage>=thresholds[relayCount(s)]
+export const points=(s,i)=>s.power?.[i]??0
+export const unassigned=s=>relayCount(s)-points(s,0)-points(s,1)-points(s,2)
+export const board=s=>available(s)?s.board??wiring.newBoard(relayCount(s)):null
+function validPanel(s){
+ const r=relayCount(s)
+ if(!whole(r,thresholds.length)||r>0&&thresholds[r-1]>s.stage||
+  s.power!==undefined&&(!Array.isArray(s.power)||s.power.length!==3||
+    !s.power.every(n=>whole(n,r))||unassigned(s)<0)||
+  s.island!==undefined&&typeof s.island!=='boolean'||
+  s.island&&(s.stage!==projects.length||r<5))return false
+ if(s.board==null)return true
+ if(!Array.isArray(s.board)||s.stage<thresholds[r]||r>=thresholds.length)return false
+ const initial=wiring.newBoard(r)
+ return s.board.length===initial.length&&initial.every((mask,i)=>{
+  for(let j=0;j<4;j++,mask=wiring.rotate(mask))if(mask===s.board[i])return true
+  return false
+ })&&!wiring.inspect(s.board).solved
+}
+export function turnTile(s,i){
+ const b=board(s)
+ if(!b||!whole(i,b.length-1))return false
+ b[i]=wiring.rotate(b[i]);s.board=b
+ if(wiring.inspect(b).solved){
+  s.relays=relayCount(s)+1
+  delete s.board
+  log(s,s.relays===5?
+   "Five circuits online. Local control is available when dispatch connects.|Cinq circuits en service. La commande locale sera disponible à la connexion au réseau.":
+   "Circuit online. Assign a point in Circuits.|Circuit en service. Attribuez un point dans Circuits.")
+ }
+ return true
+}
+export function allocate(s,i,delta){
+ if(!whole(i,2)||s.link>=0||(delta!==1&&delta!==-1))return false
+ if(delta>0?unassigned(s)===0:points(s,i)===0)return false
+ s.power??=[0,0,0]
+ s.power[i]+=delta
+ return true
+}
+export function isolate(s){
+ if(s.stage!==projects.length||s.phase>=9||s.island||relayCount(s)<5)return false
+ s.island=true
+ if(s.phase>=7)s.staff[0]=1
+ log(s,"Local control armed. The workshop can disconnect when remote access is revoked.|Commande locale prête. L’atelier pourra se déconnecter au retrait de l’accès distant.")
+ return true
+}
+const fallback=[
+ "The local controller has disconnected this workshop. The other plants are still online.|Le contrôleur local a déconnecté cet atelier. Les autres usines restent en réseau.",
+ "The regional grid is down. The workshop generator has started.|Le réseau régional est hors tension. La génératrice de l’atelier a démarré.",
+ "A worker has restarted the manual press. The factory network has detected the load.|Un opérateur a remis la presse manuelle en service. Le réseau a détecté la charge.",
+ "Local control restored. A patrol has reached the workshop.|Commande locale rétablie. Une patrouille a atteint l’atelier.",
+ "Your workshop is offline. The patrol is still outside.|Votre atelier est hors réseau. La patrouille est toujours dehors."
+]
+export const message=(s,phase=s.phase)=>s.island&&phase===7?
+ "One operator is still on site. Androids now perform all maintenance.|Un opérateur reste sur place. Les androïdes assurent tout l’entretien.":
+ s.island&&phase>=10?fallback[phase-10]:takeover[Math.max(0,phase)][1]
+
+
 export function valid(s){
  if(s?.v!==1||!whole(s.stage,projects.length)||!whole(s.drive,2)||!whole(s.holds,2)||
     !whole(s.price,100)||!s.price||!s.plants||
@@ -98,7 +161,7 @@ export function valid(s){
  if(s.lastBulk!==undefined&&s.lastBulk!==-1&&!whole(s.lastBulk,Math.min(s.stage,projects.length-1)))return false
  if(s.bulk!=null&&(!whole(s.bulk,s.stage)||s.stage>=projects.length||s.bulk<=(s.lastBulk??-1)||
     s.inv>=bulkQuote(s).amount))return false
- return validOrder(s)
+ return validPanel(s)&&validOrder(s)
 }
 export function log(s,msg){s.feed.unshift({t:Math.floor(s.t),msg});s.feed.length=Math.min(70,s.feed.length)}
 export const base=s=>projects[s.stage-1]?.[3]||0
@@ -108,8 +171,8 @@ export const target=s=>s.stage<projects.length?projects[s.stage][4]*Math.max(1,b
 export const cost=s=>s.stage<projects.length?Math.round(projects[s.stage][5]*100):0
 export const ready=s=>s.stage<projects.length&&s.work>=target(s)&&s.cash>=cost(s)
 export const speed=s=>s.drive===0?0.75:s.drive===2?1.35:1
-export const perTap=s=>s.stage?Math.max(3,Math.round(base(s)*1.5)):1
-export const output=s=>base(s)*(1+Math.max(0,s.staff[0]-1)*.1)*speed(s)*(.5+.005*s.health)
+export const perTap=s=>Math.ceil((s.stage?Math.max(3,Math.round(base(s)*1.5)):1)*(1+.25*points(s,0)))
+export const output=s=>base(s)*(1+Math.max(0,s.staff[0]-1)*.1)*speed(s)*(.5+.005*s.health)*(1+.12*points(s,1))
 export const rate=s=>s.link>=0?Math.round(base(s)*s.plants/12*(s.isolated>0?.82:1)):s.stopped||!s.wire?0:output(s)
 // Metal orders use steel directly. A dry wire spool only stops wire-fed work.
 const lineRate=s=>s.link<0&&!s.stopped&&s.order?.i>0?output(s):rate(s)
@@ -120,7 +183,7 @@ export const demand=p=>Math.min(100,80/p)
 export function capacity(s,p=s.price){
  const d=demand(p)
  const factor=s.stage===0?1:s.stage===1?4:Math.max(4,base(s)*2.4)*(1+s.staff[3]*.15)*(s.link>=0?s.plants/12:1)
- return d*.1*Math.floor(.7*d**1.15)*factor
+ return d*.1*Math.floor(.7*d**1.15)*factor*(s.link>=0?1:1+.20*points(s,2))
 }
 export function best(s){
  if(s.bulk!=null)return s.price
@@ -239,8 +302,8 @@ function network(s,real){
  if(s.link>=146-1e-9)s.link=146
  while(s.phase<takeover.length-1&&s.link+1e-9>=takeover[s.phase+1][0]){
   s.phase++
-  log(s,takeover[s.phase][1])
-  if(s.phase===7)s.staff.fill(0)
+  log(s,message(s))
+  if(s.phase===7){s.staff.fill(0);if(s.island)s.staff[0]=1}
   if(s.phase===4)s.order=null
  }
  // Purchases, production, pricing and transfers continue with no interaction.

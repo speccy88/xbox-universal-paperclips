@@ -64,7 +64,7 @@ function run(w,h,lang=0,start,storage=new Map()){
 test('Offline build inlines scripts, art, audio and font',()=>{
  assert.equal(source.match(/<script/g).length,1)
  assert.ok(!source.includes('src="app.js"')&&!source.includes('href="style.css"'))
- for(const [key,count] of [['data:image/webp',9],['data:image/gif',3],['data:font/ttf',1],['data:audio/wav',5]])assert.equal(source.split(key).length-1,count)
+ for(const [key,count] of [['data:image/webp',10],['data:image/gif',3],['data:font/ttf',1],['data:audio/wav',5]])assert.equal(source.split(key).length-1,count)
  assert.ok(source.includes('height:100dvh')&&source.includes('overflow:hidden')&&!source.includes('overflow:auto'))
 })
 for(const [w,h,lang] of [[390,844,0],[844,390,0],[320,568,1],[932,430,1],[1440,900,0],[1280,720,1]]){
@@ -385,5 +385,48 @@ test('Preview survives a finished game and leaves its ending intact',()=>{
  u.click('filmExit')
  assert.equal(u.targets.ending.hidden,false)
  assert.equal(u.state().phase,14)
+})
+
+
+test('A wiring puzzle pauses production, offers a hint, and saves the chosen bonus in both languages',()=>{
+ for(const lang of [0,1]){
+  const u=run(390,844,lang),{click,tick,state,targets:t}=u
+  click('circuits')
+  assert.ok(t.dialog.innerHTML.includes('tile1'))
+  const start=state()
+  tick(3);assert.deepEqual(state(),start)
+  click('tip')
+  assert.match(t.dialog.innerHTML,/data-action="tile1"[^>]*suggested/)
+  click('tile1')
+  const reloaded=run(390,844,lang,null,u.storage)
+  assert.deepEqual(state(),reloaded.state())
+  click('tile5')
+  assert.equal(state().relays,1)
+  assert.match(t.dialog.innerHTML,/cabinet connected/)
+  click('page1');click('boost0')
+  assert.deepEqual(state().power,[1,0,0])
+  click('close');click('press')
+  assert.equal(state().clips,2)
+  click('circuits');click('reduce0');click('boost2')
+  assert.deepEqual(state().power,[0,0,1])
+  assert.doesNotMatch(t.dialog.innerHTML,/NaN|undefined|\|/)
+ }
+})
+test('Local control can be armed during dispatch and its ending survives reload',()=>{
+ const start=Object.assign(game.fresh(),{stage:22,phase:2,link:18,plants:12,relays:5})
+ const u=run(390,844,1,start)
+ assert.equal(u.targets.orderStrip.dataset.action,'backup')
+ u.click('backup')
+ u.tick(12)
+ assert.equal(u.state().link,18)
+ u.click('armLocal')
+ assert.equal(u.state().island,true)
+ const z=run(390,844,1,null,u.storage)
+ z.tick(72);assert.equal(z.targets.image.dataset.room,'island0')
+ z.tick(29);assert.equal(z.targets.image.dataset.room,'island3')
+ z.tick(9);assert.match(z.targets.lastline.textContent,/patrouille/)
+ z.tick(20);z.click('replay')
+ assert.equal(game.relayCount(z.state()),0)
+ assert.equal(z.state().island,undefined)
 })
 
