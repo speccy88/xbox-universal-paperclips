@@ -9,7 +9,7 @@
 <link rel="icon" href="PixelClip.png">
 <link rel="preload" href="VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="bench.webp" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <div id="app">
@@ -32,9 +32,21 @@
     <div id="scene">
      <button id="image" data-action="press" tabindex="-1">
       <canvas id="factory" width="1536" height="1024"></canvas>
-      <span id="lamp"></span><span id="lineMotion" aria-hidden="true"><i></i><i></i><i></i></span><span id="dust"></span>
+      <canvas id="effects" width="768" height="512" aria-hidden="true"></canvas>
+      <span id="cast" aria-hidden="true"></span>
+      <span id="lamp"></span><span id="dust"></span>
      </button>
      <div id="floaters"></div>
+    </div>
+    <div id="film" hidden>
+     <div id="filmTitle"></div>
+     <div id="filmKeys">
+      <button id="filmJump" data-action="filmJump"></button>
+      <button id="filmPrev" data-action="filmPrev">‹</button>
+      <button id="filmPlay" data-action="filmPlay"></button>
+      <button id="filmNext" data-action="filmNext">›</button>
+      <button id="filmExit" data-action="filmExit"></button>
+     </div>
     </div>
     <div id="control">
      <button id="orderStrip" data-action="jobs" hidden></button>
@@ -53,6 +65,6 @@
  <div id="notice" role="status"></div>
 </div>
 <div id="ending" hidden><div id="lastline"></div><button id="restart" data-action="replay" hidden></button></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>
