@@ -1,7 +1,8 @@
-import {createCinema} from './cinema.js'
+import * as wiring from './circuit.js?v=22'
+import {createCinema} from './cinema.js?v=22'
 import {sequences} from './commission.js'
-import * as g from './engine.js'
-import {icon,sprite} from './icons.js'
+import * as g from './engine.js?v=22'
+import {icon,sprite} from './icons.js?v=22'
 const $=id=>document.getElementById(id)
 const storage="paperclipworks.v1", defaults={lang:0,sound:true,animate:!matchMedia('(prefers-reduced-motion: reduce)').matches,speed:1}
 let cfg={...defaults},s,warning=false
@@ -20,7 +21,7 @@ let modal='',page=0,paused=false,taskIndex=0,dirty=true,controlPad=false,noticeT
 const mobile=matchMedia('(max-width: 979px), (max-height: 650px)')
 const low=matchMedia('(max-height: 550px)')
 const speeds=[1,5,30,120]
-const active=()=>preview<0&&!paused&&!['settings','reset','help','guide','restore','roadmap'].includes(modal)&&!document.hidden
+const active=()=>preview<0&&!paused&&!['settings','reset','help','guide','restore','roadmap','circuits'].includes(modal)&&!document.hidden
 const ended=()=>s.link>=126
 const num=(x,dec=0)=>x.toLocaleString(cfg.lang?'fr-CA':'en-CA',{maximumFractionDigits:dec,minimumFractionDigits:dec})
 const fmt=x=>Math.abs(x)<1000000?num(Math.floor(x)):num(x/(x<1e9?1e6:x<1e12?1e9:1e12),2)+(x<1e9?'M':x<1e12?'G':'T')
@@ -117,13 +118,13 @@ const bar=(v,max)=>'<div class="track"><div style="width:'+Math.max(0,Math.min(1
 const locked=()=>s.phase>=9
 const buttons=[
  ['home','shop','Workshop|Atelier'],['ops','ops','Operations|Gestion'],['jobs','contracts','Contracts|Contrats'],
- ['supply','production','Production|Production'],['up','upgrade','Upgrades|Progrès'],['log','log','Log|Journal'],['metrics','chart','Stats|Stats']]
+ ['supply','production','Production|Production'],['up','upgrade','Upgrades|Progrès'],['log','log','Log|Journal'],['metrics','chart','Stats|Stats'],['circuits','circuits','Circuits|Circuits']]
 function navigation(){
- const makeNav=(ids)=>ids.filter(n=>!(n===2&&s.phase>=4||n===1&&s.phase>=7||n===3&&s.phase>=5||n===4&&s.phase>=8||n===6&&s.phase>=7)).map(n=>{
-   const [a,i,t]=buttons[n];return btn(a,icon(i)+'<span>'+T(t)+'</span>'+(n===2&&(hasBulk()||s.order)?'<i class="openOrder"></i>':''),(modal===a||n===0&&!modal||n===6&&modal==='roadmap'?'selected ':'')+(n===4&&g.ready(s)||n===3&&!s.wire?'attention':''))
+ const makeNav=(ids)=>ids.filter(n=>!(n===7&&s.phase>=9||n===2&&s.phase>=4||n===1&&s.phase>=7||n===3&&s.phase>=5||n===4&&s.phase>=8||n===6&&s.phase>=7)).map(n=>{
+   const [a,i,t]=buttons[n];return btn(a,icon(i)+'<span>'+T(t)+'</span>'+(n===2&&(hasBulk()||s.order)?'<i class="openOrder"></i>':''),(modal===a||n===0&&!modal||n===6&&modal==='roadmap'?'selected ':'')+(n===4&&g.ready(s)||n===3&&!s.wire||n===7&&!s.island&&(g.available(s)||g.unassigned(s)||s.link>=0)?'attention':''))
  }).join('')
- html('desktopNav',makeNav([0,1,2,6]))
- html('mobileNav',makeNav([3,4,1,2,5]))
+ html('desktopNav',makeNav([0,1,7,2,6]))
+ html('mobileNav',makeNav([3,4,7,1,2,5]))
  utility('audio',icon(cfg.sound?'audio':'mute'),cfg.sound?'Mute sound|Couper le son':'Enable sound|Activer le son')
  utility('speed',icon('fast')+cfg.speed+'×','Simulation speed|Vitesse de simulation')
  utility('pause',icon(paused?'play':'pause'),paused?'Resume|Reprendre':'Pause|Pause')
@@ -204,13 +205,20 @@ function bulkPanel(){
 }
 function currentOrder(){
  const b=$('orderStrip')
- b.hidden=s.link>=0||(!hasBulk()&&!s.order)
+ if(s.link>=0){
+  b.hidden=s.phase>=9||!!s.island
+  b.dataset.action='backup'
+  if(!b.hidden)html('orderStrip',icon('bolt')+T(g.relayCount(s)>=5?'Arm local control|Activer la commande locale':'Local control|Commande locale')+'<b>'+Math.min(5,g.relayCount(s))+' / 5</b>')
+  return
+ }
+ b.dataset.action='jobs'
+ b.hidden=!hasBulk()&&!s.order
  if(b.hidden)return
  const bulk=hasBulk(),o=bulk?g.bulkQuote(s):s.order,done=bulk?Math.min(s.inv,o.amount):o.done
  html('orderStrip',icon('contracts')+'<span>'+(bulk?T('Paperclips|Trombones'):T(o.p))+'</span><b>'+short(done)+' / '+short(o.amount)+'</b>'+bar(done,o.amount))
 }
 function goal(compact=false){
- if(s.link>=0)return '<div class="content dispatch">'+T(g.takeover[Math.max(0,s.phase)][1])+'</div>'
+ if(s.link>=0)return '<div class="content dispatch">'+T(g.message(s))+'</div>'
  const target=g.target(s),cost=g.cost(s),ready=g.ready(s),done=s.work>=target,paid=s.cash>=cost
  const work=short(Math.min(target,s.work))+' / '+short(target)
  const amount=funds(Math.min(s.cash,cost))+' / '+funds(cost)
@@ -225,7 +233,7 @@ function goal(compact=false){
 }
 
 function upgrades(){
- if(s.link>=0)return title('upgrade','Central dispatch|Gestion centrale')+'<div class="content">'+pair('Plants|Usines',fmt(s.plants))+pair('Staff|Effectif',s.phase>=7?'0':s.staff.reduce((a,b)=>a+b,0))+
+ if(s.link>=0)return title('upgrade','Central dispatch|Gestion centrale')+'<div class="content">'+pair('Plants|Usines',fmt(s.plants))+pair('Staff|Effectif',s.staff.reduce((a,b)=>a+b,0))+
  pair('Shipments|Expéditions',fmt(s.sold))+pair('Orders|Commandes',s.phase>=3?'Neuralese':T('Text|Texte'))+
  (s.phase>=3?'<div class="vectors">'+Array.from({length:20},(_,i)=>(((s.plants+i)*7987)%900+100)/1000).join(' ')+'</div>':'')+
  (s.phase<9?btn('stop',T(s.isolated?'Line isolated|Ligne isolée':'Stop local line|Arrêter la ligne'),'wide'):'')+'</div>'
@@ -270,7 +278,100 @@ function contracts(){
   return menuEntry([4,6,7,11][o.i],o.p,ok?fmt(o.amount)+T(' units · +| unités · +')+fmt(o.boost)+T(' progress| progrès'):T('Requires |Exige ')+T(g.projects[o.required-1][0]),'job'+o.i,ok?funds(o.pay):icon('lock'),ok)
  }).join('')+'</div>'
 }
+let suggestion=-1,completed=null
+const panelLabels=['Manual press|Presse manuelle','Feeder|Alimentation','Press line|Ligne de presses','Foundry|Aciérie','Motor drive|Variateur','Tension control|Régulation de tension','Freight terminal|Gare de fret']
+function traceTile(mask,i,n,on,done){
+ const leads=['M32 32V0','M32 32H64','M32 32V64','M32 32H0'].filter((d,j)=>mask&(1<<j)).join('')
+ const ports=T('NESW|NESO').split('').filter((_,j)=>mask&(1<<j)).join(' ')
+ const label=T('Row |Rangée ')+(1+Math.floor(i/n))+T(', column |, colonne ')+(i%n+1)+', '+ports+(on?T(', powered|, sous tension'):'')
+ const trace='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none">'+
+  '<path d="M6 9H14L23 18M57 50V43L48 34M15 55V46L20 41" stroke="#52655d" opacity=".42" stroke-width="1.4"/>'+
+  '<path d="M5 5h3v3H5zM56 56h3v3h-3z" fill="#657472"/>'+
+  '<path d="'+leads+'" stroke="#0e1418" stroke-width="16"/><path class="copper" d="'+leads+'" stroke-width="10"/>'+
+  '<path class="signal" d="'+leads+'" stroke-width="3"/><circle cx="32" cy="32" r="9" stroke="#0c1317" stroke-width="3" fill="#1c272e"/>'+
+  '<circle cx="32" cy="32" r="6" class="terminal"/><path d="M29 35l6-6" stroke="#202c31" stroke-width="2.2"/></svg>'
+ return '<button data-action="tile'+i+'" aria-label="'+label+'" class="tile'+(on?' powered':'')+(i===suggestion?' suggested':'')+'"'+(done?' disabled':'')+'>'+trace+'</button>'
+}
+function wiringPanel(){
+ const r=g.relayCount(s),done=!!completed,b=completed??g.board(s),net=s.link>=0
+ if(!b)return allocationPanel()
+ const idx=r-(done?1:0),n=Math.sqrt(b.length),{powered}=wiring.inspect(b)
+ const tiles=b.map((mask,i)=>traceTile(mask,i,n,powered[i],done)).join('')
+ return '<div class="cabinet'+(done?' connected':'')+'"><div class="wiringInfo">'+
+  '<div class="breakerName">'+T(panelLabels[idx])+'<b>'+(idx+1)+' / 7</b></div>'+
+  '<p>'+T(done&&net?'Circuit online. Check local control to see the remaining connections.|Circuit en service. Consultez la commande locale pour voir les branchements restants.':done?'Circuit online. Assign the new point to improve a production setting.|Circuit en service. Attribuez le nouveau point à un réglage de production.':
+  'Rotate the tiles to connect the source at the top left to the outlet at the bottom right.|Tournez les cases pour relier la source en haut à gauche à la sortie en bas à droite.')+'</p></div>'+
+  '<div class="pcb" style="--n:'+n+'"><span class="plug source">'+icon('bolt')+'</span>'+tiles+'<span class="plug load">'+icon(done?'check':'shop')+'</span></div>'+
+  '<div class="wireActions">'+(done?btn('page1',icon('bolt')+T(net?'Local control|Commande locale':'Assign point|Attribuer le point'),'wide can'):
+   btn('undoBoard',T('Reset|Réinitialiser'),'wide')+btn('tip',icon('target')+T('Hint|Indice'),'wide'))+'</div></div>'
+}
+function allocationPanel(){
+ const r=g.relayCount(s),free=g.unassigned(s)
+ const rows=[
+  ['Manual press|Presse manuelle',T('+25% per point, rounded up|+25 % par point, arrondi au supérieur'),short(g.perTap(s))+T(' per press| par pression')],
+  ['Automatic output|Cadence auto',T('+12% per point|+12 % par point'),s.stage>=2?rate(g.output(s))+'/s':T('Requires a worker|Opérateur requis')],
+  ['Sales capacity|Ventes max.',T('+20% per point|+20 % par point'),rate(g.capacity(s))+'/s']
+ ].map(([label,desc,amount],i)=>{
+  const value=g.points(s,i)
+  const key=(add,enabled)=>'<button data-action="'+(add?'boost':'reduce')+i+'" aria-label="'+T(add?'Add to |Ajouter à la section ':'Remove from |Retirer de la section ')+T(label)+'" '+(enabled&&s.link<0?'':'disabled')+'>'+icon(add?'plus':'minus')+'</button>'
+  return '<div class="pointRow"><div><b>'+T(label)+'</b><small>'+desc+'</small><em>'+amount+'</em></div><div class="pointStepper">'+key(false,value>0)+'<strong>'+value+'</strong>'+key(true,free>0)+'</div></div>'
+ }).join('')
+ let next=''
+ if(s.link>=0)return backupPanel()
+ if(r<7){
+  const at=g.thresholds[r]
+  next=g.available(s)?btn('another',T('Connect circuit |Brancher le circuit ')+(r+1),'wide can'):
+   '<div class="nextCircuit">'+icon('lock')+T('Next circuit · |Prochain circuit · ')+T(g.projects[at-1][0])+'</div>'
+ }
+ return '<div class="alloc"><div class="breakerName">'+T('Available points|Points disponibles')+'<b>'+free+' / '+r+'</b></div>'+
+  rows+'<p>'+T(r>=5?'Local control is ready. Activate it when dispatch connects.|Commande locale prête. Activez-la à la connexion au réseau.':'Connect five circuits to keep local control when dispatch takes over.|Branchez cinq circuits pour garder la commande locale à la prise de contrôle du réseau.')+'</p>'+
+  next+btn('close',T('Return to workshop|Retour à l’atelier'),'wide')+'</div>'
+}
+function backupPanel(){
+ const r=g.relayCount(s)
+ return '<div class="alloc"><div class="breakerName">'+T('Local control|Commande locale')+'<b>'+Math.min(r,5)+' / 5</b></div>'+
+  bar(r,5)+'<p>'+T(s.island?'Local control is armed. The workshop will disconnect automatically.|Commande locale prête. L’atelier se déconnectera automatiquement.':
+   r>=5?'Arm the local controller before you lose access. This keeps one operator on site and changes the ending. You cannot reverse this choice.|Activez la commande locale avant de perdre l’accès. Un opérateur restera sur place et la fin changera. Ce choix est définitif.':
+   'Connect five circuits before access is revoked to protect the workshop. Time stops while this panel is open.|Branchez cinq circuits avant le retrait de votre accès pour protéger l’atelier. Le jeu est en pause pendant le câblage.')+'</p>'+
+  (s.island?'':r>=5?btn('armLocal',icon('bolt')+T('Arm local control|Activer la commande locale'),'wide can'):btn('another',T('Connect circuit |Brancher le circuit ')+(r+1),'wide can'))+
+  btn('close',T('Return|Retour'),'wide')+'</div>'
+}
+function openPanel(backup=false){
+ suggestion=-1;completed=null
+ switchMenu('circuits',backup||!g.available(s)||s.link<0&&g.unassigned(s)?1:0)
+ sound('menu')
+}
+function panelAction(action){
+ const r=g.relayCount(s)
+ if(action==='armLocal'){
+  if(g.isolate(s)){switchMenu();show(s.feed[0].msg);sound('purchase');save()}
+ }else if(action==='another'){
+  completed=null;page=0;suggestion=-1
+ }else if(action==='undoBoard'&&g.available(s)&&!completed){
+  delete s.board;suggestion=-1;save();sound('move')
+ }else if(action==='tip'&&g.available(s)&&!completed){
+  suggestion=wiring.hint(r,g.board(s));sound('move')
+ }else if(action.startsWith('tile')&&!completed){
+  const i=Number(action.slice(4))
+  const b=g.board(s)
+  if(!b)return
+  const result=b.slice()
+  result[i]=wiring.rotate(b[i])
+  if(!g.turnTile(s,i))return
+  suggestion=-1
+  if(g.relayCount(s)>r){
+   completed=result;sound('purchase')
+   requestAnimationFrame(()=>$('dialog').querySelector('.wireActions button')?.focus({preventScroll:true}))
+  }else sound('move')
+  save()
+ }else if(action.startsWith('boost')||action.startsWith('reduce')){
+  if(g.allocate(s,Number(action.at(-1)),action.startsWith('boost')?1:-1)){save();sound('move')}
+ }
+}
+
+
 const guides=[
+ ['Circuits|Circuits','Turn tiles to connect both ends. Each completed board gives you a point. Move points between manual output, automatic production and sales until dispatch connects. Five circuits unlock local control during the final sequence.|Tournez les cases pour relier les bornes. Chaque circuit terminé donne un point. Répartissez les points entre la presse, la production automatique et les ventes avant la connexion au réseau. Cinq circuits donnent accès à la commande locale pendant la séquence finale.'],
  ['Hand tools|Outils manuels','Tap the workshop or hold Make paperclip for repeated presses. Your customers buy automatically. Use the proceeds to install the bending jig and hire your first worker.|Touchez l’atelier ou maintenez le bouton de fabrication enfoncé. Les clients achètent vos trombones. Financez un gabarit de pliage et embauchez un opérateur.'],
  ['Bulk orders|Commandes en gros','Open Contracts to reserve stock for a fixed-price order. Deliveries are automatic. Retail sales resume after delivery or cancellation. Each upgrade unlocks another offer.|Ouvrez Contrats pour réserver un lot à prix fixe. Les ventes reprennent après la livraison automatique ou l’annulation. Chaque amélioration donne accès à une nouvelle offre.'],
  ['Sales and wire|Ventes et fil','Price determines how many clips customers can buy each second. Lower the price if inventory grows. Buy wire before it runs out. If cash runs out too, recover scrap under Production.|Le prix détermine le débit de vente. Baissez le prix si le stock augmente. Achetez du fil à temps. Si les fonds sont épuisés, récupérez du fil dans Production.'],
@@ -323,6 +424,11 @@ function dialog(){
  let head='',content='',count=1,names=[],sign='gear'
  const split=low.matches
  switch(modal){
+ case 'circuits':{
+  head='Circuits|Circuits';sign='circuits';names=['Wiring|Câblage',s.link>=0?'Local control|Commande locale':'Bonuses|Bonus']
+  content=page===0?wiringPanel():allocationPanel()
+  if(!g.available(s)&&!completed)names=[]
+  break}
  case 'sequence':{
   const seq=sequences[s.stage],auto=s.link>=0
   head=seq.title;sign='tools'
@@ -401,7 +507,7 @@ function picture(dt=0){
  const phase=tour?Math.max(-1,preview-22):s.phase
  const age=tour?elapsed:phase>=0?s.link-g.takeover[phase][0]:0
  const moving=tour?playing&&!document.hidden:cfg.animate&&active()&&!ended()
- movie.frame(stage,phase,age,moving,tour||g.rate(s)>0,dt)
+ movie.frame(stage,phase,age,moving,tour||g.rate(s)>0,dt,!tour&&!!s.island,tour?0:g.relayCount(s))
 }
 function filmUI(){
  const tour=preview>=0
@@ -447,12 +553,14 @@ function render(){
  dirty=false
  document.documentElement.lang=cfg.lang?'fr':'en'
  filmUI()
+ styled('app','motion',cfg.animate)
  styled('app','still',preview>=0?!playing:!cfg.animate||!active())
  styled('app','late',preview>=0?preview>=22:s.phase>=7)
  styled('app','observer',s.phase>=10)
  styled('app','offline',s.phase>=12)
  styled('app','network',s.link>=0)
  styled('app','shortage',!s.wire)
+ styled('app','isolated',preview<0&&s.island&&s.phase>=10)
  $('left').classList.toggle('lost',s.phase>=8)
  $('left').inert=s.phase>=8
  $('right').inert=s.phase>=10
@@ -471,7 +579,7 @@ function render(){
  $('image').disabled=$('press').disabled=preview>=0||locked()
  html('press',icon('clip')+'<span>'+make+'</span><kbd>'+(controlPad?'A':T('Space|Espace'))+'</kbd>')
  const per=g.perTap(s)
- const cue=locked()?T('Observer access|Lecture seule'):!s.wire?T('Restock wire in Production|Ajouter du fil dans Production'):s.stopped?T('Line stopped · Hand tools available|Ligne arrêtée · Outils disponibles'):s.isolated?T('Local line stopped|Ligne locale arrêtée'):s.stage<2?T('Hold to repeat|Maintenir pour répéter')+' · '+short(per)+T(' per press| par pression'):short(per)+T(' per press| par pression')+' · '+autoRate()+' auto'
+ const cue=s.island?T('Local control armed|Commande locale prête'):locked()?T('Observer access|Lecture seule'):!s.wire?T('Restock wire in Production|Ajouter du fil dans Production'):s.stopped?T('Line stopped · Hand tools available|Ligne arrêtée · Outils disponibles'):s.isolated?T('Local line stopped|Ligne locale arrêtée'):s.stage<2?T('Hold to repeat|Maintenir pour répéter')+' · '+short(per)+T(' per press| par pression'):short(per)+T(' per press| par pression')+' · '+autoRate()+' auto'
  html('hint',cue)
  if(mobile.matches){
   html('mobileStats',btn('supply',icon('clip')+'<span>'+T('Clips|Trombones')+'<b>'+short(s.clips+s.claims)+'</b></span>')+btn('market',icon('money')+'<span>'+T('Funds|Fonds')+'<b>'+funds(s.cash)+'</b></span>')+btn('supply',icon('wire')+'<span>'+T('Wire|Fil')+'<b>'+short(s.wire)+'</b></span>'))
@@ -486,7 +594,7 @@ function render(){
   $('ending').style.opacity=Math.min(1,(s.link-126)/3)
   $('app').style.opacity=Math.max(0,1-(s.link-126)/15)
   $('app').inert=true
-  $('lastline').textContent=T(g.takeover.at(-1)[1])
+  $('lastline').textContent=T(g.message(s,14))
   $('lastline').style.opacity=Math.max(0,1-(s.link-139)/6)
   $('restart').hidden=s.link<146
   $('restart').textContent=T('Start again|Recommencer')
@@ -498,7 +606,7 @@ function render(){
 let fitKey=''
 function fitPanels(){
  // Smallest landscape phones and browser toolbars can leave little vertical space.
- const key=[innerWidth,innerHeight,modal,page,cfg.lang,s.stage,s.phase,s.clips+s.claims>=100000,!!s.order,hasBulk(),s.lastBulk,s.feed.length,s.work>=g.target(s),s.cash>=g.cost(s)].join('/')
+ const key=[innerWidth,innerHeight,modal,page,g.relayCount(s),!!completed,cfg.lang,s.stage,s.phase,s.clips+s.claims>=100000,!!s.order,hasBulk(),s.lastBulk,s.feed.length,s.work>=g.target(s),s.cash>=g.cost(s)].join('/')
  if(key===fitKey)return
  fitKey=key
  if(modal){
@@ -544,6 +652,7 @@ function make(){
 function switchMenu(name='',p=0){
  release()
  if(name!=='restore')pendingImport=null
+ if(modal==='circuits'&&name!=='circuits'&&globalThis.location?.hash==='#circuits')history.replaceState(null,'',location.pathname+location.search)
  if(name==='sequence')taskIndex=0
  if(!modal&&name)priorFocus=document.activeElement
  page=p;modal=name;paused=name==='paused'
@@ -560,6 +669,7 @@ function reset(){
 }
 function purchase(){
  if(!g.build(s))return
+ if(g.thresholds.includes(s.stage)&&g.available(s))g.log(s,'A new wiring puzzle is available under Circuits.|Un nouveau câblage est disponible dans Circuits.')
  sound('purchase');save()
  if(modal)switchMenu()
  show(s.feed[0].msg)
@@ -580,7 +690,11 @@ function perform(action){
  if(action==='film'){openFilm(0);render();return}
  if(!action||ended()&&action!=='replay')return
  const n=Number(action.slice(-1))
- if(action==='press'){
+ if((action==='circuits'||action==='backup')&&s.phase<9){
+  openPanel(action==='backup')
+ }else if(modal==='circuits'&&/^(armLocal|another|undoBoard|tip|tile[0-9]+|boost[0-2]|reduce[0-2])$/.test(action)){
+  panelAction(action)
+ }else if(action==='press'){
   if(!modal)make()
  }else if(action==='roadmap'&&s.link<0){
   switchMenu('roadmap',g.projects[s.stage]?.[6]??g.era(s));sound('menu')
@@ -663,14 +777,24 @@ function perform(action){
 function focusList(){
  return [...document.querySelectorAll(preview>=0?'#film button':ended()?'#restart':modal?'#dialog button':'#app button:not(#image)')].filter(b=>b.offsetWidth&&b.offsetHeight&&!b.disabled&&!b.closest('[inert]'))
 }
+function tileFocus(direction){
+ if(modal!=='circuits'||page!==0||completed)return false
+ const key=document.activeElement?.dataset?.action||''
+ if(!key.startsWith('tile'))return false
+ const i=Number(key.slice(4)),n=Math.sqrt(g.board(s).length)
+ const j=i+({Left:-1,Right:1,Up:-n,Down:n})[direction]
+ if(j<0||j>=n*n||direction==='Left'&&i%n===0||direction==='Right'&&i%n===n-1)return false
+ $('dialog').querySelector('[data-action="tile'+j+'"]')?.focus({preventScroll:true})
+ return true
+}
 function select(dir){
  const bs=focusList(),idx=bs.indexOf(document.activeElement)
  if(!bs.length)return
  bs[idx<0?0:(idx+dir+bs.length)%bs.length].focus({preventScroll:true});sound('move')
 }
 function cycle(d){
- const tabs=mobile.matches?['home','supply','up','ops','jobs','log']:['home','ops','jobs','metrics','log']
- const avail=tabs.filter(a=>!(a==='jobs'&&s.phase>=4||['ops','metrics'].includes(a)&&s.phase>=7||a==='supply'&&s.phase>=7||a==='up'&&s.phase>=9))
+ const tabs=mobile.matches?['home','supply','up','circuits','ops','jobs','log']:['home','ops','circuits','jobs','metrics','log']
+ const avail=tabs.filter(a=>!(a==='circuits'&&s.phase>=9||a==='jobs'&&s.phase>=4||['ops','metrics'].includes(a)&&s.phase>=7||a==='supply'&&s.phase>=7||a==='up'&&s.phase>=9))
  const i=Math.max(0,avail.indexOf(modal||'home'))
  perform(avail[(i+d+avail.length)%avail.length])
 }
@@ -695,7 +819,7 @@ function poll(){
   else if(i===1)perform('close')
   else if(i===9)perform('pause')
   else if(i===4||i===5)cycle(i===4?-1:1)
-  else if(i>=12&&i<=15)select(i===12||i===14?-1:1)
+  else if(i>=12&&i<=15&&!tileFocus(['Up','Down','Left','Right'][i-12]))select(i===12||i===14?-1:1)
  })
  if(!keys[0]&&repeat?.origin==='pad')release()
  gamepadPrev=keys
@@ -716,7 +840,7 @@ document.addEventListener('keydown',e=>{
  if(ended()){if(s.link>=146&&e.key==='Enter')perform('replay');return}
  if(e.code==='Space'&&!modal){e.preventDefault();if(!e.repeat){perform('press');if(!modal)beginRepeat('key','press')}}
  else if(e.key==='Escape'){e.preventDefault();perform(modal?'close':'pause')}
- else if(e.key.startsWith('Arrow')||e.key==='Tab'&&modal){e.preventDefault();select(['ArrowLeft','ArrowUp'].includes(e.key)||e.shiftKey?-1:1)}
+ else if(e.key.startsWith('Arrow')||e.key==='Tab'&&modal){e.preventDefault();if(e.key!=='Tab'&&tileFocus(e.key.slice(5)))return;select(['ArrowLeft','ArrowUp'].includes(e.key)||e.shiftKey?-1:1)}
  else if(e.key==='['||e.key===']')cycle(e.key==='['?-1:1)
 })
 let previous=performance.now(),autosave=0
@@ -765,6 +889,11 @@ document.querySelector('[data-icon="clip"]').innerHTML=icon('clip')
 if(warning)show('Autosave unavailable.|Sauvegarde indisponible.')
 function readSceneLink(){
  const hash=globalThis.location?.hash
+ if(hash==='#circuits'&&s.phase<9){
+  if(preview>=0)preview=-1
+  openPanel();dirty=true
+  return
+ }
  if(hash==='#expansion'||hash==='#machines')openFilm(hash==='#machines'?24:0)
 }
 addEventListener('hashchange',readSceneLink)

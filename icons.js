@@ -1,5 +1,7 @@
 // Small, single-color instrument symbols. The equipment sprites use a 4×4 atlas.
 const shapes={
+ bolt:'<path d="M14 2L4 14h7l-1 8 10-12h-7z"/>',
+ circuits:'<path d="M2 6h9v12h11M5 18V12h6m5-6h4v6h-4z"/><circle cx="4" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="20" cy="18" r="2"/>',
  chart:'<path d="M3 3v18h18M7 15l4-5 3 3 7-8"/><path d="M7 19v-1m5 1v-4m5 4v-6"/>',
  roadmap:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h7q5 0 5 3t-5 3H8q-5 0-5 3t5 3h7"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/>',

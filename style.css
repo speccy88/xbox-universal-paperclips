@@ -833,3 +833,124 @@ h2 i{margin-left:auto;width:29px;height:12px;opacity:.78;background:repeating-li
  #filmKeys #filmJump,#filmKeys #filmExit{grid-column:1/-1}
 }
 
+
+/* Circuit panel. Physical contacts fill the edge of each rotating tile. */
+#desktopNav [data-action=circuits].attention{color:#ffcc63}
+#mobileNav [data-action=circuits].attention:before,#desktopNav [data-action=circuits].attention:before{background:#70e3c4;box-shadow:0 0 8px #46ffc474}
+#mobileNav [data-action=circuits].attention:before{top:8%;right:18%}
+#app.isolated{--gold:#79dfc8}
+#app.isolated #field{background:radial-gradient(ellipse at 50% 54%,#183648,#0f151e 73%)}
+#app.isolated #image{outline-color:#425565;box-shadow:0 0 26px #2299bb20}
+#app.isolated #image:after{background:radial-gradient(ellipse at center,transparent 60%,#0205164d)}
+#app.network #orderStrip{justify-content:center;color:#9effe6;background:#17312e;gap:12px}
+#app.network #orderStrip b{margin:0}
+#app.preview #scene{max-height:min(710px,70vw)}
+#app.preview #workshop{justify-content:center}
+#dialog.circuits{width:min(468px,100%);--pad:clamp(13px,3.6vw,22px)}
+#dialog.circuits .pages{padding-block:10px;border-bottom:1px solid #343d41}
+#dialog.circuits .pages button{min-height:38px}
+#dialog.circuits h2 .i-circuits{color:#79e5c3}
+#dialog.circuits p{color:#c9d2da;font-size:15px;line-height:1.4;margin:9px 0 0}
+.cabinet,.alloc{padding:16px var(--pad) 19px}
+.breakerName{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font:normal 28px/1 var(--display)}
+.breakerName b{font:600 14px var(--mono);color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.pcb{
+ position:relative;display:grid;width:min(calc(100% - 52px),calc(205px + 27px * var(--n)),46dvh);
+ aspect-ratio:1;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);
+ margin:21px auto;background:#090f12;isolation:isolate;
+ box-shadow:0 0 0 3px #0a1114,0 0 0 5px #536066,0 7px 15px #0007;border-radius:4px
+}
+#dialog .tile{
+ min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:3px;
+ color:#93a9b0;background:linear-gradient(135deg,#303f43,#1c2a2e);
+ box-shadow:inset 0 0 0 1.5px #111b1d,inset 3px 3px 1px #617375,inset -3px -3px 1px #142225;
+ transition:background .16s;position:relative
+}
+.tile svg{width:100%;height:100%;display:block;pointer-events:none}
+.tile .copper{stroke:#687f87}
+.tile .signal{stroke:#aec3ca}
+.tile .terminal{fill:#b9c4bd}
+#dialog .tile.powered{background:linear-gradient(150deg,#57452b,#332d23);box-shadow:inset 0 0 0 1.5px #120f0a,inset 3px 3px 1px #806431,inset -3px -3px 1px #221b13}
+.tile.powered .copper{stroke:#e69a27}
+.tile.powered .signal{stroke:#fff5a4;stroke-dasharray:8 6;animation:pulseFlow 1.3s linear infinite}
+.tile.powered .terminal{fill:#fff3af}
+@keyframes pulseFlow{to{stroke-dashoffset:-28}}
+#dialog .connected .tile.powered{background:linear-gradient(#204c46,#182e2c);box-shadow:inset 0 0 0 2px #10191c}
+.connected .powered .copper{stroke:#4ecaac}
+.connected .powered .signal{stroke:#c7fff0}
+.connected .powered .terminal{fill:#c0ffef}
+#dialog .tile.suggested{outline:3px solid #66ead4;outline-offset:-5px;z-index:1}
+.tile.suggested:after{content:'↻';display:grid;place-items:center;position:absolute;right:3px;top:3px;background:#69e6cb;color:#103327;width:24px;height:24px;border-radius:50%;font:bold 20px/1 Arial}
+#dialog .tile:focus-visible{outline:2px solid white;outline-offset:-4px;z-index:2}
+#dialog .tile:active{transform:scale(.96)}
+@media(hover:hover){.tile:hover{filter:brightness(1.18)}}
+.plug{position:absolute;display:grid;place-items:center;width:27px;height:34px;background:#27343c;color:#94a5ae;border:1px solid #53616a;font-size:15px;box-shadow:0 4px 4px #0007}
+.plug.source{right:calc(100% + 4px);top:calc(50% / var(--n) - 17px);border-radius:6px 0 0 6px;background:#49351a;color:#ffd170;border-color:#bb832c}
+.plug.source:after,.plug.load:after{content:'';position:absolute;width:6px;height:8px;left:100%;background:currentColor}
+.plug.load{left:calc(100% + 4px);bottom:calc(50% / var(--n) - 17px);border-radius:0 6px 6px 0}
+.plug.load:after{left:auto;right:100%}
+.connected .plug{color:#87fbd8;border-color:#59be9f;background:#1c453a}
+.wireActions{display:flex;justify-content:center;gap:10px}
+#dialog .wireActions button{margin:0;flex:1;width:auto}
+.wireActions .i-target{color:var(--mint)}
+.alloc .breakerName{margin-bottom:10px}
+.pointRow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #3e464c;padding:13px 0}
+.pointRow b,.pointRow em,.pointRow small{display:block}
+.pointRow b{font-size:15px}
+.pointRow small{color:#acb8c1;margin:4px 0;font-size:13px}
+.pointRow em{color:var(--mint);font:600 13px var(--mono)}
+.pointStepper{display:flex;align-items:center}
+#dialog .pointStepper button{min-width:42px;min-height:44px;border-radius:5px;background:linear-gradient(#343d44,#22292f);border:1px solid #56616b;color:var(--gold)}
+#dialog .pointStepper button:disabled{opacity:.38}
+.pointStepper strong{width:32px;text-align:center;font:normal 27px var(--display)}
+.nextCircuit{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#bdc8d0;margin-top:10px}
+#dialog .alloc .wide{width:100%;margin:12px auto 0;min-height:44px}
+@media(min-width:980px) and (max-width:1190px){
+ #desktopNav{gap:clamp(4px,.88vw,10px)}
+ #desktopNav button{font-size:13px;gap:5px}
+ header{padding-inline:2.4vw}
+ #desktopNav svg{width:17px}
+ .brand{gap:6px}
+ .utilities{gap:0}
+ #speed{margin-right:3px}
+}
+@media(min-width:980px) and (max-width:1079px){
+ #desktopNav button:not([data-action=circuits]) svg{display:none}
+ #desktopNav{gap:10px}
+}
+@media(max-width:470px){
+ #mobileNav button{font-size:clamp(10px,2.88vw,12px);padding-inline:1px;gap:4px}
+ #mobileNav button[data-action=log]{flex:.74}
+ #mobileNav button[data-action=supply],#mobileNav button[data-action=ops]{flex:1.16}
+ #mobileNav button[data-action=jobs]{flex:1.08}
+ #mobileNav button svg{height:20px;width:20px}
+ #dialog.circuits p{font-size:14px}
+ .pointRow{padding-block:10px}
+ .pointRow small{font-size:12px}
+ .pointRow b{font-size:14px}
+ .breakerName{font-size:24px}
+}
+@media(max-width:620px) and (max-height:650px){
+ #mobileNav button{flex-direction:column;font-size:11px;gap:2px}
+}
+@media(min-width:555px) and (max-height:545px){
+ #app.preview #scene{max-height:none}
+ #dialog.circuits:has(.cabinet){width:min(670px,100%)}
+ #dialog.circuits h2{height:38px}
+ #dialog.circuits .pages{padding:4px var(--pad)}
+ #dialog.circuits .pages button{min-height:32px}
+ .cabinet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 23px;align-items:center;padding:12px var(--pad)}
+ .pcb{grid-column:1;grid-row:1/3;width:min(calc(100% - 52px),calc(100dvh - 150px),277px);margin:0 auto}
+ .wiringInfo,.wireActions{grid-column:2}
+ .wiringInfo{align-self:end}
+ .wireActions{align-self:start}
+ #dialog.circuits p{font-size:14px}
+ .breakerName{font-size:23px}
+ .wireActions button{font-size:13px}
+ .pointRow{padding:4px 0}
+ .pointRow small{display:inline;margin-left:6px}
+ .pointRow b{display:inline}
+ .pointRow em{margin-top:2px}
+}
+
+#app.motion.still .tile.powered .signal{animation-play-state:running!important}
