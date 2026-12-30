@@ -4,6 +4,14 @@ Build a paperclip factory from a single button. Make clips, sell your inventory,
 
 This native C#/XAML UWP game runs in Xbox Developer Mode, with Windows desktop support for development. Version **1.2** covers the opening factory and market loop. It is an independent prototype inspired by Universal Paperclips, not the complete original game.
 
+## Paperclip Works for the browser
+
+[Play Paperclip Works 2.0 on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/) or read the [web edition guide](web/README.md).
+
+The browser edition supports touch, keyboard and gamepad controls in English and French. It includes bulk orders, industrial contracts, commissioning puzzles and a production history. Progress is stored in the current browser. Use **Settings / Save** to transfer a game between browsers. Xbox saves use a different format.
+
+The following instructions apply to the native Xbox edition.
+
 ## Your first factory
 
 1. **Make clips.** You start with 1,000 wire, no money, and a selling price of $0.25. Press **A** once per clip. Each clip consumes one wire and enters your unsold inventory.

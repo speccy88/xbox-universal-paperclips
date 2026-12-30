@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<meta name="description" content="Build a paperclip factory from a manual workshop. Operate the presses, set prices, hire workers and develop an industrial city.">
+<title>Paperclip Works</title>
+<link rel="icon" href="PixelClip.png">
+<link rel="preload" href="VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="bench.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="brand"><span data-icon="clip"></span><h1>Paperclip Works</h1></div>
+  <nav id="desktopNav"></nav>
+  <div class="utilities" id="utilities">
+   <button data-action="speed" id="speed" class="plain"></button>
+   <button data-action="audio" id="audio" class="plain"></button>
+   <button data-action="pause" id="pause" class="plain"></button>
+   <button data-action="settings" id="gear" class="plain"></button>
+  </div>
+ </header>
+ <div id="field">
+  <div id="mobileStats"></div>
+  <main>
+   <aside id="left"><section class="window" id="production"></section><section class="window" id="market"></section></aside>
+   <article id="workshop">
+    <div id="era"></div>
+    <div id="scene">
+     <button id="image" data-action="press" tabindex="-1">
+      <canvas id="factory" width="1536" height="1024"></canvas>
+      <span id="lamp"></span><span id="lineMotion" aria-hidden="true"><i></i><i></i><i></i></span><span id="dust"></span>
+     </button>
+     <div id="floaters"></div>
+    </div>
+    <div id="control">
+     <button id="orderStrip" data-action="jobs" hidden></button>
+     <button id="press" data-action="press"></button>
+     <div id="hint"></div>
+    </div>
+   </article>
+   <aside id="right"><section class="window" id="upgrades"></section><section class="window" id="objective"></section></aside>
+  </main>
+  <div id="mobileGoal"></div>
+  <button id="log" data-action="log"></button>
+ </div>
+ <nav id="mobileNav"></nav>
+ <div id="shade" hidden><section id="dialog" class="window" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section></div>
+ <input id="importFile" type="file" accept=".json,application/json" hidden>
+ <div id="notice" role="status"></div>
+</div>
+<div id="ending" hidden><div id="lastline"></div><button id="restart" data-action="replay" hidden></button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html><style>body{display:flex;align-items:flex-start;margin:0;background:#444;gap:8px;flex-wrap:wrap}iframe{border:0;display:block;background:#111}</style><body>
+<script>
+const specs=location.search.slice(1).split(',').filter(Boolean)
+for(const size of (specs.length?specs:['390x844','844x390'])){
+ const f=document.createElement('iframe')
+ ;[f.width,f.height]=size.split('x')
+ f.src='../dist/'
+ document.body.append(f)
+}
+</script></body>
