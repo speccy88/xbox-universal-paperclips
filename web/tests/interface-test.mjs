@@ -105,12 +105,13 @@ for(const [w,h,lang] of [[390,844,0],[844,390,0],[320,568,1],[932,430,1],[1440,9
   click('reset');click('confirmReset');assert.equal(state().clips,0)
  })
 }
-test('Commissioning panels require input and the network completes its own sequence',()=>{
+test('Optional commissioning panels accept input and the network completes its own sequence',()=>{
  for(const [id,seq] of Object.entries(sequences)){
   const n=Number(id)
   if(n===22)continue
   const s=Object.assign(game.fresh(),{stage:n,work:1e9,cash:1e11})
   const u=run(375,700,0,s)
+  u.click('settings');u.click('puzzles');u.click('close')
   u.click('up');u.click('build0')
   assert.ok(u.targets.dialog.innerHTML.includes('step0'))
   u.click('step2');assert.equal(u.state().stage,n)
@@ -388,7 +389,7 @@ test('Preview survives a finished game and leaves its ending intact',()=>{
 })
 
 
-test('A wiring puzzle pauses production, offers a hint, and saves the chosen bonus in both languages',()=>{
+test('A wiring puzzle pauses production, offers a hint, and applies its bonus automatically in both languages',()=>{
  for(const lang of [0,1]){
   const u=run(390,844,lang),{click,tick,state,targets:t}=u
   click('circuits')
@@ -403,12 +404,12 @@ test('A wiring puzzle pauses production, offers a hint, and saves the chosen bon
   click('tile5')
   assert.equal(state().relays,1)
   assert.match(t.dialog.innerHTML,/cabinet connected/)
-  click('page1');click('boost0')
+  assert.doesNotMatch(t.dialog.innerHTML,/Assign point|Attribuer le point/)
   assert.deepEqual(state().power,[1,0,0])
   click('close');click('press')
   assert.equal(state().clips,2)
-  click('circuits');click('reduce0');click('boost2')
-  assert.deepEqual(state().power,[0,0,1])
+  click('ops');assert.match(t.dialog.innerHTML,/data-action="circuits"/);click('circuits')
+  assert.deepEqual(state().power,[1,0,0])
   assert.doesNotMatch(t.dialog.innerHTML,/NaN|undefined|\|/)
  }
 })
@@ -430,3 +431,28 @@ test('Local control can be armed during dispatch and its ending survives reload'
  assert.equal(z.state().island,undefined)
 })
 
+test('All upgrades can be installed without a puzzle, including the optional commissioning stages',()=>{
+ for(const n of Object.keys(sequences).map(Number).filter(i=>i<22)){
+  const s=Object.assign(game.fresh(),{stage:n,work:1e9,cash:1e11})
+  const u=run(390,844,0,s)
+  assert.doesNotMatch(u.targets.mobileNav.innerHTML,/circuits/)
+  u.click('up');u.click('build0')
+  assert.equal(u.state().stage,n+1)
+  assert.ok(u.targets.shade.hidden)
+  const v=run(1366,768,1,s)
+  v.click('settings');v.click('puzzles');v.click('close');v.click('build0')
+  assert.match(v.targets.dialog.innerHTML,/skipInstall/)
+  v.click('skipInstall');assert.equal(v.state().stage,n+1)
+ }
+})
+test('The main button can buy or recover wire in one tap without opening a menu',()=>{
+ for(const cash of [0,2600]){
+  const u=run(390,844,0,Object.assign(game.fresh(),{wire:0,cash}))
+  assert.equal(u.targets.press.dataset.action,'refill')
+  u.click('refill')
+  assert.ok(u.state().wire>0&&u.targets.shade.hidden)
+  assert.equal(u.state().cash,cash?600:0)
+  assert.equal(u.targets.press.dataset.action,'press')
+  u.click('press');assert.equal(u.state().clips,1)
+ }
+})

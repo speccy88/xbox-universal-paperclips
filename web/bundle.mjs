@@ -18,7 +18,7 @@ export function build(){
  const sounds=Object.fromEntries(['clip','move','purchase','menu','error'].map(n=>[n,uri(n+'.wav','audio/wav')]))
  const js='const scenes='+JSON.stringify(media)+',sounds='+JSON.stringify(sounds)+';\n'+scripts.replace("filename=>filename","filename=>scenes[filename]").replace("name+'.wav'","sounds[name]")
  const css=read('style.css').replace('VT323-Regular.ttf',uri('VT323-Regular.ttf','font/ttf')).replace('icons.webp',uri('icons.webp','image/webp'))
- const result=read('index.html').replaceAll(/^.*rel="preload".*$/gm,'').replace('PixelClip.png',uri('PixelClip.png','image/png')).replace('<link rel="stylesheet" href="style.css?v=22">',()=>'<style>'+css+'</style>').replace('<script type="module" src="app.js?v=22"></script>',()=>'<script>(()=>{\n'+js+'\n})();</script>')
+ const result=read('index.html').replaceAll(/^.*rel="preload".*$/gm,'').replace('PixelClip.png',uri('PixelClip.png','image/png')).replace('<link rel="stylesheet" href="style.css?v=221">',()=>'<style>'+css+'</style>').replace('<script type="module" src="app.js?v=221"></script>',()=>'<script>(()=>{\n'+js+'\n})();</script>')
  return result.replace('</head>',()=> '<!-- VT323 licence\n'+read('VT323-OFL.txt').replaceAll('--','—')+'-->\n</head>')
 }
 if(resolve(process.argv[1])===fileURLToPath(import.meta.url))writeFileSync(process.argv[2]||'Paperclip-Works.html',build())
