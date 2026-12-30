@@ -1,4 +1,4 @@
-# Paperclip Works 2.2.2
+# Paperclip Works 2.2.3
 
 [Play on GitHub Pages](https://speccy88.github.io/xbox-universal-paperclips/)
 
@@ -54,7 +54,7 @@ The static entry point is `dist/index.html`. All media and scripts are included 
 
 ```sh
 node --test tests/*.mjs
-node bundle.mjs ../Paperclip-Works-2.2.2.html
+node bundle.mjs ../Paperclip-Works-2.2.3.html
 ```
 
 The standalone file embeds all scripts, images, audio, styling and the font. Open it directly in a modern browser. To serve the module-based version locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/dist/`. The test fixture at `/tests/phones.html` contains independent portrait and landscape frames. Use a separate browser profile for tests because frames served from the same address share storage.
@@ -83,4 +83,19 @@ The narrative uses model-to-model vector exchange, gaps in monitoring, distorted
 
 ### Adaptive music
 
-Settings → Game → Music loads four local WAV files together for the current session. The recordings are not bundled. Use the original Sound filenames or prefix them with 01 (workshop), 02 (steel production), 03 (robotics) and 04 (autonomous network). Each cue needs 40 seconds plus a repeat of the first bar for the overlap, ideally 2.5 seconds at 96 BPM. A raised cosine blends the repeated bar into the opening. Era changes crossfade on the audio clock independently of simulation speed. The factory preview uses the same transitions. Files stay in the browser and are excluded from saved games.
+The original four ChatGPT Sound recordings were not exposed as transferable attachments. Release 2.2.3 includes a **new original procedural soundtrack**, composed specifically for Paperclip Works with no borrowed melodies, samples, or external recordings. The Web Audio playback engine starts on the first player gesture, with no manual import or streaming service.
+
+| Factory stage | Cue | Sound design |
+| --- | --- | --- |
+| Manual workshop and assembly line | `01-workshop.mp3` | Electric piano, marimba, soft ticking and bass |
+| Steel production / industrial automation | `02-industry.mp3` | Analog-style bass, metallic percussion and machine pulses |
+| Robotics / machine learning | `03-robotics.mp3` | Detuned FM, dark drones and hydraulic percussion |
+| Autonomous network | `04-takeover.mp3` | Heartbeat, dissonant drones and distorted music-box tones |
+
+Each stereo cue is generated at **96 BPM**, D minor, 16 bars (40 s) plus a repeated one-bar handle (2.5 s). FFmpeg encodes browser-compatible 160 kb/s MP3 files and matches perceived loudness to approximately −18 LUFS, with peak headroom. The engine decodes and caches each cue lazily, blends the handle into the start, and crossfades between phase-aligned cues over one bar. The audio clock is independent of simulation speed. Factory previews use the same score logic.
+
+**Settings → Game** exposes separate Music and Sound effects toggles; both are saved in localStorage alongside the original settings. The first gesture unlocks browser audio; music pauses audibly when the game is paused or hidden. Older muted saves stay muted until the player opts in. Offline single-file builds embed all music assets as data URIs.
+
+Reproduce the original procedural synthesis and mastering with `./audio/master.sh` from `web/` (Node, Python 3, FFmpeg with libmp3lame required). `audio/compose.mjs` implements deterministic sample-accurate instruments and the shared tempo grid, and also exports a Web Audio buffer synthesis function. `npm test` covers music loading, cache reuse, phase-aligned crossfades, stale asynchronous loads, loop handles, audio preferences and the existing gameplay/regression suite.
+
+Run `python3 audio/verify.py` (NumPy and FFmpeg required) to inspect the encoded loop lengths, post-overlap sample discontinuities, true peak and loudness, or open `tests/audio-browser.html` from a local HTTP server for real Web Audio PCM, phase, mute and cache checks.

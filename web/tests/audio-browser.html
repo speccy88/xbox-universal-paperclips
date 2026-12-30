@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Paperclip Works audio smoke test</title><style>body{font:16px system-ui;background:#181b20;color:#eee;padding:20px}button{padding:.6em;margin:.4em}pre{white-space:pre-wrap}</style>
+<h1>Audio smoke test</h1><button id="run">Start browser audio verification</button><button id="review">Play all four loop boundaries</button><pre id="results">Waiting for trusted click</pre>
+<script type="module">
+import {createScore,SCORE_TRACKS,loopBar} from '../dist/score.js';
+const Native=window.AudioContext||window.webkitAudioContext;const report=document.querySelector('#results');const lines=[];const sleep=ms=>new Promise(r=>setTimeout(r,ms));const log=s=>{lines.push(s);report.textContent=lines.join('\n')};
+const check=(v,m)=>{if(!v)throw Error(m);log('PASS '+m)};
+let testCtx, analyser;const starts=[],requests=[];
+window.AudioContext=class extends Native { constructor(){super();testCtx=this} createGain(){const gain=super.createGain();if(!analyser){analyser=this.createAnalyser();gain.connect(analyser);analyser.fftSize=2048}return gain} createBufferSource(){const src=super.createBufferSource(),play=src.start.bind(src);src.start=(when,offset)=>{starts.push({when,offset,loopEnd:src.loopEnd});return play(when,offset)};return src}};
+async function until(f,limit=10000){for(let t=0;t<limit;t+=50){if(f())return;await sleep(50)}throw Error('timeout')}
+function rms(){const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)}
+let running=false;
+document.querySelector('#run').onclick=async()=>{if(running)return;running=true;try{
+ const score=createScore(()=>log('ERROR decode'),{tracks:SCORE_TRACKS.map(n=>'../dist/'+n),fetch:async n=>{requests.push(n);return fetch(n)}});score.update(0,true);check(requests.length===0,'no audio requested before trusted interaction');score.unlock();await until(()=>starts.length===1);await sleep(650);check(rms()>.005,'workshop is producing audible PCM');
+ for(const [era,i] of [[2,1],[5,2],[7,3]]){score.update(era,true);await until(()=>starts.length===i+1);await sleep(2800);check(starts[i].loopEnd===40,'era '+era+' wraps at 40 seconds');check(rms()>.005,'era '+era+' produces audible PCM');const phase=(starts[i].when-starts[0].when)%40;check(Math.abs(phase-starts[i].offset)<.002,'era '+era+' phase aligned')}
+ score.update(7,false);await sleep(250);check(rms()<.001,'music mute');score.update(7,true);await sleep(250);check(rms()>.003,'music resumes');score.update(0,true);await until(()=>starts.length===5);check(requests.length===4,'all four assets downloaded only once');score.update(0,false);await sleep(250);await testCtx.close();log('ALL BROWSER CHECKS PASS');
+ }catch(e){log('FAIL '+e.message)}finally{running=false}};
+ document.querySelector('#review').onclick=async()=>{if(running)return;running=true;const ctx=new Native();await ctx.resume();try{const buffers=await Promise.all(SCORE_TRACKS.map(async n=>{const r=await fetch('../dist/'+n);const b=await ctx.decodeAudioData(await r.arrayBuffer());loopBar(b);return b}));const master=ctx.createGain();master.gain.value=.65;master.connect(ctx.destination);for(let i=0;i<4;i++){log('Listening '+SCORE_TRACKS[i]);const s=ctx.createBufferSource();s.buffer=buffers[i];s.loop=true;s.loopEnd=40;s.connect(master);s.start(ctx.currentTime+.05,38.2);s.stop(ctx.currentTime+3.65);await sleep(3900)}log('Boundary playback complete')}catch(e){log('FAIL '+e.message)}finally{await ctx.close();running=false}};
+</script></html>

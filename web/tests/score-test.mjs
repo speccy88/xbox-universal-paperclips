@@ -56,3 +56,40 @@ test('Delayed decoding cannot replace a newer era, muting and resuming retain th
  assert.ok(gains[0].value>0)
  assert.equal(voices.length,2)
 })
+
+test('Bundled score fetches on first interaction, caches decodes and keeps the audio clock phase',async t=>{
+ const voices=[],requests=[],gains=[]
+ let now=10
+ globalThis.AudioContext=class{
+  state='running';get currentTime(){return now}
+  createGain(){const gain={value:0,cancelScheduledValues(){},setTargetAtTime(v){this.value=v}};gains.push(gain);return {gain,connect(){}}}
+  createBufferSource(){return {connect(){},start(when,offset){this.when=when;this.offset=offset;voices.push(this)},stop(when){this.stopped=when}}}
+  async decodeAudioData(){return fixture()}
+ }
+ t.after(()=>delete globalThis.AudioContext)
+ const {SCORE_TRACKS}=await import('../dist/score.js')
+ const score=createScore(()=>assert.fail('Sound should decode'),{fetch:async url=>{requests.push(url);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}}})
+ const tick=()=>new Promise(resolve=>setImmediate(resolve))
+ score.update(0,true);assert.deepEqual(requests,[],'no download before trusted interaction')
+ score.unlock();await tick();assert.deepEqual(requests,[SCORE_TRACKS[0]]);assert.equal(voices[0].offset,0)
+ now=15;score.update(2,true);await tick();assert.equal(voices[1].offset,5);assert.ok(voices[0].stopped>now+2)
+ now=20;score.update(5,true);await tick();assert.equal(voices[2].offset,10)
+ score.update(7,true);await tick();assert.equal(voices[3].offset,10)
+ score.update(0,true);await tick();assert.equal(requests.length,4,'decoded track is reused after returning to era')
+ score.update(0,false);assert.equal(gains[0].value,0);score.update(0,true);assert.equal(voices.length,5)
+})
+
+test('Music may be disabled before the first gesture without fetching or creating a context',()=>{
+ let allocations=0
+ globalThis.AudioContext=class{constructor(){allocations++}}
+ try{const score=createScore(()=>assert.fail());score.update(0,false);assert.equal(score.unlock(),false);assert.equal(allocations,0)}finally{delete globalThis.AudioContext}
+})
+
+test('The procedural grid is exactly 96 BPM, 16 bars plus a one-bar repeat',async()=>{
+ const {renderCue,BPM,BEAT,BAR,PERIOD,HANDLE}=await import('../audio/compose.mjs')
+ assert.equal(BPM,96);assert.equal(BEAT,.625);assert.equal(BAR,2.5);assert.equal(PERIOD,40);assert.equal(HANDLE,2.5)
+ for(let c=0;c<4;c++){
+  const b=renderCue(c,1000);assert.equal(b.length,42500)
+  for(let k=0;k<2;k++){const x=b.getChannelData(k);assert.deepEqual(x.subarray(40000),x.subarray(0,2500));assert.ok(x.some(x=>Math.abs(x)>.01));assert.ok(x.every(Number.isFinite))}
+ }
+})

@@ -15,7 +15,8 @@ test('All entry points and runtime assets resolve below the Pages project path',
   ...Array.from(read('cinema.js').matchAll(/from '([^']+)'/g),m=>m[1]),
   ...['cyborg.gif','dog.gif','spider.gif'],
   ...['bench','industry','late','works','drives','control','robotics','night','island'].map(name=>name+'.webp'),
-  ...['clip','move','purchase','menu','error'].map(name=>name+'.wav')
+  ...['clip','move','purchase','menu','error'].map(name=>name+'.wav'),
+  ...['01-workshop','02-industry','03-robotics','04-takeover'].map(name=>name+'.mp3')
  ]
  assert.ok(existsSync(join(root,'.nojekyll')))
  assert.ok(urls.some(u=>u.split('?')[0]==='app.js')&&urls.some(u=>u.split('?')[0]==='./engine.js')&&urls.includes('icons.webp'))

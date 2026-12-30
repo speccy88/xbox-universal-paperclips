@@ -456,3 +456,15 @@ test('The main button can buy or recover wire in one tap without opening a menu'
   u.click('press');assert.equal(u.state().clips,1)
  }
 })
+
+test('Bundled soundtrack has four MP3 assets, no file picker, and separate persistent audio settings',()=>{
+ assert.equal(source.split('data:audio/mpeg').length-1,4)
+ assert.ok(!source.includes('id="musicFiles"'))
+ const u=run(390,844,0)
+ u.click('settings');assert.match(u.targets.dialog.innerHTML,/Sound effects/);assert.match(u.targets.dialog.innerHTML,/Music/)
+ u.click('music');u.state();let prefs=JSON.parse(u.storage.get('paperclipworks.v1.options'));assert.equal(prefs.music,false);assert.equal(prefs.sound,true)
+ u.click('audio');u.state();prefs=JSON.parse(u.storage.get('paperclipworks.v1.options'));assert.equal(prefs.music,false);assert.equal(prefs.sound,false)
+ const v=run(390,844,0,null,u.storage);v.click('settings');v.click('music');v.state();prefs=JSON.parse(v.storage.get('paperclipworks.v1.options'));assert.equal(prefs.music,true);assert.equal(prefs.sound,false)
+ const legacy=new Map([['paperclipworks.v1.options',JSON.stringify({sound:false,lang:0,speed:5})]])
+ const w=run(390,844,0,null,legacy);w.state();assert.equal(JSON.parse(legacy.get('paperclipworks.v1.options')).music,false)
+})
