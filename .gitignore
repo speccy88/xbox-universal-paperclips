@@ -1,8 +1,0 @@
-.reference/
-.vs/
-**/bin/
-**/obj/
-**/AppPackages/
-**/*.csproj.user
-*.pfx
-artifacts/
